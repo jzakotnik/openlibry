@@ -72,6 +72,8 @@ export const LogEvents = {
 
   // Cover image operations
   COVER_UPLOADED: "cover.uploaded",
+  USER_IMAGE_UPLOADED: "user.image.uploaded",
+  USER_IMAGE_DELETED: "user.image.deleted",
   COVER_SERVED: "cover.served",
   COVER_DEFAULT_SERVED: "cover.default.served",
   COVER_NOT_FOUND: "cover.notfound",
