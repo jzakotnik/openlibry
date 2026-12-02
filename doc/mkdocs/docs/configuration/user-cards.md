@@ -55,7 +55,9 @@ USERLABEL_BARCODE=["80%","63%","3cm","1.6cm","code128"]
 Im Bearbeiten-Bildschirm eines Benutzers kann ein Foto hochgeladen (und wieder entfernt) werden.
 Es wird als `<userId>.jpg` im Unterordner `userimages` des Cover-Ordners
 (`COVERIMAGE_FILESTORAGE_PATH`) gespeichert, auf 300×400 px zugeschnitten und beim Löschen des
-Benutzers mitgelöscht. Auf dem Ausweis erscheint es nur, wenn die Position gesetzt ist:
+Benutzers mitgelöscht. Im Docker-Setup liegt es im gemounteten `images`-Volume, es wird also kein
+zusätzliches Volume benötigt (der Ordner muss für den Container-User beschreibbar sein, siehe
+[Container-Installation](../installation/container.md)). Auf dem Ausweis erscheint es nur, wenn die Position gesetzt ist:
 
 ```env
 # Format: [Top, Left, Breite, Höhe]

@@ -7,7 +7,7 @@ Vollständige Referenz aller Einstellungen in der `.env`-Datei.
 | Variable                      | Beschreibung              | Standard                 |
 | ----------------------------- | ------------------------- | ------------------------ |
 | `DATABASE_URL`                | Pfad zur SQLite-Datenbank | `file:./database/dev.db` |
-| `COVERIMAGE_FILESTORAGE_PATH` | Pfad zu Cover Images      | `/app/images`            |
+| `COVERIMAGE_FILESTORAGE_PATH` | Pfad zu Cover Images (Benutzerfotos liegen im Unterordner `userimages`) | `/app/images`            |
 
 ```env
 DATABASE_URL=file:./database/dev.db
@@ -60,6 +60,7 @@ MAX_EXTENSIONS=2
 | `USERLABEL_PER_PAGE`          | Ausweise pro Seite   | `6`                                   |
 | `USERLABEL_SEPARATE_COLORBAR` | Farbbalken-Höhe (px) | `0`                                   |
 | `USERLABEL_BARCODE`           | Barcode-Position     | `["10%","60%","30%","15%","code128"]` |
+| `USERLABEL_USERIMAGE`         | Position des Benutzerfotos `[top,left,Breite,Höhe]`; leer = kein Foto | nicht gesetzt |
 
 ### Datenzeilen
 
