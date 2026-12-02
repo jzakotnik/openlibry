@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import sharp from "sharp";
 
 // Portrait photos for user ID cards live in a "userimages" subfolder of the
 // cover image storage, named <userId>.jpg (same convention as book covers).
@@ -55,4 +56,23 @@ export async function deleteUserImage(
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return false;
     throw e;
   }
+}
+
+// Neutral silhouette (no gender) printed on the card when a user has no photo.
+const DEFAULT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${USER_IMAGE_WIDTH}" height="${USER_IMAGE_HEIGHT}" viewBox="0 0 300 400">
+  <rect width="300" height="400" fill="#e5e7eb"/>
+  <circle cx="150" cy="150" r="62" fill="#9ca3af"/>
+  <path d="M40 400 C40 290 90 244 150 244 C210 244 260 290 260 400 Z" fill="#9ca3af"/>
+</svg>`;
+
+let defaultImage: Promise<Buffer> | null = null;
+
+/** Placeholder portrait as JPEG, rendered once and cached. */
+export function getDefaultUserImage(): Promise<Buffer> {
+  if (!defaultImage) {
+    defaultImage = sharp(Buffer.from(DEFAULT_SVG))
+      .jpeg({ quality: 85 })
+      .toBuffer();
+  }
+  return defaultImage;
 }

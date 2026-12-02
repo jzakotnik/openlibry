@@ -10,7 +10,7 @@ import {
 import { t } from "@/lib/i18n";
 import { chunkArray } from "@/lib/utils/chunkArray";
 import { resolveCustomPath } from "@/lib/utils/customPath";
-import { readUserImage } from "@/lib/utils/userImage";
+import { getDefaultUserImage, readUserImage } from "@/lib/utils/userImage";
 import ReactPDF, {
   Canvas,
   Document,
@@ -271,12 +271,12 @@ const generateBarcode = async (id: string) => {
 };
 
 /**
- * Generate the user's photo element, if configured and uploaded.
+ * Generate the user's photo element (placeholder if none uploaded), if configured.
  */
 const generateUserImage = async (id: number | string) => {
   if (USERIMAGE_SETTINGS == null) return null;
-  const jpeg = await readUserImage(id);
-  if (!jpeg) return null;
+  // Users without an uploaded photo get a neutral placeholder silhouette.
+  const jpeg = (await readUserImage(id)) ?? (await getDefaultUserImage());
   return (
     <PdfImage
       key={`userimg-${id}`}

@@ -64,7 +64,7 @@ zusätzliches Volume benötigt (der Ordner muss für den Container-User beschrei
 USERLABEL_USERIMAGE=["15%","3%","2.5cm","3.3cm"]
 ```
 
-Benutzer ohne Foto werden ohne Bild gedruckt. Das Hintergrundbild muss Platz für das Foto lassen.
+Benutzer ohne Foto erhalten eine neutrale Platzhalter-Silhouette. Das Hintergrundbild muss Platz für das Foto lassen.
 
 ### Optionaler Farbbalken
 

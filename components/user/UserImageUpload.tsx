@@ -54,11 +54,15 @@ export default function UserImageUpload({
             key={version}
             src={`${url}?v=${version}`}
             alt=""
+            data-cy="user-image-preview"
             className="h-full w-full object-cover"
             onError={() => setHasImage(false)}
           />
         ) : (
-          <User className="h-8 w-8 text-gray-300" />
+          <User
+            className="h-8 w-8 text-gray-300"
+            data-cy="user-image-placeholder"
+          />
         )}
       </div>
       {!disabled && (

@@ -44,7 +44,7 @@ Das Suchfeld durchsucht:
 Im Bearbeiten-Bildschirm kannst du mit **Foto ändern** ein Bild hochladen (JPG, PNG oder WebP).
 Es wird automatisch auf ein Hochformat zugeschnitten. **Foto entfernen** löscht es wieder.
 Das Foto erscheint auf dem gedruckten Ausweis, sobald `USERLABEL_USERIMAGE` konfiguriert ist
-(siehe [Benutzerausweise konfigurieren](../configuration/user-cards.md)). Nutzer ohne Foto werden ohne Bild gedruckt.
+(siehe [Benutzerausweise konfigurieren](../configuration/user-cards.md)). Nutzer ohne Foto erhalten eine neutrale Platzhalter-Silhouette.
 
 ## Nutzer löschen
 
