@@ -4,6 +4,7 @@ import { replaceUserDateString } from "@/lib/utils/dateutils";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { prisma } from "@/entities/db";
+import { deleteUserImage } from "@/lib/utils/userImage";
 import { parseIdParam } from "@/lib/utils/apiValidation";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
@@ -30,6 +31,15 @@ export default async function handle(
     case "DELETE":
       try {
         const deleteResult = await deleteUser(prisma, id);
+
+        // Photo is personal data: remove it together with the user.
+        // Best effort - a leftover file must not fail the deletion.
+        await deleteUserImage(id).catch((e) =>
+          errorLogger.warn(
+            { event: LogEvents.API_ERROR, userId: id, error: String(e) },
+            "Could not delete user image",
+          ),
+        );
 
         businessLogger.info(
           {

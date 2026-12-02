@@ -505,6 +505,13 @@ const CONFIG_SECTIONS: ConfigSection[] = [
         type: "json",
         default: '["80%","63%","3cm","1.6cm","code128"]',
       },
+      {
+        key: "USERLABEL_USERIMAGE",
+        label: tf("userlabels", "USERLABEL_USERIMAGE", "label"),
+        description: tf("userlabels", "USERLABEL_USERIMAGE", "description"),
+        type: "json",
+        default: "",
+      },
     ],
   },
 ];
