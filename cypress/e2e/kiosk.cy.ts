@@ -269,12 +269,19 @@ describe("Kiosk self-checkout", () => {
       cy.visit("/kiosk");
       logIn(emmaId);
       cy.get("[data-cy=kiosk_finish]").click();
-      cy.contains("Emma").should("not.exist");
+      cy.get("[data-cy=kiosk_prompt_card]").should("be.visible");
+      cy.get("[data-cy=kiosk_user]").should("not.exist");
+      // the login toast ("Angemeldet: Emma") may still be fading out, so only
+      // look at the page content, not at the toasts
+      cy.get("[data-cy=kiosk_prompt_card]").should("not.contain.text", "Emma");
     });
 
     it("ends the session by itself after the idle timeout, with a toast", () => {
-      cy.clock();
       cy.visit("/kiosk");
+      cy.get("[data-cy=kiosk_prompt_card]").should("be.visible");
+      // install the fake clock only after the page (and its data) has loaded,
+      // and only for the timeout functions, so SWR/fetch keep working
+      cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
       logIn(emmaId);
 
       cy.tick(IDLE_TIMEOUT_MS - 1000);
