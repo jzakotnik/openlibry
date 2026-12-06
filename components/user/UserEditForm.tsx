@@ -33,6 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import HoldButton from "../layout/HoldButton";
+import UserImageUpload from "./UserImageUpload";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -355,6 +356,12 @@ export default function UserEditForm({
         {/* ═══════════════════════════════════════════════ */}
         <div className="px-6 pt-6">
           <SectionHeading label={t("userEditForm.sectionPersonalData")} />
+
+          {user.id != null && (
+            <div className="mt-4">
+              <UserImageUpload userId={user.id} disabled={!editable} />
+            </div>
+          )}
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField

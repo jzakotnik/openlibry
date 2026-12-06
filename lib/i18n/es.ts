@@ -191,6 +191,9 @@ export const es: Dictionary = {
     metaPrefix: "N.º",
     gradePrefix: "Curso",
     sectionPersonalData: "Datos",
+    imageChange: "Cambiar foto",
+    imageRemove: "Quitar foto",
+    imageError: "No se pudo guardar la foto",
     fieldFirstName: "Nombre",
     fieldLastName: "Apellido",
     fieldGrade: "Curso",
@@ -677,6 +680,11 @@ export const es: Dictionary = {
             label: "Posición del código de barras",
             description:
               'Posición y tamaño del código de barras en el carnet. Formato: ["top","left","ancho","alto","tipo"]',
+          },
+          USERLABEL_USERIMAGE: {
+            label: 'Posición de la foto del usuario',
+            description:
+              'Posición y tamaño de la foto del usuario en la tarjeta. Dejar vacío para no imprimir foto. Formato: ["arriba","izquierda","ancho","alto"]',
           },
         },
       },

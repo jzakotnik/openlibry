@@ -193,6 +193,9 @@ export const de = {
     metaPrefix: "Nr.",
     gradePrefix: "Klasse",
     sectionPersonalData: "Daten",
+    imageChange: "Foto ändern",
+    imageRemove: "Foto entfernen",
+    imageError: "Foto konnte nicht gespeichert werden",
     fieldFirstName: "Vorname",
     fieldLastName: "Nachname",
     fieldGrade: "Klasse",
@@ -680,6 +683,11 @@ export const de = {
             label: "Barcode-Position",
             description:
               'Position und Größe des Barcodes auf dem Ausweis. Format: ["top","left","Breite","Höhe","Typ"]',
+          },
+          USERLABEL_USERIMAGE: {
+            label: 'Position des Benutzerfotos',
+            description:
+              'Position und Größe des Benutzerfotos auf dem Ausweis. Leer lassen, um kein Foto zu drucken. Format: ["oben","links","Breite","Höhe"]',
           },
         },
       },

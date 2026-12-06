@@ -10,6 +10,7 @@ import {
 import { t } from "@/lib/i18n";
 import { chunkArray } from "@/lib/utils/chunkArray";
 import { resolveCustomPath } from "@/lib/utils/customPath";
+import { getDefaultUserImage, readUserImage } from "@/lib/utils/userImage";
 import ReactPDF, {
   Canvas,
   Document,
@@ -79,6 +80,12 @@ const BARCODE_SETTINGS: [string, string, string, string, string] | null =
   process.env.USERLABEL_BARCODE != null
     ? JSON.parse(process.env.USERLABEL_BARCODE)
     : DEFAULT_USERLABEL_BARCODE;
+
+// User photo settings: [top, left, width, height]. Unset = no photo printed.
+const USERIMAGE_SETTINGS: [string, string, string, string] | null =
+  process.env.USERLABEL_USERIMAGE
+    ? JSON.parse(process.env.USERLABEL_USERIMAGE)
+    : null;
 
 // Labels per page (typically 6 or 8)
 const labelsPerPage: number =
@@ -264,6 +271,29 @@ const generateBarcode = async (id: string) => {
 };
 
 /**
+ * Generate the user's photo element (placeholder if none uploaded), if configured.
+ */
+const generateUserImage = async (id: number | string) => {
+  if (USERIMAGE_SETTINGS == null) return null;
+  // Users without an uploaded photo get a neutral placeholder silhouette.
+  const jpeg = (await readUserImage(id)) ?? (await getDefaultUserImage());
+  return (
+    <PdfImage
+      key={`userimg-${id}`}
+      src={"data:image/jpeg;base64," + jpeg.toString("base64")}
+      style={{
+        position: "absolute",
+        top: USERIMAGE_SETTINGS[0],
+        left: USERIMAGE_SETTINGS[1],
+        width: USERIMAGE_SETTINGS[2],
+        height: USERIMAGE_SETTINGS[3],
+        objectFit: "cover",
+      }}
+    />
+  );
+};
+
+/**
  * Generate label elements for all users.
  */
 const generateLabels = async (users: Array<UserType>) => {
@@ -278,6 +308,7 @@ const generateLabels = async (users: Array<UserType>) => {
 
       const infolines = generateInfolines(u);
       const barcode = await generateBarcode(u.id!.toString());
+      const userImage = await generateUserImage(u.id!);
 
       return (
         <View
@@ -305,6 +336,7 @@ const generateLabels = async (users: Array<UserType>) => {
               />
             )}
             {colorbar({ id: u.id! })}
+            {userImage}
             {infolines}
             {barcode}
           </View>
