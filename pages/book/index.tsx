@@ -13,6 +13,7 @@ import { BookType } from "@/entities/BookType";
 import { prisma, reconnectPrisma } from "@/entities/db";
 import { useBookSearch } from "@/hooks/useBookSearch";
 import { t } from "@/lib/i18n";
+import { getSearchConfig } from "@/lib/config/searchConfig";
 import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { toast } from "sonner";
 
@@ -24,6 +25,7 @@ interface BookPropsType {
   books: Array<SearchableBookType>;
   numberBooksToShow: number;
   maxBooks: number;
+  exactIdFirst: boolean;
   _timestamp?: number;
 }
 
@@ -96,6 +98,7 @@ export default function Books({
   books: initialBooks,
   numberBooksToShow,
   maxBooks,
+  exactIdFirst,
 }: BookPropsType) {
   const router = useRouter();
   const { query } = useRouter();
@@ -127,6 +130,7 @@ export default function Books({
   } = useBookSearch(books, {
     extraSearchableFields: ["searchableTopics"],
     perPage: maxBooks,
+    exactIdFirst,
   });
 
   // Numeric-query priority sort: if the query contains digits, bubble books
@@ -279,7 +283,13 @@ export const getServerSideProps: GetServerSideProps = async (
     });
 
     return {
-      props: { books, numberBooksToShow, maxBooks, _timestamp: Date.now() },
+      props: {
+        books,
+        numberBooksToShow,
+        maxBooks,
+        exactIdFirst: getSearchConfig().exactIdFirst,
+        _timestamp: Date.now(),
+      },
     };
   } catch (error) {
     console.error("Error fetching books:", error);

@@ -43,6 +43,7 @@ interface BookPropsType {
   maxExtensions: number;
   sortBy: any;
   renderLimit?: number;
+  exactIdFirst?: boolean;
 }
 
 // Human-readable label for any rentalStatus that is neither "available"
@@ -316,10 +317,15 @@ export default function BookRentalList({
   maxExtensions,
   sortBy,
   renderLimit,
+  exactIdFirst,
 }: BookPropsType) {
   const router = useRouter();
   const { renderedBooks, bookSearchInput, handleInputChange, handleClear } =
-    useBookSearch(books, { sort: sortBy, perPage: renderLimit ?? 100 });
+    useBookSearch(books, {
+      sort: sortBy,
+      perPage: renderLimit ?? 100,
+      exactIdFirst,
+    });
 
   const selectedUser =
     userExpanded !== false ? users.find((u) => u.id === userExpanded) : null;

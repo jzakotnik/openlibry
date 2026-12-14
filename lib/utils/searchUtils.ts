@@ -138,6 +138,26 @@ export function booksForUser(
  * move that book to the front of the result list.
  * All other books keep their original itemsjs relevance order.
  */
+/**
+ * If the query is a bare integer (leading zeros allowed) and a book with that
+ * ID exists in `books` but is missing from `items`, put it first. Returns the
+ * items and whether a book was added.
+ */
+export function ensureExactIdMatch(
+  items: BookType[],
+  books: BookType[],
+  query: string,
+): { items: BookType[]; added: boolean } {
+  const trimmed = query.trim();
+  if (!/^\d+$/.test(trimmed)) return { items, added: false };
+
+  const targetId = parseInt(trimmed, 10);
+  if (items.some((b) => b.id === targetId)) return { items, added: false };
+
+  const book = books.find((b) => b.id === targetId);
+  return book ? { items: [book, ...items], added: true } : { items, added: false };
+}
+
 export function promoteExactIdMatch(
   books: BookType[],
   query: string,

@@ -8,6 +8,7 @@ import { getAllBooks, getRentedBooksWithUsers } from "@/entities/book";
 import { prisma, reconnectPrisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
+import { getSearchConfig } from "@/lib/config/searchConfig";
 import { t } from "@/lib/i18n";
 import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { getBookFromID } from "@/lib/utils/lookups";
@@ -34,6 +35,7 @@ interface RentalPropsType {
   extensionDays: number;
   maxExtensions: number;
   bookSortBy: string;
+  exactIdFirst: boolean;
 }
 
 
@@ -44,6 +46,7 @@ export default function Rental({
   extensionDays,
   maxExtensions,
   bookSortBy,
+  exactIdFirst,
 }: RentalPropsType) {
   const [userExpanded, setUserExpanded] = useState<number | false>(false);
 
@@ -231,6 +234,7 @@ export default function Rental({
             extensionDurationDays={extensionDays}
             maxExtensions={maxExtensions}
             sortBy={bookSortBy}
+            exactIdFirst={exactIdFirst}
             renderLimit={BOOK_RENDER_LIMIT}
           />
         </div>
@@ -295,6 +299,14 @@ export const getServerSideProps: GetServerSideProps = async (
   });
 
   return {
-    props: { books, users, rentals, extensionDays, maxExtensions, bookSortBy },
+    props: {
+      books,
+      users,
+      rentals,
+      extensionDays,
+      maxExtensions,
+      bookSortBy,
+      exactIdFirst: getSearchConfig().exactIdFirst,
+    },
   };
 };
