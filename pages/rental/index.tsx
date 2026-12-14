@@ -4,16 +4,12 @@ import UserRentalList from "@/components/rental/UserRentalList";
 import { BookType } from "@/entities/BookType";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
-import { getAllBooks, getRentedBooksWithUsers } from "@/entities/book";
-import { prisma, reconnectPrisma } from "@/entities/db";
-import { getAllUsers } from "@/entities/user";
+import { reconnectPrisma } from "@/entities/db";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
 import { getSearchConfig } from "@/lib/config/searchConfig";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { getBookFromID } from "@/lib/utils/lookups";
 import { extendBookApi } from "@/lib/utils/rentalUtils";
-import dayjs from "dayjs";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -28,10 +24,10 @@ import { applyRentalPatch } from "@/lib/utils/rentalPatch";
 const USER_RENDER_LIMIT = 50;
 const BOOK_RENDER_LIMIT = 100;
 
+// The lists are not part of the server props. The page loads them from
+// /api/rental (SWR, ETag-cached) on mount and keeps them in the SWR cache, so a
+// client-side navigation back to this page does not download them again.
 interface RentalPropsType {
-  books: Array<BookType>;
-  users: Array<UserType>;
-  rentals: Array<RentalsUserType>;
   extensionDays: number;
   maxExtensions: number;
   bookSortBy: string;
@@ -39,10 +35,11 @@ interface RentalPropsType {
 }
 
 
+const NO_BOOKS: Array<BookType> = [];
+const NO_USERS: Array<UserType> = [];
+const NO_RENTALS: Array<RentalsUserType> = [];
+
 export default function Rental({
-  books: initialBooks,
-  users: initialUsers,
-  rentals: initialRentals,
   extensionDays,
   maxExtensions,
   bookSortBy,
@@ -75,9 +72,9 @@ export default function Rental({
     isPaused: () => pollPaused.current,
   });
 
-  const books = data?.books ?? initialBooks;
-  const users = data?.users ?? initialUsers;
-  const rentals = data?.rentals ?? initialRentals;
+  const books = data?.books ?? NO_BOOKS;
+  const users = data?.users ?? NO_USERS;
+  const rentals = data?.rentals ?? NO_RENTALS;
 
   // Applies the changed objects from a rent/return response to the local copy
   // and stores the ETag of the new state with them. Returns false when the
@@ -85,9 +82,10 @@ export default function Rental({
   const applyServerPatch = (res: Response, body: any): boolean => {
     const etag = res.headers.get("ETag");
     if (!body?.patch || !etag) return false;
-    const base = { books, users, rentals };
+    // Without a loaded list there is nothing to patch: refetch instead.
+    if (!data) return false;
     const next = updateCachedResponse("/api/rental", etag, (current) =>
-      applyRentalPatch(current ?? base, body.patch),
+      applyRentalPatch(current ?? data, body.patch),
     );
     void mutate(next, { revalidate: false });
     return true;
@@ -260,49 +258,8 @@ export const getServerSideProps: GetServerSideProps = async (
   const { extensionDays, maxExtensions } = getRentalConfig();
   const bookSortBy = process.env.RENTAL_SORT_BOOKS || "title_asc";
 
-  const allUsers = await getAllUsers(prisma);
-  const users = allUsers.map((u) => {
-    const newUser = { ...u } as any;
-    newUser.createdAt = convertDateToDayString(u.createdAt);
-    newUser.updatedAt = convertDateToDayString(u.updatedAt);
-    return newUser;
-  });
-
-  const allRentals = await getRentedBooksWithUsers(prisma);
-  const rentals = allRentals.map((r: any) => {
-    const due = dayjs(r.dueDate);
-    const today = dayjs();
-    const diff = today.diff(due, "days");
-
-    return {
-      id: r.id,
-      title: r.title,
-      lastName: r.user?.lastName ?? null,
-      firstName: r.user?.firstName ?? null,
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount,
-      userid: r.user?.id ?? null,
-    };
-  });
-
-  const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any;
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
-
   return {
     props: {
-      books,
-      users,
-      rentals,
       extensionDays,
       maxExtensions,
       bookSortBy,
