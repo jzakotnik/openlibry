@@ -110,7 +110,8 @@ export default async function handler(
   res: NextApiResponse<Data | Error>,
 ) {
   if (req.method !== "GET") {
-    return res.status(405).end(`${req.method} Not Allowed`);
+    res.status(405).end(`${req.method} Not Allowed`);
+    return;
   }
 
   try {
@@ -129,13 +130,17 @@ export default async function handler(
       res.setHeader("ETag", etag);
       if (matchesIfNoneMatch(req.headers["if-none-match"], etag)) {
         // Nothing changed: no queries, no body.
-        return res.status(304).end();
+        // Nothing changed: no queries, no body. Do not return the response
+        // object, Next.js warns about handlers that return a value.
+        res.status(304).end();
+        return;
       }
     }
 
     const body = await getPayload(etag);
     if (body === null) {
-      return res.status(400).json({ result: "ERROR: User not found" });
+      res.status(400).json({ result: "ERROR: User not found" });
+      return;
     }
 
     res.setHeader("Content-Type", "application/json; charset=utf-8");
