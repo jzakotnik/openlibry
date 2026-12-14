@@ -54,6 +54,11 @@ export default function Rental({
     userFocusRef.current?.select();
   };
 
+  // Rent/return requests in flight, by book id. A second click on the same
+  // book while its request is pending is ignored; otherwise it sends a second
+  // POST/DELETE that fails with "already rented" and shows an error toast.
+  const inFlight = useRef(new Set<number>());
+
   const { data, mutate } = useSWR("/api/rental", fetcher, {
     refreshInterval: 1000,
   });
@@ -63,28 +68,33 @@ export default function Rental({
   const rentals = data?.rentals ?? initialRentals;
 
   const handleReturnBookButton = async (bookid: number, userid: number) => {
+    if (inFlight.current.has(bookid)) return;
+    inFlight.current.add(bookid);
     try {
-      const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-      });
+      try {
+        const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+        });
 
-      if (!res.ok) {
-        toast.error(t("rentalPage.serverReachableButFailed"));
-        return;
+        if (!res.ok) {
+          toast.error(t("rentalPage.serverReachableButFailed"));
+        } else {
+          await res.json();
+          toast.success(
+            t("rentalPage.bookReturned", {
+              title: getBookFromID(bookid, books).title ?? "",
+            }),
+          );
+          handleBookSearchSetFocus();
+        }
+      } catch {
+        toast.error(t("rentalPage.serverUnreachable"));
       }
-
-      await res.json();
-      toast.success(
-        t("rentalPage.bookReturned", {
-          title: getBookFromID(bookid, books).title ?? "",
-        }),
-      );
-      handleBookSearchSetFocus();
-    } catch {
-      toast.error(t("rentalPage.serverUnreachable"));
+      await mutate();
+    } finally {
+      inFlight.current.delete(bookid);
     }
-    mutate();
   };
 
   const handleExtendBookButton = async (bookid: number, book: BookType) => {
@@ -107,28 +117,33 @@ export default function Rental({
   };
 
   const handleRentBookButton = async (bookid: number, userid: number) => {
+    if (inFlight.current.has(bookid)) return;
+    inFlight.current.add(bookid);
     try {
-      const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
+      try {
+        const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
 
-      if (!res.ok) {
-        toast.error(t("rentalPage.serverReachableButFailed"));
-        return;
+        if (!res.ok) {
+          toast.error(t("rentalPage.serverReachableButFailed"));
+        } else {
+          await res.json();
+          toast.success(
+            t("rentalPage.bookRented", {
+              title: getBookFromID(bookid, books).title ?? "",
+            }),
+          );
+          handleBookSearchSetFocus();
+        }
+      } catch {
+        toast.error(t("rentalPage.serverUnreachable"));
       }
-
-      await res.json();
-      toast.success(
-        t("rentalPage.bookRented", {
-          title: getBookFromID(bookid, books).title ?? "",
-        }),
-      );
-      handleBookSearchSetFocus();
-    } catch {
-      toast.error(t("rentalPage.serverUnreachable"));
+      await mutate();
+    } finally {
+      inFlight.current.delete(bookid);
     }
-    mutate();
   };
 
   return (
