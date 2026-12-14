@@ -17,7 +17,11 @@ import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { conditionalFetcher as fetcher } from "@/lib/utils/conditionalFetch";
+import {
+  conditionalFetcher as fetcher,
+  updateCachedResponse,
+} from "@/lib/utils/conditionalFetch";
+import { applyRentalPatch } from "@/lib/utils/rentalPatch";
 
 const USER_RENDER_LIMIT = 50;
 const BOOK_RENDER_LIMIT = 100;
@@ -58,18 +62,38 @@ export default function Rental({
   // book while its request is pending is ignored; otherwise it sends a second
   // POST/DELETE that fails with "already rented" and shows an error toast.
   const inFlight = useRef(new Set<number>());
+  // Polling is paused from the click until the response has been applied to the
+  // local copy, so a poll cannot store an older ETag in the meantime.
+  const pollPaused = useRef(false);
 
   const { data, mutate } = useSWR("/api/rental", fetcher, {
     refreshInterval: 1000,
+    isPaused: () => pollPaused.current,
   });
 
   const books = data?.books ?? initialBooks;
   const users = data?.users ?? initialUsers;
   const rentals = data?.rentals ?? initialRentals;
 
+  // Applies the changed objects from a rent/return response to the local copy
+  // and stores the ETag of the new state with them. Returns false when the
+  // response has no patch, so the caller refetches the whole list instead.
+  const applyServerPatch = (res: Response, body: any): boolean => {
+    const etag = res.headers.get("ETag");
+    if (!body?.patch || !etag) return false;
+    const base = { books, users, rentals };
+    const next = updateCachedResponse("/api/rental", etag, (current) =>
+      applyRentalPatch(current ?? base, body.patch),
+    );
+    void mutate(next, { revalidate: false });
+    return true;
+  };
+
   const handleReturnBookButton = async (bookid: number, userid: number) => {
     if (inFlight.current.has(bookid)) return;
     inFlight.current.add(bookid);
+    pollPaused.current = true;
+    let patched = false;
     try {
       try {
         const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
@@ -80,7 +104,8 @@ export default function Rental({
         if (!res.ok) {
           toast.error(t("rentalPage.serverReachableButFailed"));
         } else {
-          await res.json();
+          const body = await res.json();
+          patched = applyServerPatch(res, body);
           toast.success(
             t("rentalPage.bookReturned", {
               title: getBookFromID(bookid, books).title ?? "",
@@ -91,7 +116,11 @@ export default function Rental({
       } catch {
         toast.error(t("rentalPage.serverUnreachable"));
       }
-      await mutate();
+    } finally {
+      pollPaused.current = false;
+    }
+    try {
+      if (!patched) await mutate();
     } finally {
       inFlight.current.delete(bookid);
     }
@@ -119,6 +148,8 @@ export default function Rental({
   const handleRentBookButton = async (bookid: number, userid: number) => {
     if (inFlight.current.has(bookid)) return;
     inFlight.current.add(bookid);
+    pollPaused.current = true;
+    let patched = false;
     try {
       try {
         const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
@@ -129,7 +160,8 @@ export default function Rental({
         if (!res.ok) {
           toast.error(t("rentalPage.serverReachableButFailed"));
         } else {
-          await res.json();
+          const body = await res.json();
+          patched = applyServerPatch(res, body);
           toast.success(
             t("rentalPage.bookRented", {
               title: getBookFromID(bookid, books).title ?? "",
@@ -140,7 +172,11 @@ export default function Rental({
       } catch {
         toast.error(t("rentalPage.serverUnreachable"));
       }
-      await mutate();
+    } finally {
+      pollPaused.current = false;
+    }
+    try {
+      if (!patched) await mutate();
     } finally {
       inFlight.current.delete(bookid);
     }

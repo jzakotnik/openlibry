@@ -11,14 +11,26 @@
  * Non-2xx responses behave like the plain `fetch(url).then(r => r.json())`
  * fetcher this replaces (the body is returned as data) and reset the memory,
  * so the next poll always fetches a full response.
+ *
+ * A rent or return can update the remembered data directly with the changed
+ * objects and the ETag of the new state (updateCachedResponse). A response that
+ * was requested before such a local update is ignored, so it cannot put an
+ * older ETag and data back over the updated copy.
  */
 const lastResponse = new Map<string, { etag: string; data: unknown }>();
+let localUpdates = 0;
 
 export async function conditionalFetcher(url: string): Promise<any> {
   const previous = lastResponse.get(url);
+  const updatesAtStart = localUpdates;
   const res = await fetch(url, {
     headers: previous ? { "If-None-Match": previous.etag } : undefined,
   });
+
+  const current = lastResponse.get(url);
+  if (updatesAtStart !== localUpdates && current) {
+    return current.data;
+  }
 
   if (res.status === 304 && previous) {
     return previous.data;
@@ -31,5 +43,21 @@ export async function conditionalFetcher(url: string): Promise<any> {
   } else {
     lastResponse.delete(url);
   }
+  return data;
+}
+
+/**
+ * Replaces the remembered data for `url` with `update(current)` and stores the
+ * ETag that belongs to it. Returns the new data, so the caller can hand the
+ * same object to SWR.
+ */
+export function updateCachedResponse(
+  url: string,
+  etag: string,
+  update: (current: any) => any,
+): any {
+  const data = update(lastResponse.get(url)?.data);
+  lastResponse.set(url, { etag, data });
+  localUpdates++;
   return data;
 }
