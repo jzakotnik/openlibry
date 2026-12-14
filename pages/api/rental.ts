@@ -4,14 +4,15 @@ import { UserType } from "@/entities/UserType";
 import { getAllBooks, getRentedBooksWithUsers } from "@/entities/book";
 import { prisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
-import { getDbVersion, matchesIfNoneMatch } from "@/lib/dbVersion";
+import { matchesIfNoneMatch } from "@/lib/dbVersion";
 import { LogEvents } from "@/lib/logEvents";
 import { errorLogger } from "@/lib/logger";
 import {
-  convertDateToDayString,
-  replaceUserDateString,
-} from "@/lib/utils/dateutils";
-import dayjs from "dayjs";
+  mapBook,
+  mapRental,
+  mapUser,
+  rentalEtag,
+} from "@/lib/rentalSnapshot";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 type Data = {
@@ -33,49 +34,21 @@ let cached: { etag: string; body: string } | null = null;
 let inflight: { etag: string; promise: Promise<string | null> } | null =
   null;
 
-// remainingDays is derived from "now" (whole days, truncated), so it can change
-// without any database change. Rebuild at least once per minute.
-const TIME_BUCKET_MS = 60_000;
-
 async function buildPayload(): Promise<string | null> {
   //get all the users
   const users = await getAllUsers(prisma);
-  const convertedUsers = users.map(replaceUserDateString);
+  const convertedUsers = users.map(mapUser);
   if (!users) {
     return null;
   }
 
   //get all the books
   const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any; //define a better type there with conversion of Date to string
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
+  const books = allBooks.map(mapBook);
 
   //calculate the rental information
   const allRentals = await getRentedBooksWithUsers(prisma);
-  const rentals = allRentals.map((r: any) => {
-    //calculate remaining days for the rental
-    const due = dayjs(r.dueDate);
-    const today = dayjs();
-    const diff = today.diff(due, "days");
-    return {
-      id: r.id,
-      title: r.title,
-      lastName: r.user?.lastName,
-      firstName: r.user?.firstName,
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount,
-      userid: r.user?.id,
-    };
-  });
+  const rentals = allRentals.map((r: any) => mapRental(r, r.user));
 
   return JSON.stringify({
     users: convertedUsers,
@@ -110,18 +83,14 @@ export default async function handler(
   res: NextApiResponse<Data | Error>,
 ) {
   if (req.method !== "GET") {
-    res.status(405).end(`${req.method} Not Allowed`);
-    return;
+    return res.status(405).end(`${req.method} Not Allowed`);
   }
 
   try {
     // The version is read BEFORE the queries run: if a write lands while the
     // snapshot is being built, the snapshot is at worst newer than its label,
     // and the next request sees the new version and rebuilds.
-    const dbVersion = getDbVersion();
-    const etag = dbVersion
-      ? `W/"${dbVersion}-${Math.floor(Date.now() / TIME_BUCKET_MS)}"`
-      : null;
+    const etag = rentalEtag();
 
     // Never let a browser or proxy reuse the response without asking us.
     res.setHeader("Cache-Control", "private, no-cache");
@@ -130,17 +99,13 @@ export default async function handler(
       res.setHeader("ETag", etag);
       if (matchesIfNoneMatch(req.headers["if-none-match"], etag)) {
         // Nothing changed: no queries, no body.
-        // Nothing changed: no queries, no body. Do not return the response
-        // object, Next.js warns about handlers that return a value.
-        res.status(304).end();
-        return;
+        return res.status(304).end();
       }
     }
 
     const body = await getPayload(etag);
     if (body === null) {
-      res.status(400).json({ result: "ERROR: User not found" });
-      return;
+      return res.status(400).json({ result: "ERROR: User not found" });
     }
 
     res.setHeader("Content-Type", "application/json; charset=utf-8");
