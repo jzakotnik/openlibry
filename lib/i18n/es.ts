@@ -541,6 +541,11 @@ export const es: Dictionary = {
               id_desc: "ID descendente",
             },
           },
+          SEARCH_EXACT_ID_FIRST: {
+            label: "Búsqueda numérica: primero el libro con ese ID",
+            description:
+              "Si la búsqueda son solo dígitos y existe un libro con ese ID, se muestra primero (por ejemplo, 0001 encuentra el libro 1). Desactivado: solo búsqueda de texto.",
+          },
           BARCODE_MINCODELENGTH: {
             label: "Longitud mínima de código de barras",
             description:

@@ -546,6 +546,11 @@ export const de = {
               id_desc: "ID absteigend",
             },
           },
+          SEARCH_EXACT_ID_FIRST: {
+            label: "Numerische Suche: Buch mit dieser ID zuerst",
+            description:
+              "Besteht eine Suche nur aus Ziffern und gibt es ein Buch mit dieser ID, wird es zuerst angezeigt (z. B. 0001 findet Buch 1). Aus: nur normale Textsuche.",
+          },
           BARCODE_MINCODELENGTH: {
             label: "Minimale Barcode-Länge",
             description:
