@@ -254,8 +254,14 @@ export async function importHandler(req: NextApiRequest, res: NextApiResponse) {
             data: {
               id: b["Mediennummer"],
               rentalStatus: b["Ausleihstatus"],
-              rentedDate: convertDayToISOString(b["Ausgeliehen am"]),
-              dueDate: convertDayToISOString(b["Rückgabe am"]),
+              // Available books have an empty "Rückgabe am" cell. An empty
+              // string is an invalid date and made the whole import throw.
+              ...(b["Ausgeliehen am"]
+                ? { rentedDate: convertDayToISOString(b["Ausgeliehen am"]) }
+                : {}),
+              dueDate: b["Rückgabe am"]
+                ? convertDayToISOString(b["Rückgabe am"])
+                : null,
               renewalCount: b["Anzahl Verlängerungen"],
               title: b["Titel"],
               subtitle: b["Untertitel"],
