@@ -36,7 +36,13 @@ interface DetailCardContainerProps {
   onTopicClick: (topic: string) => void;
 }
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+// /api/book answers with a bare array, while this page keeps its list under
+// `books` (see fallbackData below). Anything that is not a list falls back to
+// the server-rendered books.
+const fetcher = (url: string) =>
+  fetch(url)
+    .then((res) => res.json())
+    .then((body) => ({ books: Array.isArray(body) ? body : undefined }));
 
 const DetailCardContainer = memo(function DetailCardContainer({
   renderedBooks,
