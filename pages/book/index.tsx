@@ -38,13 +38,28 @@ interface DetailCardContainerProps {
   onTopicClick: (topic: string) => void;
 }
 
+// The shape the page works with. The server render and the client refetch must
+// produce the same objects: topic search reads searchableTopics, and the
+// dates are shown in the day format.
+function toPageBook(b: any): any {
+  const newBook = { ...b } as any;
+  newBook.createdAt = convertDateToDayString(b.createdAt);
+  newBook.updatedAt = convertDateToDayString(b.updatedAt);
+  newBook.rentedDate = b.rentedDate ? convertDateToDayString(b.rentedDate) : "";
+  newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
+  newBook.searchableTopics = b.topics ? b.topics.split(";") : "";
+  return newBook;
+}
+
 // /api/book answers with a bare array, while this page keeps its list under
 // `books` (see fallbackData below). Anything that is not a list falls back to
 // the server-rendered books.
 const fetcher = (url: string) =>
   fetch(url)
     .then((res) => res.json())
-    .then((body) => ({ books: Array.isArray(body) ? body : undefined }));
+    .then((body) => ({
+      books: Array.isArray(body) ? body.map(toPageBook) : undefined,
+    }));
 
 const DetailCardContainer = memo(function DetailCardContainer({
   renderedBooks,
@@ -270,17 +285,7 @@ export const getServerSideProps: GetServerSideProps = async (
       ? parseInt(process.env.NUMBER_BOOKS_MAX)
       : 1000000;
 
-    const books = allBooks.map((b) => {
-      const newBook = { ...b } as any;
-      newBook.createdAt = convertDateToDayString(b.createdAt);
-      newBook.updatedAt = convertDateToDayString(b.updatedAt);
-      newBook.rentedDate = b.rentedDate
-        ? convertDateToDayString(b.rentedDate)
-        : "";
-      newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-      newBook.searchableTopics = b.topics ? b.topics.split(";") : "";
-      return newBook;
-    });
+    const books = allBooks.map(toPageBook);
 
     return {
       props: {
