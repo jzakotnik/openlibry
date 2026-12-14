@@ -17,6 +17,7 @@ import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { conditionalFetcher as fetcher } from "@/lib/utils/conditionalFetch";
 
 const USER_RENDER_LIMIT = 50;
 const BOOK_RENDER_LIMIT = 100;
@@ -30,7 +31,6 @@ interface RentalPropsType {
   bookSortBy: string;
 }
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 export default function Rental({
   books: initialBooks,

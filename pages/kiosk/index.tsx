@@ -18,13 +18,13 @@ import Head from "next/head";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { conditionalFetcher as fetcher } from "@/lib/utils/conditionalFetch";
 
 /** Seconds without a scan before a logged-in session resets itself. */
 const IDLE_TIMEOUT_MS = 45_000;
 /** How long a rent/return result stays on screen before the prompt returns. */
 const RESULT_TIMEOUT_MS = 6_000;
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 type Tone = "success" | "warning" | "error";
 type Action = "rent" | "return";
