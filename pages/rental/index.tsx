@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import {
   conditionalFetcher as fetcher,
+  forgetCachedResponse,
   updateCachedResponse,
 } from "@/lib/utils/conditionalFetch";
 import { applyRentalPatch } from "@/lib/utils/rentalPatch";
@@ -120,7 +121,13 @@ export default function Rental({
       pollPaused.current = false;
     }
     try {
-      if (!patched) await mutate();
+      if (!patched) {
+        // The local copy may be wrong while its ETag still matches the server
+        // (a race in the previous write), and a 304 would keep it wrong. Force
+        // a full fetch instead.
+        forgetCachedResponse("/api/rental");
+        await mutate();
+      }
     } finally {
       inFlight.current.delete(bookid);
     }
@@ -176,7 +183,13 @@ export default function Rental({
       pollPaused.current = false;
     }
     try {
-      if (!patched) await mutate();
+      if (!patched) {
+        // The local copy may be wrong while its ETag still matches the server
+        // (a race in the previous write), and a 304 would keep it wrong. Force
+        // a full fetch instead.
+        forgetCachedResponse("/api/rental");
+        await mutate();
+      }
     } finally {
       inFlight.current.delete(bookid);
     }

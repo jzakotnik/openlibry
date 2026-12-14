@@ -61,3 +61,12 @@ export function updateCachedResponse(
   localUpdates++;
   return data;
 }
+
+/**
+ * Drops the remembered ETag and data for `url`, so the next request is an
+ * unconditional full fetch. Used when a local action failed: the copy may be
+ * wrong while its ETag still matches the server, and a 304 would keep it wrong.
+ */
+export function forgetCachedResponse(url: string): void {
+  lastResponse.delete(url);
+}
