@@ -18,17 +18,19 @@
  * older ETag and data back over the updated copy.
  */
 const lastResponse = new Map<string, { etag: string; data: unknown }>();
-let localUpdates = 0;
+// Local updates per URL, so an update of one URL cannot make a fetch of
+// another URL discard its response.
+const localUpdates = new Map<string, number>();
 
 export async function conditionalFetcher(url: string): Promise<any> {
   const previous = lastResponse.get(url);
-  const updatesAtStart = localUpdates;
+  const updatesAtStart = localUpdates.get(url) ?? 0;
   const res = await fetch(url, {
     headers: previous ? { "If-None-Match": previous.etag } : undefined,
   });
 
   const current = lastResponse.get(url);
-  if (updatesAtStart !== localUpdates && current) {
+  if (updatesAtStart !== (localUpdates.get(url) ?? 0) && current) {
     return current.data;
   }
 
@@ -58,7 +60,7 @@ export function updateCachedResponse(
 ): any {
   const data = update(lastResponse.get(url)?.data);
   lastResponse.set(url, { etag, data });
-  localUpdates++;
+  localUpdates.set(url, (localUpdates.get(url) ?? 0) + 1);
   return data;
 }
 

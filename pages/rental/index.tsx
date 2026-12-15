@@ -64,12 +64,15 @@ export default function Rental({
   // POST/DELETE that fails with "already rented" and shows an error toast.
   const inFlight = useRef(new Set<number>());
   // Polling is paused from the click until the response has been applied to the
-  // local copy, so a poll cannot store an older ETag in the meantime.
-  const pollPaused = useRef(false);
+  // local copy, so a poll cannot store an older ETag in the meantime. It is a
+  // count, not a flag: with two requests in flight (two books in quick
+  // succession) the one that finishes first must not resume polling while the
+  // other is still pending.
+  const pausedRequests = useRef(0);
 
   const { data, mutate } = useSWR("/api/rental", fetcher, {
     refreshInterval: 1000,
-    isPaused: () => pollPaused.current,
+    isPaused: () => pausedRequests.current > 0,
   });
 
   const books = data?.books ?? NO_BOOKS;
@@ -94,7 +97,7 @@ export default function Rental({
   const handleReturnBookButton = async (bookid: number, userid: number) => {
     if (inFlight.current.has(bookid)) return;
     inFlight.current.add(bookid);
-    pollPaused.current = true;
+    pausedRequests.current++;
     let patched = false;
     try {
       try {
@@ -119,7 +122,7 @@ export default function Rental({
         toast.error(t("rentalPage.serverUnreachable"));
       }
     } finally {
-      pollPaused.current = false;
+      pausedRequests.current--;
     }
     try {
       if (!patched) {
@@ -156,7 +159,7 @@ export default function Rental({
   const handleRentBookButton = async (bookid: number, userid: number) => {
     if (inFlight.current.has(bookid)) return;
     inFlight.current.add(bookid);
-    pollPaused.current = true;
+    pausedRequests.current++;
     let patched = false;
     try {
       try {
@@ -181,7 +184,7 @@ export default function Rental({
         toast.error(t("rentalPage.serverUnreachable"));
       }
     } finally {
-      pollPaused.current = false;
+      pausedRequests.current--;
     }
     try {
       if (!patched) {
