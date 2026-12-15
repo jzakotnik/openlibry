@@ -289,6 +289,14 @@ const CONFIG_SECTIONS: ConfigSection[] = [
         ],
       },
       {
+        key: "SEARCH_EXACT_ID_FIRST",
+        label: tf("technical", "SEARCH_EXACT_ID_FIRST", "label"),
+        description: tf("technical", "SEARCH_EXACT_ID_FIRST", "description"),
+        type: "boolean",
+        default: "true",
+        advanced: true,
+      },
+      {
         key: "BARCODE_MINCODELENGTH",
         label: tf("technical", "BARCODE_MINCODELENGTH", "label"),
         description: tf("technical", "BARCODE_MINCODELENGTH", "description"),

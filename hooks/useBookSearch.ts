@@ -6,7 +6,10 @@ import { BookType } from "@/entities/BookType";
 import { LogEvents } from "@/lib/logEvents";
 import { errorLogger } from "@/lib/logger";
 import { stripZerosFromSearch } from "@/lib/utils/lookups";
-import { promoteExactIdMatch } from "@/lib/utils/searchUtils";
+import {
+  ensureExactIdMatch,
+  promoteExactIdMatch,
+} from "@/lib/utils/searchUtils";
 
 const SEARCHABLE_FIELDS = [
   "title",
@@ -21,6 +24,8 @@ interface UseBookSearchOptions {
   extraSearchableFields?: string[];
   sort?: any;
   perPage?: number;
+  /** Show the book whose ID equals a numeric query first (see lib/config/searchConfig.ts). */
+  exactIdFirst?: boolean;
 }
 
 interface UseBookSearchResult {
@@ -37,7 +42,12 @@ export function useBookSearch(
   books: BookType[],
   options: UseBookSearchOptions = {},
 ): UseBookSearchResult {
-  const { extraSearchableFields = [], sort, perPage = 100 } = options;
+  const {
+    extraSearchableFields = [],
+    sort,
+    perPage = 100,
+    exactIdFirst = false,
+  } = options;
 
   const [bookSearchInput, setBookSearchInput] = useState("");
   const [renderedBooks, setRenderedBooks] = useState<BookType[]>(books);
@@ -119,17 +129,23 @@ export function useBookSearch(
           ...(sort ? { sort } : {}),
           query: stripZerosFromSearch(query),
         });
-        const items = result.data.items as BookType[];
+        let items = result.data.items as BookType[];
+        let total = result.pagination.total;
+        if (exactIdFirst) {
+          const withId = ensureExactIdMatch(items, currentBooks, query);
+          items = withId.items;
+          if (withId.added) total += 1;
+        }
         const ranked = promoteExactIdMatch(items, query);
         setRenderedBooks(ranked);
-        setResultCount(result.pagination.total);
+        setResultCount(total);
       } catch (err) {
         errorLogger.error({ err, query }, LogEvents.SEARCH_ERROR);
         setRenderedBooks(currentBooks);
         setResultCount(currentBooks.length);
       }
     },
-    [searchEngine, sort, perPage],
+    [searchEngine, sort, perPage, exactIdFirst],
   );
 
   const searchBooksRef = useRef(searchBooks);

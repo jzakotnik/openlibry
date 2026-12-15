@@ -1,6 +1,8 @@
 // pages/api/book/[id]/user/[userid]/index.ts
 import { BookType } from "@/entities/BookType";
 import { hasRentedBook, rentBook, returnBook } from "@/entities/book";
+import type { RentalPatch } from "@/lib/utils/rentalPatch";
+import { rentalEtag, rentPatch, returnPatch } from "@/lib/rentalSnapshot";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { prisma } from "@/entities/db";
@@ -11,6 +13,8 @@ import { businessLogger, errorLogger } from "@/lib/logger";
 
 type Data = {
   result: string;
+  // Changed rental-list objects and the ETag they belong to (see lib/utils/rentalPatch.ts).
+  patch?: RentalPatch;
 };
 
 export default async function handler(
@@ -82,7 +86,19 @@ export default async function handler(
         "Book rented successfully",
       );
 
-      res.status(200).json({ result: JSON.stringify(rental) });
+      // The changed objects and the ETag of the new state let the rental screen
+      // update without refetching the whole list.
+      const patch = rentPatch(rental);
+      const etag = patch ? rentalEtag() : null;
+      if (etag) res.setHeader("ETag", etag);
+      // .end() instead of .json(): Next's json() replaces a custom ETag with its own.
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(200).end(
+        JSON.stringify({
+          result: JSON.stringify(rental),
+          patch: etag ? patch : undefined,
+        }),
+      );
     } catch (error) {
       errorLogger.error(
         {
@@ -149,7 +165,16 @@ export default async function handler(
         "Book returned successfully",
       );
 
-      res.status(200).json({ result: JSON.stringify(result) });
+      const patch = returnPatch(result);
+      const etag = patch ? rentalEtag() : null;
+      if (etag) res.setHeader("ETag", etag);
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(200).end(
+        JSON.stringify({
+          result: JSON.stringify(result),
+          patch: etag ? patch : undefined,
+        }),
+      );
     } catch (error) {
       errorLogger.error(
         {

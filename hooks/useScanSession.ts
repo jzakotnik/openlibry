@@ -5,9 +5,9 @@ import { t } from "@/lib/i18n";
 import { playSound } from "@/lib/utils/audioutils";
 import { useCallback, useState } from "react";
 import useSWR from "swr";
+import { conditionalFetcher as fetcher } from "@/lib/utils/conditionalFetch";
 import { useSmartScan } from "./useSmartScan";
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 /**
  * crypto.randomUUID() only exists in secure contexts (HTTPS or localhost),

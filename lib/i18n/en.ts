@@ -531,6 +531,11 @@ export const en: Dictionary = {
               id_desc: "ID descending",
             },
           },
+          SEARCH_EXACT_ID_FIRST: {
+            label: "Numeric search shows the book with that ID first",
+            description:
+              "If a search is only digits and a book has that ID, show that book first (for example 0001 finds book 1). Off keeps the plain text search.",
+          },
           BARCODE_MINCODELENGTH: {
             label: "Minimum barcode length",
             description:

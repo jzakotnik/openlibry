@@ -13,6 +13,7 @@ import { BookType } from "@/entities/BookType";
 import { prisma, reconnectPrisma } from "@/entities/db";
 import { useBookSearch } from "@/hooks/useBookSearch";
 import { t } from "@/lib/i18n";
+import { getSearchConfig } from "@/lib/config/searchConfig";
 import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { toast } from "sonner";
 
@@ -24,6 +25,7 @@ interface BookPropsType {
   books: Array<SearchableBookType>;
   numberBooksToShow: number;
   maxBooks: number;
+  exactIdFirst: boolean;
   _timestamp?: number;
 }
 
@@ -36,7 +38,28 @@ interface DetailCardContainerProps {
   onTopicClick: (topic: string) => void;
 }
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+// The shape the page works with. The server render and the client refetch must
+// produce the same objects: topic search reads searchableTopics, and the
+// dates are shown in the day format.
+function toPageBook(b: any): any {
+  const newBook = { ...b } as any;
+  newBook.createdAt = convertDateToDayString(b.createdAt);
+  newBook.updatedAt = convertDateToDayString(b.updatedAt);
+  newBook.rentedDate = b.rentedDate ? convertDateToDayString(b.rentedDate) : "";
+  newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
+  newBook.searchableTopics = b.topics ? b.topics.split(";") : "";
+  return newBook;
+}
+
+// /api/book answers with a bare array, while this page keeps its list under
+// `books` (see fallbackData below). Anything that is not a list falls back to
+// the server-rendered books.
+const fetcher = (url: string) =>
+  fetch(url)
+    .then((res) => res.json())
+    .then((body) => ({
+      books: Array.isArray(body) ? body.map(toPageBook) : undefined,
+    }));
 
 const DetailCardContainer = memo(function DetailCardContainer({
   renderedBooks,
@@ -90,6 +113,7 @@ export default function Books({
   books: initialBooks,
   numberBooksToShow,
   maxBooks,
+  exactIdFirst,
 }: BookPropsType) {
   const router = useRouter();
   const { query } = useRouter();
@@ -121,6 +145,7 @@ export default function Books({
   } = useBookSearch(books, {
     extraSearchableFields: ["searchableTopics"],
     perPage: maxBooks,
+    exactIdFirst,
   });
 
   // Numeric-query priority sort: if the query contains digits, bubble books
@@ -260,20 +285,16 @@ export const getServerSideProps: GetServerSideProps = async (
       ? parseInt(process.env.NUMBER_BOOKS_MAX)
       : 1000000;
 
-    const books = allBooks.map((b) => {
-      const newBook = { ...b } as any;
-      newBook.createdAt = convertDateToDayString(b.createdAt);
-      newBook.updatedAt = convertDateToDayString(b.updatedAt);
-      newBook.rentedDate = b.rentedDate
-        ? convertDateToDayString(b.rentedDate)
-        : "";
-      newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-      newBook.searchableTopics = b.topics ? b.topics.split(";") : "";
-      return newBook;
-    });
+    const books = allBooks.map(toPageBook);
 
     return {
-      props: { books, numberBooksToShow, maxBooks, _timestamp: Date.now() },
+      props: {
+        books,
+        numberBooksToShow,
+        maxBooks,
+        exactIdFirst: getSearchConfig().exactIdFirst,
+        _timestamp: Date.now(),
+      },
     };
   } catch (error) {
     console.error("Error fetching books:", error);

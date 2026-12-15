@@ -4,41 +4,46 @@ import UserRentalList from "@/components/rental/UserRentalList";
 import { BookType } from "@/entities/BookType";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
-import { getAllBooks, getRentedBooksWithUsers } from "@/entities/book";
-import { prisma, reconnectPrisma } from "@/entities/db";
-import { getAllUsers } from "@/entities/user";
+import { reconnectPrisma } from "@/entities/db";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
+import { getSearchConfig } from "@/lib/config/searchConfig";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { getBookFromID } from "@/lib/utils/lookups";
 import { extendBookApi } from "@/lib/utils/rentalUtils";
-import dayjs from "dayjs";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import {
+  conditionalFetcher as fetcher,
+  forgetCachedResponse,
+  updateCachedResponse,
+} from "@/lib/utils/conditionalFetch";
+import { applyRentalPatch } from "@/lib/utils/rentalPatch";
 
 const USER_RENDER_LIMIT = 50;
 const BOOK_RENDER_LIMIT = 100;
 
+// The lists are not part of the server props. The page loads them from
+// /api/rental (SWR, ETag-cached) on mount and keeps them in the SWR cache, so a
+// client-side navigation back to this page does not download them again.
 interface RentalPropsType {
-  books: Array<BookType>;
-  users: Array<UserType>;
-  rentals: Array<RentalsUserType>;
   extensionDays: number;
   maxExtensions: number;
   bookSortBy: string;
+  exactIdFirst: boolean;
 }
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
+
+const NO_BOOKS: Array<BookType> = [];
+const NO_USERS: Array<UserType> = [];
+const NO_RENTALS: Array<RentalsUserType> = [];
 
 export default function Rental({
-  books: initialBooks,
-  users: initialUsers,
-  rentals: initialRentals,
   extensionDays,
   maxExtensions,
   bookSortBy,
+  exactIdFirst,
 }: RentalPropsType) {
   const [userExpanded, setUserExpanded] = useState<number | false>(false);
 
@@ -54,37 +59,82 @@ export default function Rental({
     userFocusRef.current?.select();
   };
 
+  // Rent/return requests in flight, by book id. A second click on the same
+  // book while its request is pending is ignored; otherwise it sends a second
+  // POST/DELETE that fails with "already rented" and shows an error toast.
+  const inFlight = useRef(new Set<number>());
+  // Polling is paused from the click until the response has been applied to the
+  // local copy, so a poll cannot store an older ETag in the meantime. It is a
+  // count, not a flag: with two requests in flight (two books in quick
+  // succession) the one that finishes first must not resume polling while the
+  // other is still pending.
+  const pausedRequests = useRef(0);
+
   const { data, mutate } = useSWR("/api/rental", fetcher, {
     refreshInterval: 1000,
+    isPaused: () => pausedRequests.current > 0,
   });
 
-  const books = data?.books ?? initialBooks;
-  const users = data?.users ?? initialUsers;
-  const rentals = data?.rentals ?? initialRentals;
+  const books = data?.books ?? NO_BOOKS;
+  const users = data?.users ?? NO_USERS;
+  const rentals = data?.rentals ?? NO_RENTALS;
+
+  // Applies the changed objects from a rent/return response to the local copy
+  // and stores the ETag of the new state with them. Returns false when the
+  // response has no patch, so the caller refetches the whole list instead.
+  const applyServerPatch = (res: Response, body: any): boolean => {
+    const etag = res.headers.get("ETag");
+    if (!body?.patch || !etag) return false;
+    // Without a loaded list there is nothing to patch: refetch instead.
+    if (!data) return false;
+    const next = updateCachedResponse("/api/rental", etag, (current) =>
+      applyRentalPatch(current ?? data, body.patch),
+    );
+    void mutate(next, { revalidate: false });
+    return true;
+  };
 
   const handleReturnBookButton = async (bookid: number, userid: number) => {
+    if (inFlight.current.has(bookid)) return;
+    inFlight.current.add(bookid);
+    pausedRequests.current++;
+    let patched = false;
     try {
-      const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-      });
+      try {
+        const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+        });
 
-      if (!res.ok) {
-        toast.error(t("rentalPage.serverReachableButFailed"));
-        return;
+        if (!res.ok) {
+          toast.error(t("rentalPage.serverReachableButFailed"));
+        } else {
+          const body = await res.json();
+          patched = applyServerPatch(res, body);
+          toast.success(
+            t("rentalPage.bookReturned", {
+              title: getBookFromID(bookid, books).title ?? "",
+            }),
+          );
+          handleBookSearchSetFocus();
+        }
+      } catch {
+        toast.error(t("rentalPage.serverUnreachable"));
       }
-
-      await res.json();
-      toast.success(
-        t("rentalPage.bookReturned", {
-          title: getBookFromID(bookid, books).title ?? "",
-        }),
-      );
-      handleBookSearchSetFocus();
-    } catch {
-      toast.error(t("rentalPage.serverUnreachable"));
+    } finally {
+      pausedRequests.current--;
     }
-    mutate();
+    try {
+      if (!patched) {
+        // The local copy may be wrong while its ETag still matches the server
+        // (a race in the previous write), and a 304 would keep it wrong. Force
+        // a full fetch instead.
+        forgetCachedResponse("/api/rental");
+        await mutate();
+      }
+    } finally {
+      inFlight.current.delete(bookid);
+    }
   };
 
   const handleExtendBookButton = async (bookid: number, book: BookType) => {
@@ -107,28 +157,46 @@ export default function Rental({
   };
 
   const handleRentBookButton = async (bookid: number, userid: number) => {
+    if (inFlight.current.has(bookid)) return;
+    inFlight.current.add(bookid);
+    pausedRequests.current++;
+    let patched = false;
     try {
-      const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
+      try {
+        const res = await fetch(`/api/book/${bookid}/user/${userid}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
 
-      if (!res.ok) {
-        toast.error(t("rentalPage.serverReachableButFailed"));
-        return;
+        if (!res.ok) {
+          toast.error(t("rentalPage.serverReachableButFailed"));
+        } else {
+          const body = await res.json();
+          patched = applyServerPatch(res, body);
+          toast.success(
+            t("rentalPage.bookRented", {
+              title: getBookFromID(bookid, books).title ?? "",
+            }),
+          );
+          handleBookSearchSetFocus();
+        }
+      } catch {
+        toast.error(t("rentalPage.serverUnreachable"));
       }
-
-      await res.json();
-      toast.success(
-        t("rentalPage.bookRented", {
-          title: getBookFromID(bookid, books).title ?? "",
-        }),
-      );
-      handleBookSearchSetFocus();
-    } catch {
-      toast.error(t("rentalPage.serverUnreachable"));
+    } finally {
+      pausedRequests.current--;
     }
-    mutate();
+    try {
+      if (!patched) {
+        // The local copy may be wrong while its ETag still matches the server
+        // (a race in the previous write), and a 304 would keep it wrong. Force
+        // a full fetch instead.
+        forgetCachedResponse("/api/rental");
+        await mutate();
+      }
+    } finally {
+      inFlight.current.delete(bookid);
+    }
   };
 
   return (
@@ -167,6 +235,7 @@ export default function Rental({
             extensionDurationDays={extensionDays}
             maxExtensions={maxExtensions}
             sortBy={bookSortBy}
+            exactIdFirst={exactIdFirst}
             renderLimit={BOOK_RENDER_LIMIT}
           />
         </div>
@@ -192,45 +261,12 @@ export const getServerSideProps: GetServerSideProps = async (
   const { extensionDays, maxExtensions } = getRentalConfig();
   const bookSortBy = process.env.RENTAL_SORT_BOOKS || "title_asc";
 
-  const allUsers = await getAllUsers(prisma);
-  const users = allUsers.map((u) => {
-    const newUser = { ...u } as any;
-    newUser.createdAt = convertDateToDayString(u.createdAt);
-    newUser.updatedAt = convertDateToDayString(u.updatedAt);
-    return newUser;
-  });
-
-  const allRentals = await getRentedBooksWithUsers(prisma);
-  const rentals = allRentals.map((r: any) => {
-    const due = dayjs(r.dueDate);
-    const today = dayjs();
-    const diff = today.diff(due, "days");
-
-    return {
-      id: r.id,
-      title: r.title,
-      lastName: r.user?.lastName ?? null,
-      firstName: r.user?.firstName ?? null,
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount,
-      userid: r.user?.id ?? null,
-    };
-  });
-
-  const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any;
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
-
   return {
-    props: { books, users, rentals, extensionDays, maxExtensions, bookSortBy },
+    props: {
+      extensionDays,
+      maxExtensions,
+      bookSortBy,
+      exactIdFirst: getSearchConfig().exactIdFirst,
+    },
   };
 };
