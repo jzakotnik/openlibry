@@ -2,9 +2,8 @@ import { BookType } from "@/entities/BookType";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
 import { getAllBooks, getRentedBooksWithUsers } from "@/entities/book";
-import { prisma } from "@/entities/db";
+import { getDbVersion, prisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
-import { getDbVersion } from "@/lib/dbVersion";
 import { LogEvents } from "@/lib/logEvents";
 import { errorLogger } from "@/lib/logger";
 import {
