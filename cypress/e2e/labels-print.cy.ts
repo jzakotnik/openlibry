@@ -197,11 +197,19 @@ describe("Label Print Page", () => {
   });
 
   it("should show loading state during PDF generation", () => {
+    // Delay the response so the loading state is observable (the real API
+    // answers in ~50ms, which races with the assertions below).
+    cy.intercept("POST", "/api/labels/generate", (req) => {
+      req.on("response", (res) => {
+        res.setDelay(1500);
+      });
+    }).as("slowGenerate");
     selectByTrigger("[data-cy=template-selector]", "Standard Buchetikett");
     selectByTrigger("[data-cy=sheet-selector]", "Zweckform 3474");
     cy.get("[data-cy=generate-pdf-button]").click();
     cy.get("[data-cy=generate-pdf-button]").should("contain", "wird erstellt");
     cy.get("[data-cy=generate-pdf-button]").should("be.disabled");
+    cy.wait("@slowGenerate");
   });
 
   it("should show error when API fails", () => {
