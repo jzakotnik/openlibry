@@ -124,6 +124,21 @@ export function filterUsers(
   return [filteredUsers, exactMatchUserIdRes];
 }
 
+/**
+ * Keep only the checked users that are still in the given list, so a batch
+ * action never touches somebody the search no longer shows.
+ */
+export function keepListedUsersChecked(
+  checked: Record<string, boolean>,
+  listedUsers: Array<UserType>,
+): Record<string, boolean> {
+  return Object.fromEntries(
+    listedUsers
+      .filter((u) => checked[u.id!])
+      .map((u) => [u.id!.toString(), true]),
+  );
+}
+
 export function booksForUser(
   id: number,
   rentals: Array<RentalsUserType>,
