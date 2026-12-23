@@ -145,7 +145,7 @@ export const de = {
     deleteUsers: "Nutzer löschen",
     confirmDelete: "Wirklich löschen?",
     selected: "von {total} Nutzern ausgewählt (gesamte Datenbank)",
-    selectAll: "Alle {total} Nutzer der Datenbank auswählen",
+    selectAll: "Alle passenden Nutzer auswählen: {total}",
   },
   userSearchFilters: {
     filter: "Filter",

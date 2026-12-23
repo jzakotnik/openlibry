@@ -136,7 +136,7 @@ export const es: Dictionary = {
     ariaLabel: "search users",
     searchSettings: "Configuración de búsqueda",
     cancelSelection: "Cancelar selección",
-    selectAll: "Seleccionar los {total} usuarios de la base de datos",
+    selectAll: "Seleccionar todos los usuarios que coinciden: {total}",
     newUser: "Crear nuevo usuario",
     selected: "de {total} usuarios seleccionados (toda la base de datos)",
     deselect: "Deseleccionar",

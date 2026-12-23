@@ -11,6 +11,7 @@ import { prisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
 import { t } from "@/lib/i18n";
 import getMaxId, { increaseNumberInString } from "@/lib/utils/id";
+import { filterUsers, keepListedUsersChecked } from "@/lib/utils/searchUtils";
 import { listUserImageIds } from "@/lib/utils/userImage";
 import { useRouter } from "next/router";
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -42,6 +43,19 @@ export default function UsersPage({
   const combinedSearchString = useMemo(() => {
     return [searchText, filterString].filter(Boolean).join(" ");
   }, [searchText, filterString]);
+
+  // All matches, not only the USER_RENDER_LIMIT rows that are drawn
+  const filteredUsers = useMemo(
+    () => filterUsers(users, combinedSearchString, rentals, false)[0],
+    [users, combinedSearchString, rentals],
+  );
+
+  // Unselect users the search or filters no longer show
+  const [prevFilteredUsers, setPrevFilteredUsers] = useState(filteredUsers);
+  if (filteredUsers !== prevFilteredUsers) {
+    setPrevFilteredUsers(filteredUsers);
+    setChecked(keepListedUsersChecked(checked, filteredUsers));
+  }
 
   useEffect(() => {
     if (!confirmDelete) return;
@@ -106,14 +120,17 @@ export default function UsersPage({
 
   const handleSelectAll = useCallback(() => {
     const hasSelection = Object.values(checked).some(Boolean);
-    const newChecked = users.reduce<Record<string, boolean>>((acc, user) => {
-      if (user.id !== undefined) {
-        acc[user.id.toString()] = !hasSelection;
-      }
-      return acc;
-    }, {});
+    const newChecked = filteredUsers.reduce<Record<string, boolean>>(
+      (acc, user) => {
+        if (user.id !== undefined) {
+          acc[user.id.toString()] = !hasSelection;
+        }
+        return acc;
+      },
+      {},
+    );
     setChecked(newChecked);
-  }, [users, checked]);
+  }, [filteredUsers, checked]);
 
   const handleIncreaseGrade = useCallback(() => {
     const updatedUserIDs = users
@@ -197,6 +214,7 @@ export default function UsersPage({
               onCreateUser={() => setShowNewUserDialog(true)}
               checked={checked}
               totalUsers={users.length}
+              matchingUsers={filteredUsers.length}
               onIncreaseGrade={handleIncreaseGrade}
               onDeleteUsers={handleDeleteUsers}
               confirmDelete={confirmDelete}
@@ -212,6 +230,7 @@ export default function UsersPage({
           <div className="rounded-2xl border border-primary/[0.08] bg-card/50 p-2 backdrop-blur-sm sm:p-3">
             <UserAdminList
               users={users}
+              filteredUsers={filteredUsers}
               rentals={rentals}
               photoUserIds={photoUserIds}
               searchString={combinedSearchString}
