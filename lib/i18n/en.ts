@@ -266,6 +266,8 @@ export const en: Dictionary = {
     toastCoverSourceUnknown: "unknown",
     toastCoverNotFound: "Cover could not be found.",
     toastCoverLoadError: "Error loading cover.",
+    toastCoverWrongType: "This file is not a readable image.",
+    toastCoverReplaceFailed: "The cover could not be saved.",
     toastTitleRequired: "Please enter a title.",
     toastAuthorRequired: "Please enter an author.",
     toastCreateError: "Error creating book: {{status}} {{statusText}}",

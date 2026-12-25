@@ -52,6 +52,42 @@ describe("Book editing and upload of cover", () => {
       .should("match", /\/api\/images\/\d+\?\d+/);
   });
 
+  it("should show the default cover for a book without one", () => {
+    cy.deleteBookCoverImage(String(bookId));
+    cy.navigateToBookEdit(String(bookId));
+
+    cy.get("[data-cy=book-cover-image]")
+      .should("have.attr", "src", "/coverimages/default.jpg")
+      .and(($img) => {
+        expect(($img[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(0);
+      });
+  });
+
+  it("should tell the user when a cover upload fails", () => {
+    cy.navigateToBookEdit(String(bookId));
+    cy.intercept("POST", "/api/book/cover/*", { statusCode: 500, body: {} });
+    cy.get("[data-cy=upload-image-input]").selectFile(
+      "cypress/fixtures/test-book-cover.jpg",
+      { force: true },
+    );
+    cy.contains("Das Cover konnte nicht gespeichert werden.").should(
+      "be.visible",
+    );
+  });
+
+  it("should tell the user when the file is not an image", () => {
+    cy.navigateToBookEdit(String(bookId));
+    cy.get("[data-cy=upload-image-input]").selectFile(
+      {
+        contents: Cypress.Buffer.from("not an image"),
+        fileName: "fake.jpg",
+        mimeType: "image/jpeg",
+      },
+      { force: true },
+    );
+    cy.contains("Diese Datei ist kein lesbares Bild.").should("be.visible");
+  });
+
   it("should save book changes", () => {
     cy.navigateToBookEdit(String(bookId));
 

@@ -311,6 +311,7 @@ export default async function handler(
           `${bookId}.jpg`,
         );
 
+        await fs.mkdir(path.dirname(filePath), { recursive: true });
         await fs.writeFile(filePath, buffer);
 
         businessLogger.info(

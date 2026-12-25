@@ -1,7 +1,9 @@
 import { BookType } from "@/entities/BookType";
+import { t } from "@/lib/i18n";
 import { Camera } from "lucide-react";
 import { ChangeEvent, useCallback } from "react";
 import Resizer from "react-image-file-resizer";
+import { toast } from "sonner";
 
 interface BookImageUploadButtonProps {
   book: BookType;
@@ -31,7 +33,16 @@ const BookImageUploadButton = ({
   const handleChange = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
+      event.target.value = ""; // so the same file can be picked again
       if (!file || !book.id) return;
+
+      // The resizer never answers for files the browser cannot decode
+      try {
+        (await createImageBitmap(file)).close();
+      } catch {
+        toast.error(t("bookEditForm.toastCoverWrongType"));
+        return;
+      }
 
       try {
         const resizedImage = await resizeFile(file);
@@ -50,7 +61,8 @@ const BookImageUploadButton = ({
 
         setLoadingImage(Math.floor(Math.random() * 10000));
       } catch (error) {
-        console.error("Error uploading image:", error);
+        console.warn("Error uploading image:", error); // the toast tells the user
+        toast.error(t("bookEditForm.toastCoverReplaceFailed"));
       }
     },
     [book.id, setLoadingImage],
