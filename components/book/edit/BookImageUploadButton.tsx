@@ -61,7 +61,7 @@ const BookImageUploadButton = ({
 
         setLoadingImage(Math.floor(Math.random() * 10000));
       } catch (error) {
-        console.error("Error uploading image:", error);
+        console.warn("Error uploading image:", error); // the toast tells the user
         toast.error(t("bookEditForm.toastCoverReplaceFailed"));
       }
     },
