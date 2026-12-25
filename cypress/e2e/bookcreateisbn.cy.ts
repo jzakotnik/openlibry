@@ -3,10 +3,22 @@ describe("Book creation with ISBN autofill and editing", () => {
   let createdBookId: number;
 
   before(() => {
+    // Lookups go to the local ISBN mock (see isbnlookup.cy.ts).
+    expect(Cypress.env("ISBN_MOCK_ENABLED")).to.eq(true);
     cy.resetAndSeed();
+    cy.task("isbnMock:set", {
+      google: {
+        mode: "catalog",
+        books: {
+          "9783596907281": { title: "Mock Buch Eins", author: "Muster, Eins" },
+          "9783551551672": { title: "Mock Buch Zwei", author: "Muster, Zwei" },
+        },
+      },
+    });
   });
 
   after(() => {
+    cy.task("isbnMock:reset");
     cy.clearDatabase();
   });
 

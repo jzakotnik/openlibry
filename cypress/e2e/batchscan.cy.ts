@@ -1,10 +1,23 @@
 /// <reference types="cypress" />
 describe("Batch scan book import", () => {
   before(() => {
+    // Lookups go to the local ISBN mock (see isbnlookup.cy.ts), never to the
+    // real catalogue services.
+    expect(Cypress.env("ISBN_MOCK_ENABLED")).to.eq(true);
     cy.resetAndSeed();
+    cy.task("isbnMock:set", {
+      google: {
+        mode: "catalog",
+        books: {
+          "9783608938289": { title: "Der Herr der Ringe", author: "Tolkien, J. R. R." },
+          "9783596906673": { title: "Herr der Fliegen", author: "Golding, William" },
+        },
+      },
+    });
   });
 
   after(() => {
+    cy.task("isbnMock:reset");
     cy.clearDatabase();
   });
 

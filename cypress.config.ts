@@ -7,6 +7,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 import { addLoginUser } from "./entities/loginuser";
+import { isbnMockTasks, startIsbnMock } from "./cypress/support/isbnMock";
 
 process.env.OPENLIBRY_LOCALE = process.env.OPENLIBRY_LOCALE || "de";
 process.env.NEXT_PUBLIC_OPENLIBRY_LOCALE =
@@ -217,7 +218,7 @@ export default defineConfig({
     screenshotOnRunFailure: false,
     screenshotsFolder: "cypress/screenshots",
 
-    setupNodeEvents(on, config) {
+    async setupNodeEvents(on, config) {
       loadServerEnv(config);
 
       // rootroute-public.cy.ts asserts that / serves the public catalog, which
@@ -837,6 +838,16 @@ export default defineConfig({
           return result;
         },
       });
+
+      // Local mock for the external ISBN services. The app server reads
+      // ISBN_MOCK_BASE from the same .env.test.local; start the mock on the
+      // port it names. Without it the ISBN specs fail fast (see isbnlookup.cy.ts).
+      const mockBase = process.env.ISBN_MOCK_BASE;
+      config.env.ISBN_MOCK_ENABLED = Boolean(mockBase);
+      if (mockBase) {
+        await startIsbnMock(Number(new URL(mockBase).port));
+        on("task", isbnMockTasks);
+      }
 
       on("after:run", async () => {
         if (testPrisma) {

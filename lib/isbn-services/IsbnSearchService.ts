@@ -14,10 +14,11 @@ import {
   BookFormData,
   IsbnLookupService,
   normalizeIsbn,
+  serviceUrl,
 } from "./types";
 
 const SERVICE_NAME = "ISBNSearch.org";
-const BASE_URL = "https://isbnsearch.org/isbn";
+const BASE_URL = serviceUrl("https://isbnsearch.org/isbn", "isbnsearch");
 const USER_AGENT = "Mozilla/5.0 (compatible; OpenLibry/1.0; +https://github.com/jzakotnik/openlibry)";
 
 /**

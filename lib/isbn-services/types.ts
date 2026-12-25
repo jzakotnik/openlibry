@@ -27,6 +27,20 @@ export type BookFormData = {
 };
 
 /**
+ * Base URL of an external lookup service. Only when the server runs in E2E
+ * test mode and ISBN_MOCK_BASE is set (see .env.test.local.example) is the
+ * request redirected to the local mock, so the Cypress suite never depends on
+ * third-party availability or quotas. Ignored in every other setup.
+ */
+export function serviceUrl(realUrl: string, mockPath: string): string {
+  const mockBase = process.env.ISBN_MOCK_BASE;
+  if (process.env.E2E_TEST_MODE === "true" && mockBase) {
+    return `${mockBase.replace(/\/$/, "")}/${mockPath}`;
+  }
+  return realUrl;
+}
+
+/**
  * Interface for ISBN lookup services
  */
 export interface IsbnLookupService {

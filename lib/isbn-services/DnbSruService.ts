@@ -16,10 +16,11 @@ import {
   IsbnLookupService,
   normalizeIsbn,
   isIsbnLike,
+  serviceUrl,
 } from "./types";
 
 const SERVICE_NAME = "DNB SRU API";
-const SRU_BASE_URL = "https://services.dnb.de/sru/dnb";
+const SRU_BASE_URL = serviceUrl("https://services.dnb.de/sru/dnb", "dnb-sru");
 
 /**
  * Extract a single MARC field value

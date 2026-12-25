@@ -17,13 +17,14 @@ import {
   IsbnLookupService,
   normalizeIsbn,
   isIsbnLike,
+  serviceUrl,
 } from "./types";
 
 // Import predicate configuration
 import predicateConfig from "./predicates.config.json";
 
 const SERVICE_NAME = "DNB Portal";
-const PORTAL_URL = "https://portal.dnb.de";
+const PORTAL_URL = serviceUrl("https://portal.dnb.de", "dnb-portal");
 const SEARCH_URL = `${PORTAL_URL}/opac/simpleSearch`;
 
 // Predicate mapping from config

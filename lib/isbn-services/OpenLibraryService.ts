@@ -13,10 +13,11 @@ import {
   BookFormData,
   IsbnLookupService,
   normalizeIsbn,
+  serviceUrl,
 } from "./types";
 
 const SERVICE_NAME = "Open Library";
-const API_BASE_URL = "https://openlibrary.org/api/books";
+const API_BASE_URL = serviceUrl("https://openlibrary.org/api/books", "openlibrary");
 
 /**
  * Open Library API response types

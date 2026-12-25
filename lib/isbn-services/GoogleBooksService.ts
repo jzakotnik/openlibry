@@ -13,10 +13,14 @@ import {
   BookFormData,
   IsbnLookupService,
   normalizeIsbn,
+  serviceUrl,
 } from "./types";
 
 const SERVICE_NAME = "Google Books";
-const API_BASE_URL = "https://www.googleapis.com/books/v1/volumes";
+const API_BASE_URL = serviceUrl(
+  "https://www.googleapis.com/books/v1/volumes",
+  "google",
+);
 
 /**
  * Google Books API response types
