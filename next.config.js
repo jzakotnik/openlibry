@@ -9,6 +9,11 @@ const nextConfig = {
   
   reactStrictMode: true,
   output: "standalone",
+  experimental: {
+    // The proxy silently cuts longer request bodies off (default 10 MB). Keep
+    // this above the upload limits so the API routes can answer with 413.
+    proxyClientMaxBodySize: "12mb",
+  },
   generateBuildId: async () => {
     // This could be anything, using the latest git hash
     return new Date().toLocaleDateString();

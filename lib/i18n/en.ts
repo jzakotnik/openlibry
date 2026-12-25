@@ -186,6 +186,11 @@ export const en: Dictionary = {
     metaPrefix: "No.",
     gradePrefix: "Grade",
     sectionPersonalData: "Details",
+    imageChange: "Change photo",
+    imageRemove: "Remove photo",
+    imageError: "Photo could not be saved",
+    imageTooLarge: "The photo is too large (10 MB maximum)",
+    imageWrongType: "Only JPG, PNG or WebP images are supported",
     fieldFirstName: "First name",
     fieldLastName: "Last name",
     fieldGrade: "Grade",
@@ -663,6 +668,11 @@ export const en: Dictionary = {
             label: "Barcode position",
             description:
               'Position and size of the barcode on the card. Format: ["top","left","width","height","type"]',
+          },
+          USERLABEL_USERIMAGE: {
+            label: 'User photo position',
+            description:
+              'Position and size of the user photo on the card. Leave empty to print no photo. Format: ["top","left","width","height"]',
           },
         },
       },

@@ -12,6 +12,11 @@ database/dev.db
 
 Das macht Backups super einfach: **Eine Datei kopieren – fertig!**
 
+!!! info "Cover und Benutzerfotos"
+    Die Datenbank enthält keine Bilder. Buchcover und Benutzerfotos liegen im Ordner
+    `COVERIMAGE_FILESTORAGE_PATH` (im Docker-Setup `images/`, Benutzerfotos in `images/userimages/`).
+    Sichere diesen Ordner zusätzlich, z.B. mit `cp -r images images_backup`.
+
 ## Backup erstellen
 
 ### Manuell
@@ -39,6 +44,9 @@ cp $OPENLIBRY_DIR/database/dev.db $BACKUP_DIR/openlibry_$DATE.db
 
 # Alte Backups löschen (älter als 30 Tage)
 find $BACKUP_DIR -name "openlibry_*.db" -mtime +30 -delete
+
+# Cover und Benutzerfotos sichern (optional)
+tar -czf $BACKUP_DIR/openlibry_images_$DATE.tar.gz -C $OPENLIBRY_DIR images
 
 echo "Backup erstellt: openlibry_$DATE.db"
 ```

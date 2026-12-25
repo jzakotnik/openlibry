@@ -9,6 +9,7 @@ import {
   convertDayToISOString,
 } from "@/lib/utils/dateutils";
 import { cleanIsbn } from "@/lib/utils/isbn";
+import { deleteUserImages } from "@/lib/utils/userImage";
 import { xlsbookcolumns, xlsusercolumns } from "@/lib/utils/xlsColumnsMapping";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { defaultFormat, getFormatById, type SheetTable } from "./index";
@@ -201,6 +202,14 @@ export async function importHandler(req: NextApiRequest, res: NextApiResponse) {
     let userImportedCount = 0;
     let bookImportedCount = 0;
 
+    // Remember who exists now, to clean up photos after a "delete all" import
+    const usersBeforeDrop =
+      dropBeforeImport && importUsers
+        ? await prisma.user.findMany({
+            select: { id: true, firstName: true, lastName: true },
+          })
+        : [];
+
     // Delete operations if dropBeforeImport is true
     if (dropBeforeImport) {
       if (importBooks) {
@@ -297,6 +306,23 @@ export async function importHandler(req: NextApiRequest, res: NextApiResponse) {
       importLog.push(t("excelApi.logTransactionCreated"));
       await prisma.$transaction(transaction);
       importLog.push(t("excelApi.logTransactionDone"));
+
+      // A photo survives only if the same person comes back under the same id
+      // (e.g. re-importing an export). Otherwise it belongs to a deleted user.
+      const personKey = (id: unknown, first: unknown, last: unknown) =>
+        JSON.stringify([Number(id), String(first).trim(), String(last).trim()]);
+      const reimported = new Set(
+        userData.map((u: any) =>
+          personKey(u["Nummer"], u["Vorname"], u["Nachname"]),
+        ),
+      );
+      await deleteUserImages(
+        usersBeforeDrop
+          .filter(
+            (u) => !reimported.has(personKey(u.id, u.firstName, u.lastName)),
+          )
+          .map((u) => u.id),
+      );
     } else {
       importLog.push(t("excelApi.logNoData"));
     }

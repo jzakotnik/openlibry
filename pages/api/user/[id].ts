@@ -4,6 +4,7 @@ import { replaceUserDateString } from "@/lib/utils/dateutils";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { prisma } from "@/entities/db";
+import { deleteUserImages } from "@/lib/utils/userImage";
 import { parseIdParam } from "@/lib/utils/apiValidation";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
@@ -30,6 +31,8 @@ export default async function handle(
     case "DELETE":
       try {
         const deleteResult = await deleteUser(prisma, id);
+
+        await deleteUserImages([id]);
 
         businessLogger.info(
           {

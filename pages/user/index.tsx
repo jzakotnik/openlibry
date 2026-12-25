@@ -11,6 +11,7 @@ import { getAllUsers } from "@/entities/user";
 import { t } from "@/lib/i18n";
 import { convertDateToDayString } from "@/lib/utils/dateutils";
 import getMaxId, { increaseNumberInString } from "@/lib/utils/id";
+import { listUserImageIds } from "@/lib/utils/userImage";
 import dayjs from "dayjs";
 import { useRouter } from "next/router";
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -21,9 +22,14 @@ const USER_RENDER_LIMIT = 50;
 interface UsersPageProps {
   users: UserType[];
   rentals: RentalsUserType[];
+  photoUserIds: number[];
 }
 
-export default function UsersPage({ users, rentals }: UsersPageProps) {
+export default function UsersPage({
+  users,
+  rentals,
+  photoUserIds,
+}: UsersPageProps) {
   const [searchText, setSearchText] = useState("");
   const [filterString, setFilterString] = useState("");
   const [isCreatingUser, setIsCreatingUser] = useState(false);
@@ -208,6 +214,7 @@ export default function UsersPage({ users, rentals }: UsersPageProps) {
             <UserAdminList
               users={users}
               rentals={rentals}
+              photoUserIds={photoUserIds}
               searchString={combinedSearchString}
               checked={checked}
               setChecked={setChecked}
@@ -221,9 +228,10 @@ export default function UsersPage({ users, rentals }: UsersPageProps) {
 }
 
 export async function getServerSideProps() {
-  const [allUsers, allRentals] = await Promise.all([
+  const [allUsers, allRentals, photoUserIds] = await Promise.all([
     getAllUsers(prisma),
     getRentedBooksWithUsers(prisma),
+    listUserImageIds(),
   ]);
 
   const users = allUsers.map((u) => {
@@ -248,5 +256,5 @@ export async function getServerSideProps() {
     };
   });
 
-  return { props: { users, rentals } };
+  return { props: { users, rentals, photoUserIds } };
 }

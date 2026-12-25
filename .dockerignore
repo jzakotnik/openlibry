@@ -33,6 +33,7 @@ public/antolin
 /prisma/database
 database/*.db
 database/*.sqlite
+database/userimages/
 # Additional SQLite variants tracked in .gitignore
 prisma/dev.db
 prisma/dev.db-journal

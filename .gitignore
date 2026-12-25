@@ -51,6 +51,8 @@ prisma/dev_clean.db
 prisma/dev_original.db
 prisma/dev_anonymised.db
 database/dev.db
+# User photos (personal data) when COVERIMAGE_FILESTORAGE_PATH=./database
+database/userimages/
 
 # Production database directory (volume-mounted in Docker)
 prisma/database/*

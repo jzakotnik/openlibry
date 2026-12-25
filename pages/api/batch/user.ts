@@ -1,6 +1,7 @@
 import { prisma } from "@/entities/db";
 import { deleteManyUsers } from "@/entities/user";
 import { parseIdList } from "@/lib/utils/apiValidation";
+import { deleteUserImages } from "@/lib/utils/userImage";
 import { LogEvents } from "@/lib/logEvents";
 import { errorLogger } from "@/lib/logger";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -21,6 +22,8 @@ export default async function handle(
         }
 
         const updateResult = await deleteManyUsers(prisma, userdata);
+
+        await deleteUserImages(userdata);
 
         res.status(200).json(updateResult);
       } catch (error) {

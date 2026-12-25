@@ -39,11 +39,22 @@ Das Suchfeld durchsucht:
 2. Ändere die gewünschten Felder
 3. Klicke **Speichern**
 
+### Foto für den Ausweis
+
+Im Bearbeiten-Bildschirm kannst du mit **Foto ändern** ein Bild hochladen (JPG, PNG oder WebP, maximal 10 MB).
+Es wird automatisch auf ein Hochformat zugeschnitten und klein in der Benutzerliste angezeigt. **Foto entfernen** löscht es wieder.
+Das Foto erscheint auf dem gedruckten Ausweis, sobald `USERLABEL_USERIMAGE` konfiguriert ist
+(siehe [Benutzerausweise konfigurieren](../configuration/user-cards.md)). Nutzer ohne Foto erhalten eine neutrale Platzhalter-Silhouette.
+
 ## Nutzer löschen
 
 1. Öffne den Nutzer
 2. Klicke auf **Löschen**
 3. Bestätige
+
+Ein vorhandenes Foto des Nutzers wird dabei ebenfalls gelöscht, auch beim Löschen mehrerer Nutzer.
+Beim Excel-Import mit „alle Nutzer löschen“ bleibt ein Foto nur erhalten, wenn die Datei denselben
+Nutzer (gleiche Nummer, Vor- und Nachname) wieder enthält.
 
 !!! warning "Ausgeliehene Bücher"
     Ein Nutzer mit ausgeliehenen Büchern kann nicht gelöscht werden. Erst alle Bücher zurückgeben!

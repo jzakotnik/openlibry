@@ -6,8 +6,11 @@ services:
     volumes:
       # Persist SQLite database on the host
       - ./database:/app/database
+      # Book covers and user photos (must be writable by uid 1000)
+      - ./images:/app/images
     environment:
       - NODE_ENV=production
       - DATABASE_URL=file:/app/database/dev.db
+      - COVERIMAGE_FILESTORAGE_PATH=/app/images
       - NEXTAUTH_SECRET=${AUTH_SECRET:-changeme}
     restart: unless-stopped

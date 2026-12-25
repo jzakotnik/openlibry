@@ -45,6 +45,8 @@ sudo systemctl is-active docker
 
 Im Unterschied zur temporären Installation werden im Server Ordner für die Datenbank und die Cover angelegt, die auch verbleiben, wenn der Docker Container gelöscht oder geupdatet wird. Diese müssen entsprechende Zugangsrechte haben, damit der Docker Daemon diese nutzen kann. Falls was nicht funktioniert sind es in 90% der Fälle ein Permission Problem.
 
+Im Ordner `images` liegen neben den Buchcovern auch die Fotos der Benutzerausweise (Unterordner `images/userimages`, wird automatisch angelegt). Es ist kein zusätzliches Volume nötig, solange `COVERIMAGE_FILESTORAGE_PATH=/app/images` auf das gemountete Volume zeigt.
+
 Der Weg der Daten ist also intern für den Server anders als er von außen auf dem Docker Host zu sehen ist.
 ![Docker Volumes Intro](../assets/docker-volumes-diagram.svg)
 
