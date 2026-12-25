@@ -1,3 +1,4 @@
+import { formatDay, toCalendarDay } from "@/lib/utils/dateutils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +16,6 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-
-import dayjs from "dayjs";
 
 import { useRouter } from "next/router";
 import React, { useCallback } from "react";
@@ -255,16 +254,13 @@ const BookList = React.memo(function BookList({
                 <span
                   className="text-xs text-muted-foreground"
                   data-cy={`book_info_${b.id}`}
-                  data-due-date={
-                    b.dueDate ? dayjs(b.dueDate).format("YYYY-MM-DD") : ""
-                  }
+                  data-due-date={b.dueDate ? toCalendarDay(b.dueDate) : ""}
                 >
                   {t("rental.bookNumberPrefix")} {b.id}
                   {isRented && (
                     <span data-cy={`book_rented_status_${b.id}`}>
                       {" "}
-                      — {t("rental.bookRentedUntil")}{" "}
-                      {dayjs(b.dueDate).format("DD.MM.YYYY")}{" "}
+                      — {t("rental.bookRentedUntil")} {formatDay(b.dueDate)}{" "}
                       {t("rental.bookRentedTo")}{" "}
                       {userNameforBook(users, b.userId!)}
                     </span>

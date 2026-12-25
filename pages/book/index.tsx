@@ -1,3 +1,4 @@
+import { serializeBook } from "@/lib/utils/serialize";
 import Layout from "@/components/layout/Layout";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { useRouter } from "next/router";
@@ -13,7 +14,6 @@ import { BookType } from "@/entities/BookType";
 import { prisma, reconnectPrisma } from "@/entities/db";
 import { useBookSearch } from "@/hooks/useBookSearch";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { toast } from "sonner";
 
 interface SearchableBookType extends BookType {
@@ -260,17 +260,10 @@ export const getServerSideProps: GetServerSideProps = async (
       ? parseInt(process.env.NUMBER_BOOKS_MAX)
       : 1000000;
 
-    const books = allBooks.map((b) => {
-      const newBook = { ...b } as any;
-      newBook.createdAt = convertDateToDayString(b.createdAt);
-      newBook.updatedAt = convertDateToDayString(b.updatedAt);
-      newBook.rentedDate = b.rentedDate
-        ? convertDateToDayString(b.rentedDate)
-        : "";
-      newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-      newBook.searchableTopics = b.topics ? b.topics.split(";") : "";
-      return newBook;
-    });
+    const books = allBooks.map((b) => ({
+      ...serializeBook(b),
+      searchableTopics: b.topics ? b.topics.split(";") : "",
+    }));
 
     return {
       props: { books, numberBooksToShow, maxBooks, _timestamp: Date.now() },

@@ -1,10 +1,10 @@
+import { daysOverdue, formatDay, today } from "@/lib/utils/dateutils";
 import { getRentedBooksWithUsers } from "@/entities/book";
 import { prisma } from "@/entities/db";
 import { t } from "@/lib/i18n";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 import { resolveCustomPath } from "@/lib/utils/customPath";
-import dayjs from "dayjs";
 import Docxtemplater from "docxtemplater";
 import fs from "fs";
 import { NextApiRequest, NextApiResponse } from "next";
@@ -314,7 +314,7 @@ function validateTemplate(
       overdue_username: "Max Mustermann",
       schoolGrade: "3a",
       reminder_min_count: 5,
-      today_date: dayjs().format("DD.MM.YYYY"),
+      today_date: formatDay(today()),
       book_list: [
         {
           title: "Testbuch",
@@ -525,11 +525,11 @@ function buildReminderData(records: RentalRecord[]): ReminderData[] {
       overdue_username: `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim(),
       schoolGrade: user.schoolGrade ?? "",
       reminder_min_count: REMINDER_RENEWAL_COUNT,
-      today_date: dayjs().format("DD.MM.YYYY"),
+      today_date: formatDay(today()),
       book_list: userRecords.map((r) => ({
         title: r.title ?? "",
         author: r.author ?? "",
-        rentedDate: dayjs(r.rentedDate).format("DD.MM.YYYY"),
+        rentedDate: formatDay(r.rentedDate),
         bookId: r.id,
       })),
     });
@@ -777,14 +777,12 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
     }
 
     // Map and filter overdue rentals
-    const today = dayjs();
-    const overdueRecords: RentalRecord[] = [];
+        const overdueRecords: RentalRecord[] = [];
 
     for (const r of allRentals) {
-      const due = dayjs(r.dueDate);
-      const daysOverdue = today.diff(due, "days");
+      const overdueDays = daysOverdue(r.dueDate);
 
-      if (daysOverdue <= 0) continue; // Not overdue
+      if (overdueDays <= 0) continue; // Not overdue
 
       if (
         mode === "non-extendable" &&
@@ -891,7 +889,7 @@ function sendDocx(
   buffer: Buffer,
   filenamePrefix: string,
 ) {
-  const filename = `${filenamePrefix}-${dayjs().format("YYYY-MM-DD")}.docx`;
+  const filename = `${filenamePrefix}-${today()}.docx`;
 
   res.writeHead(200, {
     "Content-Type":

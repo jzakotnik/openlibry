@@ -1,10 +1,10 @@
+import { dueDayFromToday, today, toStoredDay } from "@/lib/utils/dateutils";
 import { BookType } from "@/entities/BookType";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 import { cleanIsbn } from "@/lib/utils/isbn";
 import { Prisma, PrismaClient } from "@prisma/client";
-import dayjs from "dayjs";
 import fs from "fs/promises";
 import path from "path";
 import { addAudit } from "./audit";
@@ -449,10 +449,8 @@ export async function extendBook(
     const book = await getBook(client, bookid);
     if (!book?.dueDate) return null; // you can't extend a book without a due date
 
-    //
-    // this was using the last due date instead of today
-    // const updatedDueDate = dayjs(book.dueDate).add(days, "day").toISOString();
-    const updatedDueDate = dayjs().add(days, "day").toISOString();
+    // from today, not from the current due date
+    const updatedDueDate = toStoredDay(dueDayFromToday(days));
     const updatedBook = await client.book.update({
       where: { id: bookid },
       data: { renewalCount: { increment: 1 }, dueDate: updatedDueDate },
@@ -506,7 +504,7 @@ export async function returnBook(client: PrismaClient, bookid: number) {
           renewalCount: 0,
           rentalStatus: "available",
           dueDate: null,
-          rentedDate: new Date().toISOString(),
+          rentedDate: toStoredDay(today())!,
         },
       }),
     );
@@ -668,16 +666,14 @@ export async function rentBook(
       },
     }),
   );
-  const now = dayjs();
-  const dueDate = now.add(duration, "day");
   transaction.push(
     client.book.update({
       where: { id: bookid },
       data: {
         rentalStatus: "rented",
         renewalCount: 0,
-        rentedDate: now.toISOString(),
-        dueDate: dueDate.toISOString(),
+        rentedDate: toStoredDay(today())!,
+        dueDate: toStoredDay(dueDayFromToday(duration)),
       },
     }),
   );

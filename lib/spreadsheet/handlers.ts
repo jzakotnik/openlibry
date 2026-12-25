@@ -1,13 +1,11 @@
+import { toStoredDay } from "@/lib/utils/dateutils";
+import { serializeBook, serializeUser } from "@/lib/utils/serialize";
 import { prisma } from "@/entities/db";
 import { getAllBooks } from "@/entities/book";
 import { getAllUsers } from "@/entities/user";
 import { t } from "@/lib/i18n";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
-import {
-  convertDateToDayString,
-  convertDayToISOString,
-} from "@/lib/utils/dateutils";
 import { cleanIsbn } from "@/lib/utils/isbn";
 import { deleteUserImages } from "@/lib/utils/userImage";
 import { xlsbookcolumns, xlsusercolumns } from "@/lib/utils/xlsColumnsMapping";
@@ -35,24 +33,10 @@ export async function exportHandler(req: NextApiRequest, res: NextApiResponse) {
     const fileName = `openlibry_export.${format.extensions[0].slice(1)}`;
 
     const allUsers = await getAllUsers(prisma);
-    const users = allUsers.map((u) => {
-      const newUser = { ...u } as any;
-      newUser.createdAt = convertDateToDayString(u.createdAt);
-      newUser.updatedAt = convertDateToDayString(u.updatedAt);
-      return newUser;
-    });
+    const users = allUsers.map(serializeUser);
 
     const allBooks = await getAllBooks(prisma);
-    const books = allBooks.map((b) => {
-      const newBook = { ...b } as any;
-      newBook.createdAt = convertDateToDayString(b.createdAt);
-      newBook.updatedAt = convertDateToDayString(b.updatedAt);
-      newBook.rentedDate = b.rentedDate
-        ? convertDateToDayString(b.rentedDate)
-        : "";
-      newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-      return newBook;
-    });
+    const books = allBooks.map(serializeBook);
 
     // Sheet names are wire-protocol identifiers — pinned to German across all
     // locales. Cypress fixtures + the import path read them by name. See
@@ -103,6 +87,14 @@ export async function exportHandler(req: NextApiRequest, res: NextApiResponse) {
     );
     res.status(400).json({ data: "ERROR: " + error });
   }
+}
+
+// a blank cell means "no date", anything unreadable aborts the import
+function importDay(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const day = toStoredDay(value as string);
+  if (!day) throw new RangeError(`Invalid date in import: ${value}`);
+  return day;
 }
 
 /**
@@ -263,8 +255,8 @@ export async function importHandler(req: NextApiRequest, res: NextApiResponse) {
             data: {
               id: b["Mediennummer"],
               rentalStatus: b["Ausleihstatus"],
-              rentedDate: convertDayToISOString(b["Ausgeliehen am"]),
-              dueDate: convertDayToISOString(b["Rückgabe am"]),
+              rentedDate: importDay(b["Ausgeliehen am"]),
+              dueDate: importDay(b["Rückgabe am"]) ?? null,
               renewalCount: b["Anzahl Verlängerungen"],
               title: b["Titel"],
               subtitle: b["Untertitel"],

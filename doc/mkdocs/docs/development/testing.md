@@ -4,6 +4,14 @@ OpenLibry verwendet [Cypress](https://www.cypress.io/) für End-to-End-Tests. Ei
 
 Die Tests liegen in `cypress/e2e/`, die Testdaten in `cypress/fixtures/`, die Hilfsfunktionen in `cypress.config.ts` und `cypress/support/`.
 
+## Unit-Tests
+
+Die Datumsregeln (`lib/utils/dateutils.ts`) und die Umwandlung der Datensätze (`lib/utils/serialize.ts`) haben zusätzlich Unit-Tests mit [Vitest](https://vitest.dev/) in `tests/`. Sie laufen ohne Server und Datenbank, jeweils in mehreren Zeitzonen:
+
+```bash
+npm test
+```
+
 ## Einrichtung
 
 Einmalig vor dem ersten Lauf:

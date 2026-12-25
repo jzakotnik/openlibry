@@ -1,10 +1,11 @@
+import { formatDay } from "@/lib/utils/dateutils";
+import { serializeBook } from "@/lib/utils/serialize";
 import Layout from "@/components/layout/Layout";
 import { BookType } from "@/entities/BookType";
 import { getAllBooks } from "@/entities/book";
 import { prisma } from "@/entities/db";
 import { translations } from "@/entities/fieldTranslations";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import {
   Document,
   Page,
@@ -22,7 +23,6 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import dayjs from "dayjs";
 import Excel from "exceljs";
 import { Download, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -160,7 +160,7 @@ const BooksPdfDocument = ({
   availableBooks,
   columns,
 }: BooksPdfProps) => {
-  const today = dayjs().format(t("pdfDocs.dateFormat"));
+  const today = formatDay(new Date(), t("pdfDocs.dateFormat"));
   const total = rentedBooks.length + availableBooks.length;
 
   const getColumnHeader = (field: string) => {
@@ -665,15 +665,6 @@ export default function Books({ books }: BookPropsType) {
 
 export async function getServerSideProps() {
   const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any;
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
+  const books = allBooks.map(serializeBook);
   return { props: { books } };
 }

@@ -1,8 +1,4 @@
 // lib/utils/rentalUtils.ts
-import dayjs from "dayjs";
-import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
-dayjs.extend(isSameOrAfter);
-
 /**
  * Minimal shape required to check whether a book can be extended.
  * Both BookType and RentalsUserType satisfy this interface.
@@ -13,17 +9,9 @@ interface ExtendableBook {
 }
 
 /**
- * Returns a dayjs date representing today + extensionDays.
- * Used client-side for canExtendBook() checks (button disabled state).
- */
-export function calcExtensionDueDate(extensionDays: number): dayjs.Dayjs {
-  return dayjs().add(extensionDays, "day");
-}
-
-/**
- * Returns true if the book can be extended:
- *   - renewalCount < maxExtensions  (count guard)
- *   - extensionDueDate is strictly after current dueDate  (date guard)
+ * Returns true if the book can still be extended, i.e. renewalCount <
+ * maxExtensions. An extension counts from today (see dueDayFromToday), so
+ * there is no separate date check.
  *
  * Accepts any object with renewalCount + dueDate — works for both
  * BookType (book column) and RentalsUserType (user column).

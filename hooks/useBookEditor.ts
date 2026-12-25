@@ -2,7 +2,7 @@ import { AntolinResultType } from "@/entities/AntolinResultsType";
 import { BookType } from "@/entities/BookType";
 import { t } from "@/lib/i18n";
 import { uploadCoverBlob } from "@/lib/utils/coverutils";
-import { convertDateOnlyToUtcIsoString } from "@/lib/utils/dateutils";
+import { today, toStoredDay } from "@/lib/utils/dateutils";
 import { useRouter } from "next/router";
 import {
   UnsavedChangesGuard,
@@ -92,8 +92,8 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
       renewalCount: 0,
       rentalStatus: "available",
       topics: "",
-      rentedDate: new Date().toISOString(),
-      dueDate: new Date().toISOString(),
+      rentedDate: toStoredDay(today())!,
+      dueDate: toStoredDay(today())!,
       isbn: mode.initialIsbn || "",
       // Copied fields (title, author, isbn, ...) win over the defaults
       // above, but rental state stays fresh for the new physical copy.
@@ -297,11 +297,20 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
 
     // ------- inner helpers -------
 
+    // the date fields hold "YYYY-MM-DD", the API expects the stored form
+    function storedDates() {
+      return {
+        // not nullable in the database, so leave it untouched if empty
+        rentedDate: toStoredDay(bookData.rentedDate) ?? undefined,
+        dueDate: toStoredDay(bookData.dueDate),
+      };
+    }
+
     async function saveNewBook() {
       const res = await fetch("/api/book", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bookData),
+        body: JSON.stringify({ ...bookData, ...storedDates() }),
       });
 
       if (!res.ok) {
@@ -341,16 +350,12 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
     }
 
     async function saveExistingBook() {
-      const rentedDate = convertDateOnlyToUtcIsoString(
-        bookData.rentedDate as string,
-      );
-      const dueDate = convertDateOnlyToUtcIsoString(bookData.dueDate as string);
       const { updatedAt, createdAt, ...savingBook } = bookData;
 
       const res = await fetch(`/api/book/${bookId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...savingBook, rentedDate, dueDate }),
+        body: JSON.stringify({ ...savingBook, ...storedDates() }),
       });
 
       if (!res.ok) {

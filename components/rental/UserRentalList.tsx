@@ -1,3 +1,4 @@
+import { formatDay, toCalendarDay } from "@/lib/utils/dateutils";
 import {
   Accordion,
   AccordionContent,
@@ -21,9 +22,8 @@ import { BookType } from "@/entities/BookType";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
 import { t } from "@/lib/i18n";
-import { calcExtensionDueDate, canExtendBook } from "@/lib/utils/rentalUtils";
+import { canExtendBook } from "@/lib/utils/rentalUtils";
 import { booksForUser, filterUsers } from "@/lib/utils/searchUtils";
-import dayjs from "dayjs";
 
 import OverdueIcon from "./OverdueIcon";
 import RentSearchParams from "./RentSearchParams";
@@ -130,8 +130,6 @@ export default function UserRentalList({
         unique.push(user.schoolGrade);
       return unique;
     }, []);
-
-  const extensionDueDate = calcExtensionDueDate(extensionDurationDays);
 
   // shadcn Accordion value is a string; map user ids to strings
   const accordionValue = userExpanded !== false ? String(userExpanded) : "";
@@ -369,14 +367,11 @@ export default function UserRentalList({
                                     className="text-xs text-muted-foreground"
                                     data-cy={`rental_book_details_${r.id}`}
                                     data-due-date={
-                                      r.dueDate
-                                        ? dayjs(r.dueDate).format("YYYY-MM-DD")
-                                        : ""
+                                      r.dueDate ? toCalendarDay(r.dueDate) : ""
                                     }
                                   >
                                     {t("rental.rentalUntilPrefix")}{" "}
-                                    {dayjs(r.dueDate).format("DD.MM.YYYY")},{" "}
-                                    {r.renewalCount}
+                                    {formatDay(r.dueDate)}, {r.renewalCount}
                                     {t("rental.renewalCountSuffix")}
                                   </p>
                                 </div>

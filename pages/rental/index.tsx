@@ -1,3 +1,8 @@
+import {
+  serializeBook,
+  serializeUser,
+  toRentalRow,
+} from "@/lib/utils/serialize";
 import Layout from "@/components/layout/Layout";
 import BookRentalList from "@/components/rental/BookRentalList";
 import UserRentalList from "@/components/rental/UserRentalList";
@@ -9,10 +14,8 @@ import { prisma, reconnectPrisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import { getBookFromID } from "@/lib/utils/lookups";
 import { extendBookApi } from "@/lib/utils/rentalUtils";
-import dayjs from "dayjs";
 import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -193,42 +196,13 @@ export const getServerSideProps: GetServerSideProps = async (
   const bookSortBy = process.env.RENTAL_SORT_BOOKS || "title_asc";
 
   const allUsers = await getAllUsers(prisma);
-  const users = allUsers.map((u) => {
-    const newUser = { ...u } as any;
-    newUser.createdAt = convertDateToDayString(u.createdAt);
-    newUser.updatedAt = convertDateToDayString(u.updatedAt);
-    return newUser;
-  });
+  const users = allUsers.map(serializeUser);
 
   const allRentals = await getRentedBooksWithUsers(prisma);
-  const rentals = allRentals.map((r: any) => {
-    const due = dayjs(r.dueDate);
-    const today = dayjs();
-    const diff = today.diff(due, "days");
-
-    return {
-      id: r.id,
-      title: r.title,
-      lastName: r.user?.lastName ?? null,
-      firstName: r.user?.firstName ?? null,
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount,
-      userid: r.user?.id ?? null,
-    };
-  });
+  const rentals = allRentals.map(toRentalRow);
 
   const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any;
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
+  const books = allBooks.map(serializeBook);
 
   return {
     props: { books, users, rentals, extensionDays, maxExtensions, bookSortBy },

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { AuditType } from "@/entities/AuditType";
 import { countAudit, getAllAudit } from "@/entities/audit";
 import { prisma } from "@/entities/db";
-import { convertDateToTimeString } from "@/lib/utils/dateutils";
+import { formatTimestamp } from "@/lib/utils/dateutils";
 
 import {
   BookOpen,
@@ -340,8 +340,8 @@ export async function getServerSideProps() {
 
   const audits = allAudits.map((a: any) => {
     const newAudit = { ...a } as any;
-    newAudit.createdAt = convertDateToTimeString(a.createdAt);
-    newAudit.updatedAt = convertDateToTimeString(a.updatedAt);
+    newAudit.createdAt = formatTimestamp(a.createdAt);
+    newAudit.updatedAt = formatTimestamp(a.updatedAt);
     return newAudit;
   });
 

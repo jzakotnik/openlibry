@@ -1,9 +1,9 @@
+import { serializeUser } from "@/lib/utils/serialize";
 import { prisma } from "@/entities/db";
 import { addUser, getAllUsers } from "@/entities/user";
 import { UserType } from "@/entities/UserType";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
-import { replaceUserDateString } from "@/lib/utils/dateutils";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 type Data = {
@@ -61,7 +61,7 @@ export default async function handler(
       try {
         const users = await getAllUsers(prisma);
         //this is annoying, Date cannot be serialised in nextjs
-        const convertedUsers = users.map(replaceUserDateString);
+        const convertedUsers = users.map(serializeUser);
         if (!users) {
           return res.status(400).json({ result: "ERROR: User not found" });
         }
