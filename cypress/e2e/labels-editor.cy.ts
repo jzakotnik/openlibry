@@ -4,9 +4,12 @@ export {};
 
 function selectByTrigger(triggerSelector: string, optionText: string) {
   cy.get(triggerSelector).click();
-  // Select by keyboard: Radix ignores a mouse release within 10px of where the
-  // trigger was pressed, which Cypress hits when the option covers the trigger.
-  cy.contains("[role=option]", optionText).trigger("keydown", { key: "Enter" });
+  cy.contains("[role=option]", optionText).should("be.visible");
+  // Radix swallows the first pointerup after opening if the pointer stayed
+  // within 10px of the trigger. Cypress hits that when the option covers the
+  // trigger, so use up that pointerup before clicking the option.
+  cy.get("body").trigger("pointerup", { force: true });
+  cy.contains("[role=option]", optionText).click();
   cy.get(triggerSelector).should("have.attr", "aria-expanded", "false");
 }
 
