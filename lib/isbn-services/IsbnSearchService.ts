@@ -14,6 +14,7 @@ import {
   BookFormData,
   IsbnLookupService,
   normalizeIsbn,
+  responseHasData,
   serviceUrl,
 } from "./types";
 
@@ -58,10 +59,7 @@ async function fetchFromIsbnSearch(isbn: string): Promise<BookFormData | null> {
       },
     });
 
-    if (!response.ok) {
-      console.error(`[${SERVICE_NAME}] HTTP ${response.status}`);
-      return null;
-    }
+    if (!responseHasData(response, SERVICE_NAME)) return null;
 
     const html = await response.text();
     const $ = cheerio.load(html);
@@ -113,7 +111,7 @@ async function fetchFromIsbnSearch(isbn: string): Promise<BookFormData | null> {
     };
   } catch (err) {
     console.error(`[${SERVICE_NAME}] Fetch error:`, err);
-    return null;
+    throw err;
   }
 }
 

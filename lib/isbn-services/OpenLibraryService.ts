@@ -13,6 +13,7 @@ import {
   BookFormData,
   IsbnLookupService,
   normalizeIsbn,
+  responseHasData,
   serviceUrl,
 } from "./types";
 
@@ -51,10 +52,7 @@ async function fetchFromOpenLibrary(isbn: string): Promise<BookFormData | null> 
 
   try {
     const response = await fetch(url);
-    if (!response.ok) {
-      console.error(`[${SERVICE_NAME}] HTTP ${response.status}`);
-      return null;
-    }
+    if (!responseHasData(response, SERVICE_NAME)) return null;
 
     const data = (await response.json()) as OpenLibraryResponse;
     const bookKey = `ISBN:${cleanIsbn}`;
@@ -86,7 +84,7 @@ async function fetchFromOpenLibrary(isbn: string): Promise<BookFormData | null> 
     };
   } catch (err) {
     console.error(`[${SERVICE_NAME}] Fetch error:`, err);
-    return null;
+    throw err;
   }
 }
 

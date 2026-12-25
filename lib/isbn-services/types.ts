@@ -41,6 +41,21 @@ export function serviceUrl(realUrl: string, mockPath: string): string {
 }
 
 /**
+ * Interprets the HTTP status of a lookup response. 404 means "this service
+ * does not know the ISBN" (returns false); any other non-2xx status (429 quota,
+ * 5xx outage, 403 block...) throws, so the handler records the service as
+ * failed rather than as "not found".
+ */
+export function responseHasData(
+  response: { ok: boolean; status: number },
+  serviceName: string,
+): boolean {
+  if (response.ok) return true;
+  if (response.status === 404) return false;
+  throw new Error(`${serviceName}: HTTP ${response.status}`);
+}
+
+/**
  * Interface for ISBN lookup services
  */
 export interface IsbnLookupService {

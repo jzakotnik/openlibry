@@ -16,6 +16,7 @@ import {
   IsbnLookupService,
   normalizeIsbn,
   isIsbnLike,
+  responseHasData,
   serviceUrl,
 } from "./types";
 
@@ -135,7 +136,7 @@ function parseMarcXml(xmlText: string, searchIsbn: string): BookFormData | null 
     };
   } catch (err) {
     console.error(`[${SERVICE_NAME}] Error parsing MARC XML:`, err);
-    return null;
+    throw err;
   }
 }
 
@@ -148,16 +149,13 @@ async function fetchFromDnbSru(isbn: string): Promise<BookFormData | null> {
 
   try {
     const response = await fetch(sruUrl);
-    if (!response.ok) {
-      console.error(`[${SERVICE_NAME}] HTTP ${response.status}`);
-      return null;
-    }
+    if (!responseHasData(response, SERVICE_NAME)) return null;
 
     const xmlText = await response.text();
     return parseMarcXml(xmlText, isbn);
   } catch (err) {
     console.error(`[${SERVICE_NAME}] Fetch error:`, err);
-    return null;
+    throw err;
   }
 }
 

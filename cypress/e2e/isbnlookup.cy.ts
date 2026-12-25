@@ -141,26 +141,47 @@ describe("ISBN lookup against mocked external services", () => {
     askedServices().should("deep.equal", ALL);
   });
 
-  // KNOWN GAP, documented on purpose: every service class catches its own
-  // errors and returns null, so the handler's "error" outcome, its 503
-  // "allServicesFailed" and 404 "partialFailure" are unreachable. When all
-  // services are down or over quota the librarian is told "book not found"
-  // instead of "sources unreachable". If the services are changed to throw
-  // (so classifyFetchError can do its job), flip these expectations to 503.
-  it("currently reports 'not found' (404) when every service is down", () => {
-    const down = Object.fromEntries(
-      ALL.map((s) => [s, { mode: "status", status: 429 }]),
+  it("answers 503 when every service is over quota (429)", () => {
+    setMock(
+      Object.fromEntries(ALL.map((s) => [s, { mode: "status", status: 429 }])),
     );
-    setMock(down);
+    lookup().then((res) => {
+      expect(res.status).to.eq(503);
+      expect(res.body.details).to.have.length(ALL.length);
+      res.body.details.forEach((d: any) => {
+        expect(d.status).to.eq("error");
+        expect(d.reason).to.contain("429");
+      });
+    });
+  });
+
+  it("answers 503 when every connection is dropped", () => {
+    setMock(Object.fromEntries(ALL.map((s) => [s, { mode: "reset" }])));
+    lookup().then((res) => {
+      expect(res.status).to.eq(503);
+      res.body.details.forEach((d: any) => expect(d.status).to.eq("error"));
+    });
+  });
+
+  it("answers 404 'partial failure' when some services failed and the rest found nothing", () => {
+    setMock({ google: { mode: "status", status: 429 } });
+    lookup().then((res) => {
+      expect(res.status).to.eq(404);
+      const byStatus = (st: string) =>
+        res.body.details.filter((d: any) => d.status === st).length;
+      expect(byStatus("error")).to.eq(1);
+      expect(byStatus("empty")).to.eq(ALL.length - 1);
+    });
+  });
+
+  it("treats an HTTP 404 from a service as 'unknown ISBN', not as a failure", () => {
+    setMock(
+      Object.fromEntries(ALL.map((s) => [s, { mode: "status", status: 404 }])),
+    );
     lookup().then((res) => {
       expect(res.status).to.eq(404);
       res.body.details.forEach((d: any) => expect(d.status).to.eq("empty"));
     });
-  });
-
-  it("currently reports 'not found' (404) when every connection is dropped", () => {
-    setMock(Object.fromEntries(ALL.map((s) => [s, { mode: "reset" }])));
-    lookup().then((res) => expect(res.status).to.eq(404));
   });
 });
 
@@ -195,6 +216,18 @@ describe("Autofill in the book form with mocked services", () => {
     cy.wait("@fill").its("response.statusCode").should("eq", 200);
     cy.get("[data-cy=book-title-field]").should("have.value", "Mock Titel");
     cy.get("[data-cy=book-author-field]").should("have.value", "Mock, Autor");
+  });
+
+  it("says the sources are unreachable (not 'not found') when all services fail", () => {
+    setMock(
+      Object.fromEntries(ALL.map((s) => [s, { mode: "status", status: 429 }])),
+    );
+    cy.intercept("GET", "/api/book/FillBookByIsbn?*").as("fill");
+    cy.get("[data-cy=book-isbn-field]").clear().type(ISBN);
+    cy.get("[data-cy=autofill-button]").click();
+    cy.wait("@fill").its("response.statusCode").should("eq", 503);
+    cy.contains("Keine externe Buchquelle war erreichbar").should("be.visible");
+    cy.get("[data-cy=autofill-button]").should("not.be.disabled");
   });
 
   it("tells the user when nothing is found and lets them enter the book by hand", () => {

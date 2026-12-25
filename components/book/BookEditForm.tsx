@@ -176,7 +176,17 @@ export default function BookEditForm({
       const response = await fetch(apiUrl);
 
       if (!response.ok) {
-        toast.info(t("bookEditForm.toastIsbnNotFound"));
+        // Some sources were unreachable (quota, outage): say so instead of
+        // claiming the ISBN is unknown, so the user can retry later.
+        const failure = await response.json().catch(() => null);
+        const sourceFailed =
+          Array.isArray(failure?.details) &&
+          failure.details.some((d: { status: string }) => d.status === "error");
+        if (sourceFailed && failure?.error) {
+          toast.error(failure.error);
+        } else {
+          toast.info(t("bookEditForm.toastIsbnNotFound"));
+        }
         return;
       }
 

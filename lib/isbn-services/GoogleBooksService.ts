@@ -13,6 +13,7 @@ import {
   BookFormData,
   IsbnLookupService,
   normalizeIsbn,
+  responseHasData,
   serviceUrl,
 } from "./types";
 
@@ -57,10 +58,7 @@ async function fetchFromGoogleBooks(isbn: string): Promise<BookFormData | null> 
 
   try {
     const response = await fetch(url);
-    if (!response.ok) {
-      console.error(`[${SERVICE_NAME}] HTTP ${response.status}`);
-      return null;
-    } else {
+    if (!responseHasData(response, SERVICE_NAME)) return null; else {
       console.log(`[${SERVICE_NAME}] Received response from Google Books API` + `(status: ${response.statusText})`);
     }
 
@@ -104,7 +102,7 @@ async function fetchFromGoogleBooks(isbn: string): Promise<BookFormData | null> 
     };
   } catch (err) {
     console.error(`[${SERVICE_NAME}] Fetch error:`, err);
-    return null;
+    throw err;
   }
 }
 

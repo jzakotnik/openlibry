@@ -17,6 +17,7 @@ import {
   IsbnLookupService,
   normalizeIsbn,
   isIsbnLike,
+  responseHasData,
   serviceUrl,
 } from "./types";
 
@@ -161,6 +162,7 @@ async function fetchFromDnbPortal(isbn: string): Promise<BookFormData | null> {
     // Step 1: Search for the ISBN
     const searchUrl = `${SEARCH_URL}?query=${isbn}`;
     const searchResp = await fetch(searchUrl);
+    if (!responseHasData(searchResp, SERVICE_NAME)) return null;
     const searchHtml = await searchResp.text();
 
     // Step 2: Find the RDF Turtle link
@@ -184,6 +186,7 @@ async function fetchFromDnbPortal(isbn: string): Promise<BookFormData | null> {
 
     // Step 3: Fetch and parse the Turtle data
     const turtleResp = await fetch(turtleLink);
+    if (!responseHasData(turtleResp, SERVICE_NAME)) return null;
     const turtleText = await turtleResp.text();
 
     const parser = new Parser();
@@ -207,7 +210,7 @@ async function fetchFromDnbPortal(isbn: string): Promise<BookFormData | null> {
     };
   } catch (err) {
     console.error(`[${SERVICE_NAME}] Scraping error:`, err);
-    return null;
+    throw err;
   }
 }
 
