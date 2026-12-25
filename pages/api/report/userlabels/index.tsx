@@ -82,10 +82,28 @@ const BARCODE_SETTINGS: [string, string, string, string, string] | null =
     : DEFAULT_USERLABEL_BARCODE;
 
 // User photo settings: [top, left, width, height]. Unset = no photo printed.
-const USERIMAGE_SETTINGS: [string, string, string, string] | null =
-  process.env.USERLABEL_USERIMAGE
-    ? JSON.parse(process.env.USERLABEL_USERIMAGE)
-    : null;
+// An invalid value only drops the photo; the cards must still be printable.
+const parseUserImageSettings = (
+  value: string | undefined,
+): [string, string, string, string] | null => {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed) && parsed.length === 4) {
+      return parsed as [string, string, string, string];
+    }
+  } catch {
+    // handled below
+  }
+  console.warn(
+    `Warning: ignoring invalid USERLABEL_USERIMAGE "${value}". ` +
+      `Expected ["top","left","width","height"].`,
+  );
+  return null;
+};
+const USERIMAGE_SETTINGS = parseUserImageSettings(
+  process.env.USERLABEL_USERIMAGE,
+);
 
 // Labels per page (typically 6 or 8)
 const labelsPerPage: number =

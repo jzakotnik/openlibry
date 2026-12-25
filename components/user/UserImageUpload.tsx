@@ -26,6 +26,15 @@ export default function UserImageUpload({
       const formData = new FormData();
       formData.set("userimage", file);
       const res = await fetch(url, { method: "POST", body: formData });
+      // 413 may also come from a reverse proxy, 400 means "not JPG/PNG/WebP"
+      if (res.status === 413) {
+        setError(t("userEditForm.imageTooLarge"));
+        return;
+      }
+      if (res.status === 400) {
+        setError(t("userEditForm.imageWrongType"));
+        return;
+      }
       if (!res.ok) throw new Error(res.statusText);
       setHasImage(true);
       setVersion((v) => v + 1);
@@ -73,7 +82,7 @@ export default function UserImageUpload({
             <input
               hidden
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={upload}
               data-cy="user-image-input"
             />
@@ -89,7 +98,14 @@ export default function UserImageUpload({
               <span>{t("userEditForm.imageRemove")}</span>
             </button>
           )}
-          {error && <span className="text-xs text-destructive">{error}</span>}
+          {error && (
+            <span
+              className="text-xs text-destructive"
+              data-cy="user-image-error"
+            >
+              {error}
+            </span>
+          )}
         </div>
       )}
     </div>

@@ -1,6 +1,9 @@
 // pages/api/user/[id]/image.ts
 // GET: serve the user's ID card photo, POST: upload/replace, DELETE: remove.
+import { prisma } from "@/entities/db";
+import { getUser } from "@/entities/user";
 import {
+  MAX_USER_IMAGE_BYTES,
   USER_IMAGE_HEIGHT,
   USER_IMAGE_WIDTH,
   deleteUserImage,
@@ -23,7 +26,6 @@ export const config = {
   },
 };
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 async function readUpload(req: NextApiRequest): Promise<Buffer> {
@@ -40,7 +42,7 @@ async function readUpload(req: NextApiRequest): Promise<Buffer> {
     let gotFile = false;
     const form = formidable({
       maxFiles: 1,
-      maxFileSize: MAX_UPLOAD_BYTES,
+      maxFileSize: MAX_USER_IMAGE_BYTES,
       fileWriteStreamHandler: memoryStream,
     });
     form.on("file", () => {
@@ -89,6 +91,9 @@ export default async function handler(
       }
 
       case "POST": {
+        if (!(await getUser(prisma, Number(userId)))) {
+          return res.status(404).json({ data: null, error: "User not found" });
+        }
         const buffer = await readUpload(req);
         const type = await fileTypeFromBuffer(buffer);
         if (!type || !ALLOWED_TYPES.has(type.mime)) {
@@ -130,6 +135,12 @@ export default async function handler(
         return res.status(405).json({ data: null, error: "Method not allowed" });
     }
   } catch (error) {
+    // formidable tags "file too large" with the matching HTTP status
+    if ((error as { httpCode?: number }).httpCode === 413) {
+      return res
+        .status(413)
+        .json({ data: null, error: "Image is larger than 10 MB" });
+    }
     errorLogger.error(
       {
         event: LogEvents.API_ERROR,

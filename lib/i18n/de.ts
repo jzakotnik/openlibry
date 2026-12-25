@@ -196,6 +196,8 @@ export const de = {
     imageChange: "Foto ändern",
     imageRemove: "Foto entfernen",
     imageError: "Foto konnte nicht gespeichert werden",
+    imageTooLarge: "Das Foto ist zu groß (maximal 10 MB)",
+    imageWrongType: "Nur JPG-, PNG- oder WebP-Bilder möglich",
     fieldFirstName: "Vorname",
     fieldLastName: "Nachname",
     fieldGrade: "Klasse",

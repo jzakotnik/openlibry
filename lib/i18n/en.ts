@@ -189,6 +189,8 @@ export const en: Dictionary = {
     imageChange: "Change photo",
     imageRemove: "Remove photo",
     imageError: "Photo could not be saved",
+    imageTooLarge: "The photo is too large (10 MB maximum)",
+    imageWrongType: "Only JPG, PNG or WebP images are supported",
     fieldFirstName: "First name",
     fieldLastName: "Last name",
     fieldGrade: "Grade",

@@ -32,6 +32,17 @@ describe("Kiosk self-checkout", () => {
     });
   });
 
+  /**
+   * Opens the kiosk and waits until its user/book data (SWR, /api/rental) has
+   * arrived. The page resolves card and book numbers against that data, so a
+   * scan sent before it has loaded is reported as "not recognised".
+   */
+  function visitKiosk() {
+    cy.intercept("GET", "/api/rental").as("kioskData");
+    cy.visit("/kiosk");
+    cy.wait("@kioskData");
+  }
+
   /** Simulates the barcode reader: the code followed by Enter. */
   function scan(code: string | number) {
     cy.get("[data-cy=kiosk_input]").type(`${code}{enter}`, { force: true });
@@ -50,7 +61,7 @@ describe("Kiosk self-checkout", () => {
   }
 
   it("shows only the scan prompt and no navigation", () => {
-    cy.visit("/kiosk");
+    visitKiosk();
     cy.get("[data-cy=kiosk_prompt_card]").should("be.visible");
     cy.get("[data-cy=kiosk_finish]").should("not.exist");
     cy.get("a").should("not.exist");
@@ -59,7 +70,7 @@ describe("Kiosk self-checkout", () => {
 
   describe("ready-to-scan indicator", () => {
     it("shows 'Bereit zum Scannen' while the window and scan input have focus", () => {
-      cy.visit("/kiosk");
+      visitKiosk();
       cy.window().then((win) => {
         cy.stub(win.document, "hasFocus").returns(true);
       });
@@ -69,7 +80,7 @@ describe("Kiosk self-checkout", () => {
     });
 
     it("warns 'Nicht bereit' when the window has lost focus", () => {
-      cy.visit("/kiosk");
+      visitKiosk();
       cy.window().then((win) => {
         cy.stub(win.document, "hasFocus").returns(false);
       });
@@ -79,14 +90,14 @@ describe("Kiosk self-checkout", () => {
     });
 
     it("puts the focus on the scan input without any click", () => {
-      cy.visit("/kiosk");
+      visitKiosk();
       cy.focused().should("have.attr", "data-cy", "kiosk_input");
     });
   });
 
   describe("card scan", () => {
     beforeEach(() => {
-      cy.visit("/kiosk");
+      visitKiosk();
     });
 
     it("asks for the card first when a book is scanned and shows the code", () => {
@@ -138,7 +149,7 @@ describe("Kiosk self-checkout", () => {
 
   describe("rent and return", () => {
     beforeEach(() => {
-      cy.visit("/kiosk");
+      visitKiosk();
       logIn(emmaId);
     });
 
@@ -252,7 +263,7 @@ describe("Kiosk self-checkout", () => {
 
   describe("end of session", () => {
     it("resets to the card prompt with a toast when 'Fertig' is pressed", () => {
-      cy.visit("/kiosk");
+      visitKiosk();
       logIn(emmaId);
 
       cy.get("[data-cy=kiosk_finish]").click();
@@ -266,15 +277,22 @@ describe("Kiosk self-checkout", () => {
     });
 
     it("does not show the previous user to the next person", () => {
-      cy.visit("/kiosk");
+      visitKiosk();
       logIn(emmaId);
       cy.get("[data-cy=kiosk_finish]").click();
-      cy.contains("Emma").should("not.exist");
+      cy.get("[data-cy=kiosk_prompt_card]").should("be.visible");
+      cy.get("[data-cy=kiosk_user]").should("not.exist");
+      // the login toast ("Angemeldet: Emma") may still be fading out, so only
+      // look at the page content, not at the toasts
+      cy.get("[data-cy=kiosk_prompt_card]").should("not.contain.text", "Emma");
     });
 
     it("ends the session by itself after the idle timeout, with a toast", () => {
-      cy.clock();
-      cy.visit("/kiosk");
+      visitKiosk();
+      cy.get("[data-cy=kiosk_prompt_card]").should("be.visible");
+      // install the fake clock only after the page (and its data) has loaded,
+      // and only for the timeout functions, so SWR/fetch keep working
+      cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
       logIn(emmaId);
 
       cy.tick(IDLE_TIMEOUT_MS - 1000);

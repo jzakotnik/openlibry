@@ -1,3 +1,5 @@
+import { LogEvents } from "@/lib/logEvents";
+import { errorLogger } from "@/lib/logger";
 import { promises as fs } from "fs";
 import path from "path";
 import sharp from "sharp";
@@ -7,6 +9,8 @@ import sharp from "sharp";
 
 export const USER_IMAGE_WIDTH = 300;
 export const USER_IMAGE_HEIGHT = 400;
+// Must stay below proxyClientMaxBodySize in next.config.js.
+export const MAX_USER_IMAGE_BYTES = 10 * 1024 * 1024;
 
 export function getUserImageDir(): string | null {
   const base = process.env.COVERIMAGE_FILESTORAGE_PATH;
@@ -55,6 +59,26 @@ export async function deleteUserImage(
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return false;
     throw e;
+  }
+}
+
+/**
+ * Removes the photos of deleted users. Photos are personal data, so every code
+ * path that deletes users must call this. Best effort: a leftover file is
+ * logged but must not fail the deletion, which has already happened.
+ */
+export async function deleteUserImages(
+  userIds: Array<number | string>,
+): Promise<void> {
+  for (const userId of userIds) {
+    try {
+      await deleteUserImage(userId);
+    } catch (e) {
+      errorLogger.warn(
+        { event: LogEvents.API_ERROR, userId, error: String(e) },
+        "Could not delete user image",
+      );
+    }
   }
 }
 

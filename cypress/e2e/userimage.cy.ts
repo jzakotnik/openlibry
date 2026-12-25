@@ -65,6 +65,16 @@ describe("User photo", () => {
         .should("eq", 405);
     });
 
+    it("rejects uploads for a user that does not exist", () => {
+      cy.request({
+        method: "POST",
+        url: imageUrl(999999),
+        failOnStatusCode: false,
+      })
+        .its("status")
+        .should("eq", 404);
+    });
+
     it("DELETE is idempotent", () => {
       removeImage(userId).then((res) => {
         expect(res.status).to.eq(200);
@@ -119,6 +129,18 @@ describe("User photo", () => {
       getImage(userId).its("status").should("eq", 404);
     });
 
+    it("explains that a file is too large", () => {
+      cy.get("[data-cy=user-image-input]").selectFile(
+        {
+          contents: Cypress.Buffer.alloc(11 * 1024 * 1024),
+          fileName: "huge.jpg",
+          mimeType: "image/jpeg",
+        },
+        { force: true },
+      );
+      cy.get("[data-cy=user-image-error]").should("contain", "10 MB");
+    });
+
     it("removes the photo again", () => {
       cy.get("[data-cy=user-image-input]").selectFile(FIXTURE, {
         force: true,
@@ -148,6 +170,27 @@ describe("User photo", () => {
         .should("eq", 200);
 
       getImage(otherUserId).its("status").should("eq", 404);
+    });
+
+    it("removes photos when several users are deleted at once", () => {
+      // A throwaway user: the specs below still need the seeded one.
+      const id = 9001;
+      cy.request({
+        method: "POST",
+        url: "/api/user",
+        body: { id, firstName: "Batch", lastName: "Delete", active: true },
+      });
+      cy.visit(`/user/${id}`);
+      cy.get("[data-cy=user-image-input]").selectFile(FIXTURE, {
+        force: true,
+      });
+      cy.get("[data-cy=user-image-preview]").should("be.visible");
+
+      cy.request({ method: "DELETE", url: "/api/batch/user", body: [id] })
+        .its("status")
+        .should("eq", 200);
+
+      getImage(id).its("status").should("eq", 404);
     });
   });
 

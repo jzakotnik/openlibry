@@ -194,6 +194,8 @@ export const es: Dictionary = {
     imageChange: "Cambiar foto",
     imageRemove: "Quitar foto",
     imageError: "No se pudo guardar la foto",
+    imageTooLarge: "La foto es demasiado grande (máximo 10 MB)",
+    imageWrongType: "Solo se admiten imágenes JPG, PNG o WebP",
     fieldFirstName: "Nombre",
     fieldLastName: "Apellido",
     fieldGrade: "Curso",
