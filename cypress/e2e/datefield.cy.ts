@@ -7,6 +7,19 @@ describe("Date fields on the book edit page", () => {
   const dueDateInput = () =>
     cy.get("[data-cy=book_dueDate_datepicker] input[type=date]");
 
+  // cy.type() rejects years such as 0002, which the browser does report
+  // while someone types a year. So set the value the way the browser does.
+  const enterDueDate = (value: string) =>
+    dueDateInput().then(($input) => {
+      const input = $input[0] as HTMLInputElement;
+      const view = input.ownerDocument.defaultView as any;
+      Object.getOwnPropertyDescriptor(
+        view.HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(input, value);
+      input.dispatchEvent(new view.Event("input", { bubbles: true }));
+    });
+
   const save = () => {
     cy.intercept("PUT", "/api/book/*").as("saveBook");
     cy.get("[data-cy=save-book-button]").click();
@@ -39,8 +52,10 @@ describe("Date fields on the book edit page", () => {
   it("keeps a half-typed year as it is", () => {
     cy.then(() => cy.visit(`/book/${books.alphaBook1}`));
     // while "2027" is typed, the input reports the year 0002 first
-    dueDateInput().type("0002-12-25").should("have.value", "0002-12-25");
-    dueDateInput().type("2027-12-25").should("have.value", "2027-12-25");
+    enterDueDate("0002-12-25");
+    dueDateInput().should("have.value", "0002-12-25");
+    enterDueDate("2027-12-25");
+    dueDateInput().should("have.value", "2027-12-25");
     save();
     cy.then(() => cy.task("verifyBook", books.alphaBook1)).then((book: any) => {
       expect(new Date(book.dueDate).toISOString()).to.eq(
