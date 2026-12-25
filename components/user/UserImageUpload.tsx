@@ -1,6 +1,6 @@
 import { t } from "@/lib/i18n";
 import { Camera, Trash2, User } from "lucide-react";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 
 interface UserImageUploadProps {
   userId: number;
@@ -13,7 +13,13 @@ export default function UserImageUpload({
   disabled = false,
 }: UserImageUploadProps) {
   const [version, setVersion] = useState(1);
-  const [hasImage, setHasImage] = useState(true); // optimistic until <img> errors
+  const [image, setImage] = useState<"loading" | "present" | "missing">(
+    "loading",
+  );
+  // The image and the controls are only rendered in the browser: before React
+  // has hydrated, the <img> error event and file selections would get lost.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [error, setError] = useState<string | null>(null);
   const url = `/api/user/${userId}/image`;
 
@@ -36,7 +42,7 @@ export default function UserImageUpload({
         return;
       }
       if (!res.ok) throw new Error(res.statusText);
-      setHasImage(true);
+      setImage("loading");
       setVersion((v) => v + 1);
     } catch {
       setError(t("userEditForm.imageError"));
@@ -48,7 +54,7 @@ export default function UserImageUpload({
     try {
       const res = await fetch(url, { method: "DELETE" });
       if (!res.ok) throw new Error(res.statusText);
-      setHasImage(false);
+      setImage("missing");
     } catch {
       setError(t("userEditForm.imageError"));
     }
@@ -57,15 +63,16 @@ export default function UserImageUpload({
   return (
     <div className="flex items-center gap-4" data-cy="user-image">
       <div className="flex h-24 w-[72px] items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-        {hasImage ? (
+        {mounted && image !== "missing" ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={version}
             src={`${url}?v=${version}`}
             alt=""
-            data-cy="user-image-preview"
+            data-cy={image === "present" ? "user-image-preview" : undefined}
             className="h-full w-full object-cover"
-            onError={() => setHasImage(false)}
+            onLoad={() => setImage("present")}
+            onError={() => setImage("missing")}
           />
         ) : (
           <User
@@ -74,7 +81,7 @@ export default function UserImageUpload({
           />
         )}
       </div>
-      {!disabled && (
+      {mounted && !disabled && (
         <div className="flex flex-col items-start gap-2">
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50">
             <Camera className="h-4 w-4" />
@@ -87,7 +94,7 @@ export default function UserImageUpload({
               data-cy="user-image-input"
             />
           </label>
-          {hasImage && (
+          {image === "present" && (
             <button
               type="button"
               onClick={remove}
