@@ -6,7 +6,7 @@ Die Tests liegen in `cypress/e2e/`, die Testdaten in `cypress/fixtures/`, die Hi
 
 ## Unit-Tests
 
-Die Datumsregeln (`lib/utils/dateutils.ts`) und die Umwandlung der Datensätze (`lib/utils/serialize.ts`) haben zusätzlich Unit-Tests mit [Vitest](https://vitest.dev/) in `tests/`. Sie laufen ohne Server und Datenbank, jeweils in mehreren Zeitzonen:
+Die Datumsregeln (`lib/utils/dateutils.ts`) und die Umwandlung der Datensätze (`lib/utils/serialize.ts`) haben zusätzlich Unit-Tests mit [Vitest](https://vitest.dev/) in `tests/`. Sie laufen ohne Server, die Datumsregeln in mehreren Zeitzonen. Die API-Tests (Import, Mahnungen, Health) legen dafür eine eigene Wegwerf-Datenbank unter `node_modules/.tmp/` an:
 
 ```bash
 npm test

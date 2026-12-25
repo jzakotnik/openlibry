@@ -3,11 +3,16 @@ import {
   daysOverdue,
   dueDayFromToday,
   formatDay,
+  formatTimestamp,
   toCalendarDay,
   today,
   toStoredDay,
 } from "@/lib/utils/dateutils";
-import { serializeBook, toRentalRow } from "@/lib/utils/serialize";
+import {
+  serializeBook,
+  serializeUser,
+  toRentalRow,
+} from "@/lib/utils/serialize";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const zones = ["UTC", "Europe/Berlin", "America/New_York", "Pacific/Auckland"];
@@ -106,6 +111,28 @@ describe.each(zones)("calendar days in %s", (zone) => {
       dueDate: "2026-03-10",
       renewalCount: 1,
       userid: 3,
+    });
+  });
+
+  it("serializes users and formats timestamps in local time", () => {
+    const createdAt = new Date(2026, 0, 2, 23, 45);
+    expect(formatTimestamp(createdAt)).toBe("2026-01-02 23:45");
+    expect(serializeUser({ id: 3, createdAt, updatedAt: createdAt })).toEqual({
+      id: 3,
+      createdAt: "2026-01-02",
+      updatedAt: "2026-01-02",
+    });
+  });
+
+  it("fills the gaps of a rental row without user or due date", () => {
+    expect(toRentalRow({ id: 8, title: null, dueDate: null })).toMatchObject({
+      title: "",
+      firstName: "",
+      lastName: "",
+      remainingDays: 0,
+      dueDate: "",
+      renewalCount: 0,
+      userid: null,
     });
   });
 });
