@@ -33,12 +33,11 @@ import {
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { filterUsers } from "@/lib/utils/searchUtils";
-
 type OverdueStatus = "overdue" | "warning" | "ok";
 
 interface UserAdminListProps {
   users: UserType[];
+  filteredUsers: UserType[];
   rentals: RentalsUserType[];
   searchString: string;
   checked: Record<string, boolean>;
@@ -88,6 +87,7 @@ function hasOverdueRentals(rentals: UserRental[]): boolean {
 
 export default function UserAdminList({
   users,
+  filteredUsers,
   rentals,
   searchString,
   checked,
@@ -115,7 +115,6 @@ export default function UserAdminList({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- useState setter is stable
   }, [users]);
 
-  const filteredUsers = filterUsers(users, searchString, rentals, false)[0];
   const totalFilteredCount = filteredUsers.length;
   const visibleUsers =
     renderLimit !== undefined

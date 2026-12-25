@@ -5,13 +5,16 @@
 // The endpoints behind them are covered by batchgrade/batchdeleteusers; these
 // tests cover the page: what gets selected, what is sent, what is shown after.
 describe("User list batch actions (UI)", () => {
+  let seedUsers: Record<string, number>;
   let users: Record<string, number>;
   let books: Record<string, number>;
 
   type GradeUpdate = { id: number; grade: string };
 
   beforeEach(() => {
-    cy.resetAndSeed();
+    cy.resetAndSeed().then((ids) => {
+      seedUsers = ids.userIdByLastName;
+    });
     cy.task("seedScenario", "batch").then((ids: any) => {
       users = ids.userIdByLastName;
       books = ids.bookIdByLabel;
@@ -29,8 +32,17 @@ describe("User list batch actions (UI)", () => {
 
   // Narrow the list to the 8 scenario users (last names start with "Scn").
   const showScenarioUsers = () => {
-    cy.get("[data-cy=rental_input_searchuser]").clear().type("Scn");
-    cy.get("[data-cy^=user_row_]").should("have.length", 8);
+    searchFor("Scn", 8);
+  };
+
+  const searchFor = (text: string, rows: number) => {
+    cy.get("[data-cy=rental_input_searchuser]").clear().type(text);
+    cy.get("[data-cy^=user_row_]").should("have.length", rows);
+  };
+
+  const selectAll = (count: number) => {
+    cy.get("[data-cy=user_select_all_button]").click();
+    cy.get("[data-cy=user_selected_count]").should("have.text", String(count));
   };
 
   const selectUser = (lastName: string) =>
@@ -88,16 +100,147 @@ describe("User list batch actions (UI)", () => {
       });
     });
 
-    // Select-all acts on ALL users, not on the ones the search currently
-    // shows, so "search one user, select all, delete" removes everybody.
-    // See https://github.com/jzakotnik/openlibry/issues/554 — enable this test
-    // once select-all only selects the visible users.
-    it.skip("KNOWN BUG: select-all with an active search selects only the visible users", () => {
-      cy.get("[data-cy=rental_input_searchuser]").clear().type("Scnalpha");
-      cy.get("[data-cy^=user_row_]").should("have.length", 1);
+    // See https://github.com/jzakotnik/openlibry/issues/554
+    it("select-all with an active search selects only the visible users", () => {
+      searchFor("Scnalpha", 1);
+      selectAll(1);
+    });
 
-      cy.get("[data-cy=user_select_all_button]").click();
+    it("select-all respects the grade filter", () => {
+      cy.get("[data-cy=user_search_settings_toggle]").click();
+      cy.get("[data-cy=user-filter-grade-select]").click();
+      cy.get("[data-cy=user-filter-grade-option-4a]").click();
+      cy.get("[data-cy^=user_row_]").should("have.length", 2);
+
+      selectAll(2);
+    });
+
+    it("select-all respects the overdue filter", () => {
+      searchFor("Scn", 8);
+      cy.get("[data-cy=user_search_settings_toggle]").click();
+      cy.get("[data-cy=user-filter-overdue-toggle]").click();
+      // only Scnalpha has a book past its due date
+      cy.get("[data-cy^=user_row_]").should("have.length", 1);
+      cy.get(`[data-cy=user_row_${users.Scnalpha}]`).should("exist");
+
+      selectAll(1);
+
+      // the others stay unselected when the filter is reset
+      cy.get("[data-cy=user-filter-reset-button]").click();
+      cy.get("[data-cy^=user_row_]").should("have.length", 8);
       cy.get("[data-cy=user_selected_count]").should("have.text", "1");
+    });
+
+    it("select-all covers matches beyond the rows that are drawn", () => {
+      // the list draws 50 rows at most
+      Cypress._.times(55, (i) => {
+        cy.request("POST", "/api/user", {
+          firstName: `Nr${i}`,
+          lastName: "Manyuser",
+          active: true,
+        });
+      });
+      cy.reload();
+      searchFor("Manyuser", 50);
+
+      selectAll(55);
+    });
+
+    it("drops selected users the search no longer shows", () => {
+      searchFor("Scn", 8);
+      selectAll(8);
+
+      searchFor("Scnbeta", 1);
+      cy.get("[data-cy=user_selected_count]").should("have.text", "1");
+
+      // they stay unselected when the search is cleared again
+      cy.get("[data-cy=rental_input_searchuser]").clear();
+      cy.get("[data-cy^=user_row_]").should("have.length", 20);
+      cy.get("[data-cy=user_selected_count]").should("have.text", "1");
+
+      searchFor("Scnalpha", 1);
+      cy.get("[data-cy=user_selection_bar]").should("not.exist");
+    });
+  });
+
+  // What the batch actions send after select-all. `ids` are the users that may
+  // be touched, everybody else must stay as they are.
+  describe("batch actions after select-all", () => {
+    const situations = [
+      {
+        name: "without a search",
+        select: () => selectAll(20),
+        ids: () => Object.values({ ...seedUsers, ...users }),
+      },
+      {
+        name: "with a search",
+        select: () => {
+          searchFor("Scnalpha", 1);
+          selectAll(1);
+        },
+        ids: () => [users.Scnalpha],
+      },
+      {
+        name: "when the search changes after selecting",
+        select: () => {
+          searchFor("Scn", 8);
+          selectAll(8);
+          searchFor("Scnbeta", 1);
+        },
+        ids: () => [users.Scnbeta],
+      },
+    ];
+
+    situations.forEach(({ name, select, ids }) => {
+      it(`deletes only the listed users ${name}`, () => {
+        cy.intercept("DELETE", "/api/batch/user").as("batchDelete");
+        select();
+
+        openActionsMenu();
+        cy.get("[data-cy=user_action_delete]").click();
+        cy.get("[data-cy=user_action_delete]").click();
+
+        cy.wait("@batchDelete").then(({ request, response }) => {
+          expect(response?.statusCode).to.eq(200);
+          expect(request.body).to.have.members(ids());
+        });
+        cy.then(() => {
+          Object.values({ ...seedUsers, ...users }).forEach((id) => {
+            cy.task("verifyUser", id).should(
+              ids().includes(id) ? "be.null" : "not.be.null",
+            );
+          });
+        });
+      });
+
+      it(`increases the grade of only the listed users ${name}`, () => {
+        cy.intercept("POST", "/api/batch/grade").as("batchGrade");
+        select();
+
+        openActionsMenu();
+        cy.get("[data-cy=user_action_increase_grade]").click();
+
+        cy.wait("@batchGrade").then(({ request, response }) => {
+          expect(response?.statusCode).to.eq(200);
+          // users without a numeric grade are never sent
+          const numeric = ids().filter(
+            (id) => id !== users.Scnsquirrel && id !== users.Scnnograde,
+          );
+          expect(
+            (request.body as GradeUpdate[]).map((u) => u.id),
+          ).to.have.members(numeric);
+        });
+        cy.then(() => {
+          expectGradeInDb(
+            "Scnalpha",
+            ids().includes(users.Scnalpha) ? "4a" : "3a",
+          );
+          expectGradeInDb(
+            "Scnbeta",
+            ids().includes(users.Scnbeta) ? "4b" : "3b",
+          );
+        });
+      });
     });
   });
 

@@ -138,7 +138,7 @@ export const en: Dictionary = {
     increaseGrade: "Increase grade",
     deleteUsers: "Delete users",
     confirmDelete: "Really delete?",
-    selectAll: "Select all {total} users in database",
+    selectAll: "Select all matching users: {total}",
   },
   userSearchFilters: {
     filter: "Filter",
