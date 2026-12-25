@@ -4,7 +4,9 @@ export {};
 
 function selectByTrigger(triggerSelector: string, optionText: string) {
   cy.get(triggerSelector).click();
-  cy.contains("[role=option]", optionText).click();
+  // Select by keyboard: Radix ignores a mouse release within 10px of where the
+  // trigger was pressed, which Cypress hits when the option covers the trigger.
+  cy.contains("[role=option]", optionText).trigger("keydown", { key: "Enter" });
   cy.get(triggerSelector).should("have.attr", "aria-expanded", "false");
 }
 
