@@ -2,10 +2,14 @@
 
 export {};
 
+// Generous timeouts: on a slow CI runner (next dev, shared CPU) the Radix
+// select can take well over the 4s default to open/close and to re-render.
 function selectByTrigger(triggerSelector: string, optionText: string) {
-  cy.get(triggerSelector).click();
-  cy.contains("[role=option]", optionText).click();
-  cy.get(triggerSelector).should("have.attr", "aria-expanded", "false");
+  cy.get(triggerSelector).should("not.be.disabled").click();
+  cy.contains("[role=option]", optionText, { timeout: 10000 }).click();
+  cy.get(triggerSelector, { timeout: 10000 })
+    .should("have.attr", "aria-expanded", "false")
+    .and("contain.text", optionText);
 }
 
 describe("Label Print Page", () => {
@@ -21,7 +25,21 @@ describe("Label Print Page", () => {
     cy.session("user-session", () => {
       cy.login();
     });
+    // Wait for the sheet/template lists to load before the tests touch the
+    // dropdowns: they are disabled while loading, and clicking them during
+    // hydration/loading is racy on slow runners.
+    cy.intercept("GET", "/api/labels/sheets").as("beforeLoadSheets");
+    cy.intercept("GET", "/api/labels/templates").as("beforeLoadTemplates");
     cy.visit("/reports/labels/print");
+    cy.wait(["@beforeLoadSheets", "@beforeLoadTemplates"], {
+      timeout: 30000,
+    });
+    cy.get("[data-cy=template-selector]", { timeout: 15000 }).should(
+      "not.be.disabled",
+    );
+    cy.get("[data-cy=sheet-selector]", { timeout: 15000 }).should(
+      "not.be.disabled",
+    );
 
     cy.document().then((doc) => {
       const style = doc.createElement("style");
