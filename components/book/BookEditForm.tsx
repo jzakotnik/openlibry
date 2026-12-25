@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import HoldButton from "../layout/HoldButton";
 import BookAntolinDialog from "./edit/BookAntolinDialog";
 import BookBarcode from "./edit/BookBarcode";
+import BookCoverImage from "./edit/BookCoverImage";
 import BookDateField from "./edit/BookDateField";
 import BookField from "./edit/BookField";
 import BookImageUploadButton from "./edit/BookImageUploadButton";
@@ -295,15 +296,9 @@ export default function BookEditForm({
     }
 
     return (
-      <img
-        src={`/api/images/${book.id}?${loadingImage}`}
-        width="200"
-        height="200"
-        alt={t("bookEditForm.coverImageAlt")}
+      <BookCoverImage
         key={loadingImage}
-        data-cy="book-cover-image"
-        className="border border-border rounded-lg"
-        style={{ width: "auto" }}
+        src={`/api/images/${book.id}?${loadingImage}`}
       />
     );
   };
@@ -681,7 +676,7 @@ export default function BookEditForm({
 
         {/* ── Right: Cover image & barcode ───────────────────────────── */}
         <div className="flex flex-col items-center gap-4 lg:w-[220px] shrink-0">
-          <CoverImage />
+          {CoverImage()}
 
           {!isNewBook && (
             <BookImageUploadButton

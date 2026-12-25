@@ -137,6 +137,7 @@ const handler = async (
     // Re-encode to normalize/strip anything non-image-data (e.g. polyglot
     // payloads) and guarantee the bytes on disk really are a JPEG.
     const jpegBuffer = await sharp(buffer).jpeg().toBuffer();
+    await fs.mkdir(storageDir, { recursive: true });
     await fs.writeFile(destPath, jpegBuffer);
 
     businessLogger.info(

@@ -275,6 +275,8 @@ export const de = {
     toastCoverSourceUnknown: "unbekannt",
     toastCoverNotFound: "Cover konnte nicht gefunden werden.",
     toastCoverLoadError: "Fehler beim Laden des Covers.",
+    toastCoverWrongType: "Diese Datei ist kein lesbares Bild.",
+    toastCoverReplaceFailed: "Das Cover konnte nicht gespeichert werden.",
     toastTitleRequired: "Bitte geben Sie einen Titel ein.",
     toastAuthorRequired: "Bitte geben Sie einen Autor ein.",
     toastCreateError: "Fehler beim Erstellen: {{status}} {{statusText}}",

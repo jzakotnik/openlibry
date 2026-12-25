@@ -273,6 +273,8 @@ export const es: Dictionary = {
     toastCoverSourceUnknown: "desconocido",
     toastCoverNotFound: "No se pudo encontrar la portada.",
     toastCoverLoadError: "Error al cargar la portada.",
+    toastCoverWrongType: "Este archivo no es una imagen legible.",
+    toastCoverReplaceFailed: "No se pudo guardar la portada.",
     toastTitleRequired: "Por favor, introduce un título.",
     toastAuthorRequired: "Por favor, introduce un autor.",
     toastCreateError: "Error al crear: {{status}} {{statusText}}",
