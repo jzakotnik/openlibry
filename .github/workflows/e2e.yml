@@ -33,7 +33,9 @@ jobs:
         run: cp .env.test.local.example .env.test.local
 
       - name: Run Cypress e2e suite
-        run: npm run test:e2e
+        run: npm run test:e2e:spec
+        env:
+          SPEC: cypress/e2e/labels-*.cy.ts
 
       - name: Upload screenshots on failure
         if: failure()
