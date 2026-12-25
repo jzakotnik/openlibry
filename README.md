@@ -4,6 +4,7 @@
 
 [![GitHub](https://img.shields.io/github/stars/jzakotnik/openlibry?style=social)](https://github.com/jzakotnik/openlibry)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![E2E Tests](https://github.com/jzakotnik/openlibry/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/jzakotnik/openlibry/actions/workflows/e2e.yml)
 [![Docker](https://img.shields.io/docker/pulls/jzakotnik/openlibry)](https://hub.docker.com/r/jzakotnik/openlibry)
 [![Discord](https://img.shields.io/badge/Discord-Community%20beitreten-5865F2?logo=discord&logoColor=white)](https://discord.gg/xTHhsTMNf)
 
