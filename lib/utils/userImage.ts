@@ -25,6 +25,21 @@ export function getUserImagePath(userId: number | string): string | null {
   return path.join(dir, `${userId}.jpg`);
 }
 
+/** Ids of all users who have a photo, read with a single directory listing. */
+export async function listUserImageIds(): Promise<number[]> {
+  const dir = getUserImageDir();
+  if (!dir) return [];
+  try {
+    const files = await fs.readdir(dir);
+    return files.flatMap((f) => {
+      const match = /^(\d+)\.jpg$/.exec(f);
+      return match ? [Number(match[1])] : [];
+    });
+  } catch {
+    return []; // the folder only exists after the first upload
+  }
+}
+
 export async function readUserImage(
   userId: number | string,
 ): Promise<Buffer | null> {

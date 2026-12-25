@@ -29,6 +29,7 @@ import {
   GraduationCap,
   Pencil,
   Printer,
+  User,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -40,6 +41,8 @@ type OverdueStatus = "overdue" | "warning" | "ok";
 interface UserAdminListProps {
   users: UserType[];
   rentals: RentalsUserType[];
+  /** Users with an uploaded photo; thumbnails only show if there is any. */
+  photoUserIds?: number[];
   searchString: string;
   checked: Record<string, boolean>;
   setChecked: (checked: Record<string, boolean>) => void;
@@ -89,6 +92,7 @@ function hasOverdueRentals(rentals: UserRental[]): boolean {
 export default function UserAdminList({
   users,
   rentals,
+  photoUserIds = [],
   searchString,
   checked,
   setChecked,
@@ -114,6 +118,8 @@ export default function UserAdminList({
     setChecked(initialChecked);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- useState setter is stable
   }, [users]);
+
+  const withPhoto = new Set(photoUserIds);
 
   const filteredUsers = filterUsers(users, searchString, rentals, false)[0];
   const totalFilteredCount = filteredUsers.length;
@@ -204,6 +210,24 @@ export default function UserAdminList({
                         </p>
                       </TooltipContent>
                     </Tooltip>
+
+                    {/* Photo; the placeholder keeps the names aligned */}
+                    {withPhoto.size > 0 && (
+                      <div className="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50">
+                        {withPhoto.has(user.id!) ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={`/api/user/${user.id}/image`}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                            data-cy={`user_photo_${user.id}`}
+                          />
+                        ) : (
+                          <User className="h-4 w-4 text-gray-300" />
+                        )}
+                      </div>
+                    )}
 
                     {/* User Info */}
                     <div className="min-w-0 flex-1">

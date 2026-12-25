@@ -156,6 +156,24 @@ describe("User photo", () => {
     });
   });
 
+  describe("User list", () => {
+    it("shows a thumbnail only for users with a photo", () => {
+      cy.visit(`/user/${userId}`);
+      cy.get("[data-cy=user-image-input]").selectFile(FIXTURE, {
+        force: true,
+      });
+      cy.get("[data-cy=user-image-preview]").should("be.visible");
+
+      cy.visit("/user");
+      cy.get(`[data-cy=user_photo_${userId}]`)
+        .should("be.visible")
+        .and(($img) => {
+          expect(($img[0] as HTMLImageElement).naturalWidth).to.eq(300);
+        });
+      cy.get(`[data-cy=user_photo_${otherUserId}]`).should("not.exist");
+    });
+  });
+
   describe("Deleting the user", () => {
     it("removes the photo together with the user", () => {
       cy.visit(`/user/${otherUserId}`);
