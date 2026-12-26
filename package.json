@@ -1,6 +1,6 @@
 {
   "name": "openlibry",
-  "version": "1.12.1",
+  "version": "1.13",
   "private": false,
   "scripts": {
     "dev": "next dev --turbopack",
