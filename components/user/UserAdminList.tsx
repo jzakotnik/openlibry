@@ -1,3 +1,4 @@
+import { daysOverdue, formatDay } from "@/lib/utils/dateutils";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
 
@@ -21,7 +22,6 @@ import {
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import dayjs from "dayjs";
 import {
   AlertTriangle,
   BookOpen,
@@ -56,9 +56,9 @@ interface UserRental {
 }
 
 function getOverdueStatus(dueDate: string | Date): OverdueStatus {
-  const daysOverdue = dayjs().diff(dueDate, "days");
-  if (daysOverdue > 13) return "overdue";
-  if (daysOverdue > 0) return "warning";
+  const days = daysOverdue(dueDate);
+  if (days > 13) return "overdue";
+  if (days > 0) return "warning";
   return "ok";
 }
 
@@ -330,7 +330,7 @@ export default function UserAdminList({
                                   cls.text,
                                 )}
                               >
-                                {dayjs(rental.dueDate).format("DD.MM.YYYY")}
+                                {formatDay(rental.dueDate)}
                                 {status === "overdue" && " ⚠"}
                               </span>
                             </div>

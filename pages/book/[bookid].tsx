@@ -1,3 +1,4 @@
+import { serializeBook } from "@/lib/utils/serialize";
 import { parseIdParam } from "@/lib/utils/apiValidation";
 import BookEditForm from "@/components/book/BookEditForm";
 import UnsavedChangesDialog from "@/components/book/edit/UnsavedChangesDialog";
@@ -6,7 +7,6 @@ import { getBook } from "@/entities/book";
 import { BookType } from "@/entities/BookType";
 import { prisma } from "@/entities/db";
 import { useBookEditor } from "@/hooks/useBookEditor";
-import { replaceBookDateString } from "@/lib/utils/dateutils";
 import {
   getDeleteSafetySeconds,
   getUniqueTopics,
@@ -70,7 +70,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     return { notFound: true };
   }
 
-  const book = replaceBookDateString(dbbook as any);
+  const book = serializeBook(dbbook);
   if (!("id" in book) || !book.id) {
     return { notFound: true };
   }

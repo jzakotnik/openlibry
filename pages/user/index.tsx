@@ -1,3 +1,4 @@
+import { serializeUser, toRentalRow } from "@/lib/utils/serialize";
 import Layout from "@/components/layout/Layout";
 import NewUserDialog from "@/components/user/NewUserDialog";
 import UserAdminList from "@/components/user/UserAdminList";
@@ -9,10 +10,8 @@ import { getRentedBooksWithUsers } from "@/entities/book";
 import { prisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import getMaxId, { increaseNumberInString } from "@/lib/utils/id";
 import { listUserImageIds } from "@/lib/utils/userImage";
-import dayjs from "dayjs";
 import { useRouter } from "next/router";
 import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -234,27 +233,9 @@ export async function getServerSideProps() {
     listUserImageIds(),
   ]);
 
-  const users = allUsers.map((u) => {
-    const newUser = { ...u } as any;
-    newUser.createdAt = convertDateToDayString(u.createdAt);
-    newUser.updatedAt = convertDateToDayString(u.updatedAt);
-    return newUser;
-  });
+  const users = allUsers.map(serializeUser);
 
-  const rentals = allRentals.map((r) => {
-    const due = dayjs(r.dueDate);
-    const diff = dayjs().diff(due, "days");
-    return {
-      id: r.id,
-      title: r.title,
-      lastName: r.user?.lastName ?? null,
-      firstName: r.user?.firstName ?? null,
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount,
-      userid: r.user?.id ?? null,
-    };
-  });
+  const rentals = allRentals.map(toRentalRow);
 
   return { props: { users, rentals, photoUserIds } };
 }

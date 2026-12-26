@@ -1,8 +1,12 @@
+import {
+  serializeBook,
+  serializeUser,
+  toRentalRow,
+} from "@/lib/utils/serialize";
 import Layout from "@/components/layout/Layout";
 import { getAllBooks, getRentedBooksWithUsers } from "@/entities/book";
 import { getAllUsers } from "@/entities/user";
 import { t } from "@/lib/i18n";
-import dayjs from "dayjs";
 
 import BookLabelEditorCard from "@/components/labels/BookLabelEditorCard";
 import BookLabelPrintCard from "@/components/labels/BookLabelPrintCard";
@@ -19,7 +23,6 @@ import { prisma } from "@/entities/db";
 import { UserType } from "@/entities/UserType";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger } from "@/lib/logger";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import {
   getBookTopicCounts,
   getSchoolGradeCounts,
@@ -138,42 +141,13 @@ export async function getServerSideProps() {
     : 5;
 
   const allUsers = await getAllUsers(prisma);
-  const users = allUsers.map((u) => {
-    const newUser = { ...u } as any;
-    newUser.createdAt = convertDateToDayString(u.createdAt);
-    newUser.updatedAt = convertDateToDayString(u.updatedAt);
-    return newUser;
-  });
+  const users = allUsers.map(serializeUser);
 
   const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any;
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
+  const books = allBooks.map(serializeBook);
 
   const allRentals = await getRentedBooksWithUsers(prisma);
-  const rentals = allRentals.map((r) => {
-    const due = dayjs(r.dueDate);
-    const today = dayjs();
-    const diff = today.diff(due, "days");
-
-    return {
-      id: r.id,
-      title: r.title || "",
-      lastName: r.user?.lastName || "",
-      firstName: r.user?.firstName || "",
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount ?? 0,
-      userid: r.user?.id ?? null,
-    };
-  });
+  const rentals = allRentals.map(toRentalRow);
 
   const tagSet = getBookTopicCounts(allBooks);
   const schoolGradeSet = getSchoolGradeCounts(allUsers);

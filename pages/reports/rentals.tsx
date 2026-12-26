@@ -3,7 +3,12 @@ import { getRentedBooksWithUsers } from "@/entities/book";
 import { prisma } from "@/entities/db";
 import { translations } from "@/entities/fieldTranslations";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
+import {
+  daysOverdue,
+  formatDay,
+  toCalendarDay,
+  today,
+} from "@/lib/utils/dateutils";
 import {
   Document,
   Page,
@@ -21,7 +26,6 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import dayjs from "dayjs";
 import Excel from "exceljs";
 import { Download, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -192,7 +196,7 @@ const RentalsPdfDocument = ({
   regularRentals,
   columns,
 }: RentalsPdfProps) => {
-  const today = dayjs().format(t("pdfDocs.dateFormat"));
+  const today = formatDay(new Date(), t("pdfDocs.dateFormat"));
   const total = overdueRentals.length + regularRentals.length;
 
   const getColumnHeader = (field: string) => {
@@ -765,17 +769,14 @@ export async function getServerSideProps() {
     }
 
     const rentals = allRentals.map((r) => {
-      const due = r.dueDate ? dayjs(r.dueDate) : dayjs();
-      const today = dayjs();
-      const diff = due.diff(today, "days");
-
       return {
         id: r.id,
         title: r.title || "Unbekannter Titel",
         lastName: r.user?.lastName || "Unbekannt",
         firstName: r.user?.firstName || "Unbekannt",
-        remainingDays: diff,
-        dueDate: convertDateToDayString(due.toDate()),
+        // this report counts the days left, so overdue is negative
+        remainingDays: -daysOverdue(r.dueDate),
+        dueDate: toCalendarDay(r.dueDate) || today(),
         renewalCount: r.renewalCount ?? 0,
         userid: r.user?.id,
         schoolGrade: r.user?.schoolGrade || "0",

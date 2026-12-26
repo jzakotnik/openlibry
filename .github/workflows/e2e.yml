@@ -42,6 +42,9 @@ jobs:
       - name: Create test environment file
         run: cp .env.test.local.example .env.test.local
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Run Cypress e2e suite
         run: npm run test:e2e
 

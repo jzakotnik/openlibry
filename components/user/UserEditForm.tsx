@@ -1,7 +1,7 @@
+import { daysOverdue, formatDay, toCalendarDay } from "@/lib/utils/dateutils";
 import { BookType } from "@/entities/BookType";
 import { UserType } from "@/entities/UserType";
 import { t } from "@/lib/i18n";
-import dayjs from "dayjs";
 
 import {
   AlertTriangle,
@@ -59,7 +59,7 @@ type OverdueLevel = "overdue" | "warning" | "ok";
 
 function getOverdueLevel(dueDate: string | Date | undefined): OverdueLevel {
   if (!dueDate) return "ok";
-  const days = dayjs().diff(dueDate, "days");
+  const days = daysOverdue(dueDate);
   if (days > 13) return "overdue";
   if (days > 0) return "warning";
   return "ok";
@@ -169,7 +169,7 @@ function BookRow({
 }) {
   const level = getOverdueLevel(book.dueDate);
   const cls = overdueClasses(level);
-  const dueDateStr = dayjs(book.dueDate).format("DD.MM.YYYY");
+  const dueDateStr = formatDay(book.dueDate);
 
   return (
     <div
@@ -256,9 +256,7 @@ function BookRow({
             : cn(cls.text, level !== "ok" && "font-semibold"),
         )}
         data-cy={`book_due_date_${book.id}`}
-        data-due-date={
-          book.dueDate ? dayjs(book.dueDate).format("YYYY-MM-DD") : ""
-        }
+        data-due-date={book.dueDate ? toCalendarDay(book.dueDate) : ""}
       >
         {dueDateStr}
         {level === "overdue" && !returned && (

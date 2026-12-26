@@ -1,10 +1,11 @@
+import { formatDay } from "@/lib/utils/dateutils";
+import { serializeUser } from "@/lib/utils/serialize";
 import Layout from "@/components/layout/Layout";
 import { prisma } from "@/entities/db";
 import { translations } from "@/entities/fieldTranslations";
 import { getAllUsers } from "@/entities/user";
 import { UserType } from "@/entities/UserType";
 import { t } from "@/lib/i18n";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
 import {
   Document,
   Page,
@@ -22,7 +23,6 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import dayjs from "dayjs";
 import Excel from "exceljs";
 import { Download, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -162,7 +162,7 @@ const UsersPdfDocument = ({
   inactiveUsers,
   columns,
 }: UsersPdfProps) => {
-  const today = dayjs().format(t("pdfDocs.dateFormat"));
+  const today = formatDay(new Date(), t("pdfDocs.dateFormat"));
   const total = activeUsers.length + inactiveUsers.length;
 
   const getColumnHeader = (field: string) => {
@@ -712,12 +712,7 @@ export default function Users({ users }: UsersPropsType) {
 export async function getServerSideProps() {
   const allUsers = await getAllUsers(prisma);
 
-  const users = allUsers.map((u) => {
-    const newUser = { ...u } as any;
-    newUser.createdAt = convertDateToDayString(u.createdAt);
-    newUser.updatedAt = convertDateToDayString(u.updatedAt);
-    return newUser;
-  });
+  const users = allUsers.map(serializeUser);
 
   return { props: { users } };
 }

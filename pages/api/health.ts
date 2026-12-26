@@ -1,3 +1,4 @@
+import { daysOverdue } from "@/lib/utils/dateutils";
 import { prisma } from "@/entities/db";
 import { getCustomPathInfo } from "@/lib/utils/customPath";
 import fs from "fs";
@@ -282,12 +283,13 @@ export default async function handle(
           }),
         ]);
 
-        const overdueCount = await prisma.book.count({
-          where: {
-            rentalStatus: "rented",
-            dueDate: { lt: new Date() },
-          },
+        const rented = await prisma.book.findMany({
+          where: { rentalStatus: "rented" },
+          select: { dueDate: true },
         });
+        const overdueCount = rented.filter(
+          (b) => daysOverdue(b.dueDate) > 0,
+        ).length;
 
         response.stats = {
           activeRentals: rentedCount,

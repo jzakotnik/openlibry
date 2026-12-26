@@ -6,7 +6,7 @@ import { getAllUsers } from "@/entities/user";
 import { t } from "@/lib/i18n";
 import { LogEvents } from "@/lib/logEvents";
 import { errorLogger } from "@/lib/logger";
-import { convertDateToDayString } from "@/lib/utils/dateutils";
+import { formatDay, formatTimestampDay } from "@/lib/utils/dateutils";
 import {
   Document,
   Page,
@@ -26,7 +26,6 @@ import {
   type ColumnFiltersState,
   type SortingState,
 } from "@tanstack/react-table";
-import dayjs from "dayjs";
 import Excel from "exceljs";
 import {
   ChevronDown,
@@ -145,7 +144,7 @@ interface HistoryPdfProps {
 }
 
 const HistoryPdfDocument = ({ data }: HistoryPdfProps) => {
-  const today = dayjs().format(t("pdfDocs.dateFormat"));
+  const today = formatDay(new Date(), t("pdfDocs.dateFormat"));
   const idLabel = t("pdfHistory.bookEntryIdLabel");
 
   return (
@@ -957,7 +956,7 @@ export async function getServerSideProps() {
       const borrowedBooks: BorrowedBook[] = rentEvents
         .filter((a) => a.userid === user.id)
         .map((rent) => ({
-          loanDate: convertDateToDayString(rent.createdAt),
+          loanDate: formatTimestampDay(rent.createdAt),
           rawDate: rent.createdAt.toISOString(),
           bookId: rent.bookid ?? "?",
           title: bookMap.get(rent.bookid!) ?? "Unbekanntes Buch",

@@ -1,3 +1,8 @@
+import {
+  serializeBook,
+  toRentalRow,
+  serializeUser,
+} from "@/lib/utils/serialize";
 import { BookType } from "@/entities/BookType";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
@@ -6,11 +11,6 @@ import { getDbVersion, prisma } from "@/entities/db";
 import { getAllUsers } from "@/entities/user";
 import { LogEvents } from "@/lib/logEvents";
 import { errorLogger } from "@/lib/logger";
-import {
-  convertDateToDayString,
-  replaceUserDateString,
-} from "@/lib/utils/dateutils";
-import dayjs from "dayjs";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 type Data = {
@@ -32,39 +32,15 @@ let cache: { etag: string; body: Promise<string> } | null = null;
 async function buildRentalJson(): Promise<string> {
   //get all the users
   const users = await getAllUsers(prisma);
-  const convertedUsers = users.map(replaceUserDateString);
+  const convertedUsers = users.map(serializeUser);
 
   //get all the books
   const allBooks = await getAllBooks(prisma);
-  const books = allBooks.map((b) => {
-    const newBook = { ...b } as any; //define a better type there with conversion of Date to string
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
+  const books = allBooks.map(serializeBook);
 
   //calculate the rental information
   const allRentals = await getRentedBooksWithUsers(prisma);
-  const rentals = allRentals.map((r: any) => {
-    //calculate remaining days for the rental
-    const due = dayjs(r.dueDate);
-    const today = dayjs();
-    const diff = today.diff(due, "days");
-    return {
-      id: r.id,
-      title: r.title,
-      lastName: r.user?.lastName,
-      firstName: r.user?.firstName,
-      remainingDays: diff,
-      dueDate: convertDateToDayString(due.toDate()),
-      renewalCount: r.renewalCount,
-      userid: r.user?.id,
-    };
-  });
+  const rentals = allRentals.map(toRentalRow);
 
   return JSON.stringify({
     users: convertedUsers,

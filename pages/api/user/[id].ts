@@ -1,6 +1,6 @@
+import { serializeUser } from "@/lib/utils/serialize";
 import { UserType } from "@/entities/UserType";
 import { deleteUser, getUser, updateUser } from "@/entities/user";
-import { replaceUserDateString } from "@/lib/utils/dateutils";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { prisma } from "@/entities/db";
@@ -143,7 +143,7 @@ export default async function handle(
           "User retrieved"
         );
 
-        const convertedUser = replaceUserDateString(user);
+        const convertedUser = serializeUser(user);
         res.status(200).json(convertedUser);
       } catch (error) {
         errorLogger.error(

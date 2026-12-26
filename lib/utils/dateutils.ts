@@ -1,93 +1,84 @@
-import { BookType } from "@/entities/BookType";
-import { UserType } from "@/entities/UserType";
-import { User } from "@prisma/client";
-import dayjs, { Dayjs } from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import timezone from "dayjs/plugin/timezone";
+/**
+ * All date handling of OpenLibry lives here.
+ *
+ * Rentals only care about calendar days, never about the time of day. A
+ * "calendar day" is a "YYYY-MM-DD" string; in the database it is stored as
+ * UTC midnight of that day (Prisma only knows DateTime). createdAt/updatedAt
+ * are real timestamps and are only formatted.
+ *
+ * "Today" is the local date of whoever runs the code (server or browser).
+ */
+import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 
-export const TIMEZONE = "Europe/Berlin";
 dayjs.extend(utc);
-dayjs.extend(timezone);
-dayjs.extend(customParseFormat);
 
-export function convertDateToDayString(
-  d: string | Date | null | undefined,
-): string {
-  return d ? dayjs(d).format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD");
+export type CalendarDay = string;
+
+type DateInput = string | Date | null | undefined;
+
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The calendar day a value stands for, or "" if there is none.
+ *
+ * Values at exactly UTC midnight are stored days and keep their UTC date.
+ * Anything else is an older timestamp (rentals and imports used to store the
+ * time too) and counts for the local day it falls on. So existing databases
+ * need no migration.
+ */
+export function toCalendarDay(value: DateInput): CalendarDay | "" {
+  if (!value) return "";
+  if (typeof value === "string" && DAY_ONLY.test(value)) return value;
+  const date = dayjs(value);
+  if (!date.isValid()) return "";
+  const iso = date.toISOString();
+  return iso.endsWith("T00:00:00.000Z")
+    ? iso.slice(0, 10)
+    : date.format("YYYY-MM-DD");
 }
 
-export function convertDayToISOString(d: string): string {
-  return dayjs(d).toISOString();
+/** The value to store in the database for a calendar day, null if there is none. */
+export function toStoredDay(value: DateInput): string | null {
+  const day = toCalendarDay(value);
+  return day ? `${day}T00:00:00.000Z` : null;
 }
 
-export function convertDateToTimeString(
-  d: string | Date | null | undefined,
-): string {
-  return d
-    ? dayjs(d).format("YYYY-MM-DD HH:mm")
-    : dayjs().format("YYYY-MM-DD HH:mm");
+export function today(): CalendarDay {
+  return dayjs().format("YYYY-MM-DD");
 }
 
-export function convertStringToDay(d: string | Date | undefined): Dayjs {
-  //console.log("Converting string to dayjs", d, dayjs(d, "YYYY-MM-DD"));
-  return d ? dayjs(d, "YYYY-MM-DD") : dayjs("YYYY-MM-DD");
+/** Calendar arithmetic in UTC, so daylight saving time cannot shift a day. */
+export function addDays(day: CalendarDay, days: number): CalendarDay {
+  return dayjs.utc(day).add(days, "day").format("YYYY-MM-DD");
+}
+
+/** Due day of a new rental or an extension: both count from today. */
+export function dueDayFromToday(days: number): CalendarDay {
+  return addDays(today(), days);
 }
 
 /**
- * Convert a date-only string ("YYYY-MM-DD") or a full ISO-8601 datetime
- * string into a full ISO-8601 datetime anchored to UTC midnight. Unlike
- * `convertStringToDay`, this doesn't depend on the runtime's local
- * timezone, so the calendar date survives a round-trip through
- * JSON serialization regardless of where the code runs.
+ * Whole days a loan is overdue: positive = overdue, 0 = due today,
+ * negative = days left. 0 if there is no due date.
  */
-export function convertDateOnlyToUtcIsoString(d: string): string {
-  return dayjs.utc(d).toISOString();
+export function daysOverdue(dueDate: DateInput): number {
+  const due = toCalendarDay(dueDate);
+  return due ? dayjs.utc(today()).diff(dayjs.utc(due), "day") : 0;
 }
 
-export function extendWeeks(d: Date, weeks: number): Dayjs {
-  //console.log("Converting string to dayjs", d, dayjs(d));
-  const newDate = dayjs(d).add(weeks, "week");
-  return newDate;
+/** Calendar day for display, "" if there is none. */
+export function formatDay(value: DateInput, format = "DD.MM.YYYY"): string {
+  const day = toCalendarDay(value);
+  return day ? dayjs.utc(day).format(format) : "";
 }
 
-export function sameDay(d: Date, o: Dayjs): boolean {
-  return o.isSame(d, "day");
+/** Local date of a timestamp such as createdAt. */
+export function formatTimestampDay(value: DateInput): string {
+  return dayjs(value ?? undefined).format("YYYY-MM-DD");
 }
 
-export function extendDays(d: Date, days: number): Dayjs {
-  const newDate = dayjs(d).add(days, "day");
-  return newDate;
-}
-
-export function currentTime(): Date {
-  return dayjs().toDate();
-}
-
-export function replaceUserDateString(user: User): UserType {
-  return {
-    ...user,
-    createdAt: convertDateToDayString(user.createdAt),
-    updatedAt: convertDateToDayString(user.updatedAt),
-  };
-}
-
-export function replaceBookDateString(book: BookType): any {
-  return {
-    ...book,
-    createdAt: convertDateToDayString(book.createdAt),
-    updatedAt: convertDateToDayString(book.updatedAt),
-    rentedDate: convertDateToDayString(book.rentedDate),
-    dueDate: convertDateToDayString(book.dueDate),
-  };
-}
-
-export function replaceBookStringDate(book: BookType): BookType {
-  return {
-    ...book,
-    createdAt: convertStringToDay(book.createdAt).toDate(),
-    updatedAt: convertStringToDay(book.updatedAt).toDate(),
-    rentedDate: convertStringToDay(book.rentedDate).toDate(),
-    dueDate: convertStringToDay(book.dueDate).toDate(),
-  };
+/** Local date and time of a timestamp. */
+export function formatTimestamp(value: DateInput): string {
+  return dayjs(value ?? undefined).format("YYYY-MM-DD HH:mm");
 }

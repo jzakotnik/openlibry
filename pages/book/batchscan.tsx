@@ -16,7 +16,7 @@ import { BookType } from "@/entities/BookType";
 import { isIsbnLike } from "@/lib/isbn-services/types";
 import { t } from "@/lib/i18n";
 import { playSound } from "@/lib/utils/audioutils";
-import { currentTime } from "@/lib/utils/dateutils";
+import { today, toStoredDay } from "@/lib/utils/dateutils";
 import { generateId } from "@/lib/utils/id";
 import {
   AlertTriangle,
@@ -341,8 +341,8 @@ export default function BatchScan() {
           renewalCount: 0,
           rentalStatus: "available",
           topics: entry.bookData.topics || ";",
-          rentedDate: currentTime(),
-          dueDate: currentTime(),
+          rentedDate: toStoredDay(today())!,
+          dueDate: toStoredDay(today())!,
           isbn: entry.bookData.isbn,
           publisherName: entry.bookData.publisherName,
           publisherLocation: entry.bookData.publisherLocation,

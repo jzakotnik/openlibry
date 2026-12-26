@@ -1,14 +1,10 @@
+import { toStoredDay } from "@/lib/utils/dateutils";
 import { BookType } from "@/entities/BookType";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import timezone from "dayjs/plugin/timezone";
-import utc from "dayjs/plugin/utc";
 
-export const TIMEZONE = "Europe/Berlin";
-dayjs.extend(utc);
-dayjs.extend(timezone);
 dayjs.extend(customParseFormat);
 
 import { normalizeIsbn } from "@/entities/book";
@@ -307,10 +303,12 @@ export default async function handler(
           "YYYY-MM-DD HH:mm:ss",
           true
         ).isValid()
-          ? dayjs(b.status_begin_dt, "YYYY-MM-DD HH:mm:ss", true).toDate()
+          ? toStoredDay(
+              dayjs(b.status_begin_dt, "YYYY-MM-DD HH:mm:ss", true).toDate(),
+            )!
           : undefined;
         const dueDate = dayjs(b.due_back_dt, "YYYY-MM-DD", true).isValid()
-          ? dayjs(b.due_back_dt, "YYYY-MM-DD", true).toDate()
+          ? toStoredDay(b.due_back_dt)!
           : undefined;
 
         console.log("Timestamps: ", rentedTime, dueDate);

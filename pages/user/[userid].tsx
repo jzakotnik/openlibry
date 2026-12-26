@@ -1,3 +1,4 @@
+import { serializeBook, serializeUser } from "@/lib/utils/serialize";
 import { parseIdParam } from "@/lib/utils/apiValidation";
 import Layout from "@/components/layout/Layout";
 import UserEditForm from "@/components/user/UserEditForm";
@@ -8,10 +9,6 @@ import { getUser } from "@/entities/user";
 import { UserType } from "@/entities/UserType";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
 import { t } from "@/lib/i18n";
-import {
-  convertDateToDayString,
-  replaceUserDateString,
-} from "@/lib/utils/dateutils";
 import { extendBookApi } from "@/lib/utils/rentalUtils";
 import { useRouter } from "next/router";
 import { GetServerSidePropsContext } from "next/types";
@@ -177,22 +174,13 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     return { notFound: true };
   }
 
-  const user = replaceUserDateString(dbuser);
+  const user = serializeUser(dbuser);
 
   if (!("id" in user) || typeof user.id !== "number") return { notFound: true };
 
   const allBooks = (await getRentedBooksForUser(prisma, user.id)) as any;
 
-  const books = allBooks.map((b: BookType) => {
-    const newBook = { ...b } as any;
-    newBook.createdAt = convertDateToDayString(b.createdAt);
-    newBook.updatedAt = convertDateToDayString(b.updatedAt);
-    newBook.rentedDate = b.rentedDate
-      ? convertDateToDayString(b.rentedDate)
-      : "";
-    newBook.dueDate = b.dueDate ? convertDateToDayString(b.dueDate) : "";
-    return newBook;
-  });
+  const books = allBooks.map(serializeBook);
 
   return {
     props: { user, books, extensionDays, maxExtensions, deleteSafetySeconds },
