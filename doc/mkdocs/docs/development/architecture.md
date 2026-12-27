@@ -2,12 +2,18 @@
 
 Technischer Überblick über OpenLibry.
 
+## Überblick
+
+[![Architekturdiagramm von OpenLibry: Nutzung, Frontend, API, Fachlogik, Daten, Integrationen, Dokumente und Betrieb](../assets/architektur.svg)](../assets/architektur.svg)
+
+*Ein Klick auf das Diagramm öffnet es in voller Größe.*
+
 ## Tech-Stack
 
 | Schicht | Technologie |
 |---------|-------------|
 | **Frontend** | React 19, Shadcn/ui, Tailwind |
-| **Backend** | Next.js 15 (Pages Router) |
+| **Backend** | Next.js 16 (Pages Router) |
 | **Datenbank** | SQLite via Prisma ORM 7 |
 | **PDF-Generierung** | @react-pdf/renderer |
 | **Authentifizierung** | NextAuth.js |
@@ -21,6 +27,7 @@ openlibry/
 │   ├── user/         # Nutzer-Komponenten
 │   ├── rental/       # Ausleihe-Komponenten
 │   └── layout/       # Layout-Komponenten
+├── hooks/            # Eigene React-Hooks
 ├── pages/            # Next.js Pages
 │   ├── api/          # API-Routen
 │   │   ├── book/     # Buch-Endpunkte
@@ -31,17 +38,24 @@ openlibry/
 │   ├── rental/       # Ausleihe-Seiten
 │   └── reports/      # Report-Seiten
 ├── entities/         # Datenbank-Typen und Queries
+├── lib/              # Fachlogik und Hilfsfunktionen
+│   ├── isbn-services/ # ISBN-Suche
+│   ├── labels/       # Etiketten
+│   ├── spreadsheet/  # Excel- und ODS-Formate
+│   └── utils/        # Hilfsfunktionen
 ├── prisma/           # Prisma Schema und Migrationen
 ├── public/           # Statische Dateien
-├── utils/            # Hilfsfunktionen
+├── tests/            # Unit- und API-Tests (Vitest)
 ├── cypress/          # E2E-Tests
-└── database/         # SQLite-Datenbank
+├── database/         # SQLite-Datenbank und eigene Vorlagen
+└── proxy.ts          # Login-Prüfung und Security-Header
 ```
 
 ## Datenfluss
 
 ```
-Browser → Next.js Page → API Route → Prisma → SQLite
+Lesen beim Seitenaufruf:  Browser → getServerSideProps → entities/ → Prisma → SQLite
+Aktionen im Browser:      Browser → proxy.ts → API-Route → entities/ → Prisma → SQLite
 ```
 
 ## Wichtige Konzepte
@@ -52,7 +66,7 @@ Seiten werden serverseitig gerendert (`getServerSideProps`), was die initiale La
 
 ### API-Routes
 
-Alle Datenoperationen laufen über `/api/*`-Endpunkte.
+Änderungen und Abfragen aus dem Browser laufen über `/api/*`-Endpunkte.
 
 ### Prisma ORM
 
@@ -65,6 +79,7 @@ Hauptentitäten:
 - **Book**: Bücher mit allen Metadaten
 - **User**: Bibliotheksnutzer
 - **Rental**: Ausleihen (als Status in Book)
+- **LoginUser**: Konten für die Anmeldung
 - **Audit**: Aktivitätsprotokoll
 
 Siehe [Datenmodell](../reference/data-model.md) für Details.
