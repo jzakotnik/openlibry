@@ -17,10 +17,10 @@ Informationen für Entwickler, die OpenLibry verstehen, erweitern oder verbesser
 | Komponente | Technologie |
 |------------|-------------|
 | Frontend | React 19, Shadcn/ui, Tailwind |
-| Backend | Next.js 15 |
+| Backend | Next.js 16 |
 | Datenbank | SQLite via Prisma 7 |
 | Sprache | TypeScript |
-| Tests | Cypress |
+| Tests | Vitest (Unit), Cypress (End-to-End) |
 
 ## Schnellstart für Entwickler
 

@@ -4,7 +4,7 @@ So richtest du eine Entwicklungsumgebung ein.
 
 ## Voraussetzungen
 
-- Node.js 18+ (LTS empfohlen)
+- Node.js 20.19+ oder 22+ (LTS empfohlen)
 - npm
 - Git
 - IDE (VS Code empfohlen)
