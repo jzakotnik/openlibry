@@ -34,12 +34,11 @@ import {
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { filterUsers } from "@/lib/utils/searchUtils";
-
 type OverdueStatus = "overdue" | "warning" | "ok";
 
 interface UserAdminListProps {
   users: UserType[];
+  filteredUsers: UserType[];
   rentals: RentalsUserType[];
   /** Users with an uploaded photo; thumbnails only show if there is any. */
   photoUserIds?: number[];
@@ -91,6 +90,7 @@ function hasOverdueRentals(rentals: UserRental[]): boolean {
 
 export default function UserAdminList({
   users,
+  filteredUsers,
   rentals,
   photoUserIds = [],
   searchString,
@@ -121,7 +121,6 @@ export default function UserAdminList({
 
   const withPhoto = new Set(photoUserIds);
 
-  const filteredUsers = filterUsers(users, searchString, rentals, false)[0];
   const totalFilteredCount = filteredUsers.length;
   const visibleUsers =
     renderLimit !== undefined

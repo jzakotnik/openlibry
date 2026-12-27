@@ -91,6 +91,7 @@ interface UserSearchBarProps {
   onCreateUser: () => void;
   checked: Record<string, boolean>;
   totalUsers: number;
+  matchingUsers: number;
   onIncreaseGrade: () => void;
   onDeleteUsers: () => void;
   confirmDelete: boolean;
@@ -106,6 +107,7 @@ export default function UserSearchBar({
   onCreateUser,
   checked,
   totalUsers,
+  matchingUsers,
   onIncreaseGrade,
   onDeleteUsers,
   confirmDelete,
@@ -151,7 +153,7 @@ export default function UserSearchBar({
             tooltip={
               hasSelection
                 ? t("userSearchBar.cancelSelection")
-                : t("userSearchBar.selectAll", { total: totalUsers })
+                : t("userSearchBar.selectAll", { total: matchingUsers })
             }
             onClick={onSelectAll}
             badgeCount={hasSelection ? selectedCount : undefined}
