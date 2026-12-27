@@ -138,7 +138,10 @@ export const es: Dictionary = {
     cancelSelection: "Cancelar selección",
     selectAll: "Seleccionar todos los usuarios que coinciden: {total}",
     newUser: "Crear nuevo usuario",
-    selected: "de {total} usuarios seleccionados (toda la base de datos)",
+    selectedAll: "de {total} usuarios seleccionados: toda la base de datos",
+    selectedMatches:
+      "de {total} usuarios seleccionados: todas las coincidencias de la búsqueda",
+    selectedSome: "de {total} usuarios seleccionados: solo una parte",
     deselect: "Deseleccionar",
     actions: "Acciones",
     increaseGrade: "Subir de curso",
@@ -285,7 +288,8 @@ export const es: Dictionary = {
     toastSaveError: "Error al guardar el libro",
     toastBookSaved: '¡Libro "{{title}}" guardado, muy bien!',
     unsavedTitle: "¿Descartar los cambios sin guardar?",
-    unsavedMessage: "Tienes cambios sin guardar. Si sales de esta página, se perderán.",
+    unsavedMessage:
+      "Tienes cambios sin guardar. Si sales de esta página, se perderán.",
     unsavedStay: "Quedarse en la página",
     unsavedLeave: "Descartar y salir",
     toastBookDeleted: "Libro eliminado",
@@ -686,7 +690,7 @@ export const es: Dictionary = {
               'Posición y tamaño del código de barras en el carnet. Formato: ["top","left","ancho","alto","tipo"]',
           },
           USERLABEL_USERIMAGE: {
-            label: 'Posición de la foto del usuario',
+            label: "Posición de la foto del usuario",
             description:
               'Posición y tamaño de la foto del usuario en la tarjeta. Dejar vacío para no imprimir foto. Formato: ["arriba","izquierda","ancho","alto"]',
           },
@@ -981,7 +985,8 @@ export const es: Dictionary = {
     logInitial: "Listo para importar.",
     logFileInfo: "Archivo: {name} ({sizeKB} KB)",
     logExcelReading: "Leyendo la hoja de cálculo…",
-    errUnsupportedFormat: "Formato de archivo no compatible (permitidos: .xlsx, .ods)",
+    errUnsupportedFormat:
+      "Formato de archivo no compatible (permitidos: .xlsx, .ods)",
     logSheetsFound: "{count} hojas encontradas: {names}",
     logBooksRecognized:
       '{rows} libros con {cols} columnas reconocidos (hoja: "{sheetName}")',

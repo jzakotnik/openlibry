@@ -116,6 +116,15 @@ export default function UserSearchBar({
   const selectedCount = Object.values(checked).filter(Boolean).length;
   const hasSelection = selectedCount > 0;
 
+  // Say in words whom the batch actions will hit. The selection never holds
+  // users the search or filters hide, so these three cases cover it.
+  const selectionKey =
+    selectedCount === totalUsers
+      ? "userSearchBar.selectedAll"
+      : selectedCount === matchingUsers
+        ? "userSearchBar.selectedMatches"
+        : "userSearchBar.selectedSome";
+
   return (
     <TooltipProvider delayDuration={300}>
       <div className="w-full max-w-[600px] space-y-2">
@@ -179,8 +188,11 @@ export default function UserSearchBar({
                 <Badge className="rounded-full" data-cy="user_selected_count">
                   {selectedCount}
                 </Badge>
-                <span className="text-sm font-medium text-muted-foreground">
-                  {t("userSearchBar.selected", { total: totalUsers })}
+                <span
+                  className="text-sm font-medium text-muted-foreground"
+                  data-cy="user_selection_scope"
+                >
+                  {t(selectionKey, { total: totalUsers })}
                 </span>
                 <Button
                   variant="ghost"

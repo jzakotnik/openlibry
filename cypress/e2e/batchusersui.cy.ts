@@ -146,6 +146,28 @@ describe("User list batch actions (UI)", () => {
       selectAll(55);
     });
 
+    it("says in words what is selected", () => {
+      const scope = () => cy.get("[data-cy=user_selection_scope]");
+
+      selectAll(20);
+      scope().should(
+        "have.text",
+        "von 20 Nutzern ausgewählt: alle Nutzer der Datenbank",
+      );
+      cy.get("[data-cy=user_deselect_button]").click();
+
+      searchFor("Scn", 8);
+      selectAll(8);
+      scope().should(
+        "have.text",
+        "von 20 Nutzern ausgewählt: alle Treffer der Suche",
+      );
+
+      selectUser("Scnbeta");
+      cy.get("[data-cy=user_selected_count]").should("have.text", "7");
+      scope().should("have.text", "von 20 Nutzern ausgewählt: Teilauswahl");
+    });
+
     it("drops selected users the search no longer shows", () => {
       searchFor("Scn", 8);
       selectAll(8);
