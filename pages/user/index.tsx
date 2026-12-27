@@ -3,7 +3,7 @@ import Layout from "@/components/layout/Layout";
 import NewUserDialog from "@/components/user/NewUserDialog";
 import UserAdminList from "@/components/user/UserAdminList";
 import UserSearchBar from "@/components/user/UserSearchBar";
-import UserSearchFilters from "@/components/user/UserSearchFilters";
+import UserSelectionBar from "@/components/user/UserSelectionBar";
 import { RentalsUserType } from "@/entities/RentalsUserType";
 import { UserType } from "@/entities/UserType";
 import { getRentedBooksWithUsers } from "@/entities/book";
@@ -14,7 +14,7 @@ import getMaxId, { increaseNumberInString } from "@/lib/utils/id";
 import { filterUsers, keepListedUsersChecked } from "@/lib/utils/searchUtils";
 import { listUserImageIds } from "@/lib/utils/userImage";
 import { useRouter } from "next/router";
-import { ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const USER_RENDER_LIMIT = 50;
@@ -31,18 +31,25 @@ export default function UsersPage({
   photoUserIds,
 }: UsersPageProps) {
   const [searchText, setSearchText] = useState("");
-  const [filterString, setFilterString] = useState("");
+  const [grade, setGrade] = useState("");
+  const [onlyOverdue, setOnlyOverdue] = useState(false);
   const [isCreatingUser, setIsCreatingUser] = useState(false);
   const [showNewUserDialog, setShowNewUserDialog] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [showDetailSearch, setShowDetailSearch] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const router = useRouter();
 
+  // NOTE: "fällig?" and "klasse?" are NOT display strings, they are
+  // filter-query tokens parsed by filterUsers(). Do not translate them.
   const combinedSearchString = useMemo(() => {
-    return [searchText, filterString].filter(Boolean).join(" ");
-  }, [searchText, filterString]);
+    return [
+      searchText,
+      onlyOverdue ? "fällig?" : "",
+      grade ? `klasse?${grade}` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }, [searchText, onlyOverdue, grade]);
 
   // All matches, not only the USER_RENDER_LIMIT rows that are drawn
   const filteredUsers = useMemo(
@@ -57,25 +64,8 @@ export default function UsersPage({
     setChecked(keepListedUsersChecked(checked, filteredUsers));
   }
 
-  useEffect(() => {
-    if (!confirmDelete) return;
-    const timer = setTimeout(() => setConfirmDelete(false), 5000);
-    return () => clearTimeout(timer);
-  }, [confirmDelete]);
-
-  useEffect(() => {
-    setConfirmDelete(false);
-  }, [checked]);
-
-  const handleSearchChange = useCallback(
-    (e: ChangeEvent<HTMLTextAreaElement>) => {
-      setSearchText(e.target.value);
-    },
-    [],
-  );
-
-  const handleFilterChange = useCallback((filter: string) => {
-    setFilterString(filter);
+  const handleSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    setSearchText(e.target.value);
   }, []);
 
   const handleCreateUser = useCallback(
@@ -118,19 +108,18 @@ export default function UsersPage({
     [router],
   );
 
-  const handleSelectAll = useCallback(() => {
-    const hasSelection = Object.values(checked).some(Boolean);
-    const newChecked = filteredUsers.reduce<Record<string, boolean>>(
-      (acc, user) => {
-        if (user.id !== undefined) {
-          acc[user.id.toString()] = !hasSelection;
-        }
-        return acc;
-      },
-      {},
-    );
-    setChecked(newChecked);
-  }, [filteredUsers, checked]);
+  const selectedCount = Object.values(checked).filter(Boolean).length;
+
+  const handleSelectAll = useCallback(
+    (select: boolean) => {
+      setChecked(
+        Object.fromEntries(
+          filteredUsers.map((user) => [user.id!.toString(), select]),
+        ),
+      );
+    },
+    [filteredUsers],
+  );
 
   const handleIncreaseGrade = useCallback(() => {
     const updatedUserIDs = users
@@ -158,11 +147,6 @@ export default function UsersPage({
   }, [users, checked, router]);
 
   const handleDeleteUsers = useCallback(() => {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      return;
-    }
-
     const userIdsToDelete = users
       .filter((u) => checked[u.id!])
       .map((u) => u.id);
@@ -175,11 +159,9 @@ export default function UsersPage({
       .then((res) => res.json())
       .then(() => {
         toast.success(t("userPage.toastUsersDeleted"));
-        setConfirmDelete(false);
         router.push("user");
-      })
-      .catch(() => setConfirmDelete(false));
-  }, [users, checked, confirmDelete, router]);
+      });
+  }, [users, checked, router]);
 
   const uniqueGrades = useMemo(() => {
     // Grades are matched case-insensitively, so list "4a" and "4A" once
@@ -204,30 +186,29 @@ export default function UsersPage({
 
       <div className="mx-auto max-w-screen-lg px-4 py-6 sm:px-6">
         <div className="space-y-4">
-          <div className="flex justify-center">
-            <UserSearchBar
-              searchValue={searchText}
-              onSearchChange={handleSearchChange}
-              onToggleSettings={() => setShowDetailSearch(!showDetailSearch)}
-              showSettings={showDetailSearch}
-              onSelectAll={handleSelectAll}
-              onCreateUser={() => setShowNewUserDialog(true)}
-              checked={checked}
-              totalUsers={users.length}
-              matchingUsers={filteredUsers.length}
-              onIncreaseGrade={handleIncreaseGrade}
-              onDeleteUsers={handleDeleteUsers}
-              confirmDelete={confirmDelete}
-              settingsContent={
-                <UserSearchFilters
-                  grades={uniqueGrades}
-                  onFilterChange={handleFilterChange}
-                />
-              }
-            />
-          </div>
+          <UserSearchBar
+            searchValue={searchText}
+            onSearchChange={handleSearchChange}
+            grades={uniqueGrades}
+            grade={grade}
+            onGradeChange={setGrade}
+            onlyOverdue={onlyOverdue}
+            onOnlyOverdueChange={setOnlyOverdue}
+            onCreateUser={() => setShowNewUserDialog(true)}
+          />
 
           <div className="rounded-2xl border border-primary/[0.08] bg-card/50 p-2 backdrop-blur-sm sm:p-3">
+            <UserSelectionBar
+              selectedCount={selectedCount}
+              totalUsers={users.length}
+              matchingUsers={filteredUsers.length}
+              searchText={searchText}
+              grade={grade}
+              onlyOverdue={onlyOverdue}
+              onSelectAll={handleSelectAll}
+              onIncreaseGrade={handleIncreaseGrade}
+              onDeleteUsers={handleDeleteUsers}
+            />
             <UserAdminList
               users={users}
               filteredUsers={filteredUsers}

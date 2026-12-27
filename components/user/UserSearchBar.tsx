@@ -1,273 +1,131 @@
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { t } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
-import {
-  CheckCheck,
-  GraduationCap,
-  MoreVertical,
-  Search,
-  SlidersHorizontal,
-  Trash2,
-  UserPlus,
-  X,
-} from "lucide-react";
-import { ChangeEvent, ReactNode } from "react";
+import { RotateCcw, Search, UserPlus } from "lucide-react";
+import { ChangeEvent } from "react";
 
-/* ------------------------------------------------------------------ */
-/*  Action-button (icon-only with tooltip)                            */
-/* ------------------------------------------------------------------ */
-interface ActionButtonProps {
-  icon: ReactNode;
-  tooltip: string;
-  onClick: () => void;
-  active?: boolean;
-  badgeCount?: number;
-  "data-cy"?: string;
-}
+const ALL_GRADES = "__all__";
 
-function ActionButton({
-  icon,
-  tooltip,
-  onClick,
-  active = true,
-  badgeCount,
-  ...rest
-}: ActionButtonProps) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onClick}
-          className={cn(
-            "relative h-9 w-9 transition-all duration-200 hover:scale-105",
-            active ? "text-primary" : "text-muted-foreground",
-          )}
-          {...rest}
-        >
-          {icon}
-          {badgeCount !== undefined && badgeCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-foreground">
-              {badgeCount}
-            </span>
-          )}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>
-        <p>{tooltip}</p>
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Main search bar                                                   */
-/* ------------------------------------------------------------------ */
 interface UserSearchBarProps {
   searchValue: string;
-  onSearchChange: (e: ChangeEvent<HTMLTextAreaElement>) => void;
-  onToggleSettings: () => void;
-  showSettings: boolean;
-  onSelectAll: () => void;
+  onSearchChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  grades: string[];
+  grade: string;
+  onGradeChange: (grade: string) => void;
+  onlyOverdue: boolean;
+  onOnlyOverdueChange: (onlyOverdue: boolean) => void;
   onCreateUser: () => void;
-  checked: Record<string, boolean>;
-  totalUsers: number;
-  matchingUsers: number;
-  onIncreaseGrade: () => void;
-  onDeleteUsers: () => void;
-  confirmDelete: boolean;
-  settingsContent?: ReactNode;
 }
 
+/** Search and filters of the user list, always visible. */
 export default function UserSearchBar({
   searchValue,
   onSearchChange,
-  onToggleSettings,
-  showSettings,
-  onSelectAll,
+  grades,
+  grade,
+  onGradeChange,
+  onlyOverdue,
+  onOnlyOverdueChange,
   onCreateUser,
-  checked,
-  totalUsers,
-  matchingUsers,
-  onIncreaseGrade,
-  onDeleteUsers,
-  confirmDelete,
-  settingsContent,
 }: UserSearchBarProps) {
-  const selectedCount = Object.values(checked).filter(Boolean).length;
-  const hasSelection = selectedCount > 0;
-
-  // Say in words whom the batch actions will hit. The selection never holds
-  // users the search or filters hide, so these three cases cover it.
-  const selectionKey =
-    selectedCount === totalUsers
-      ? "userSearchBar.selectedAll"
-      : selectedCount === matchingUsers
-        ? "userSearchBar.selectedMatches"
-        : "userSearchBar.selectedSome";
+  // Keep the chosen grade listed even after its last user was promoted
+  const options = new Set(grade ? [...grades, grade] : grades);
+  const sortedGrades = [...options].sort((a, b) => {
+    const numA = parseInt(a);
+    const numB = parseInt(b);
+    if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+    return a.localeCompare(b);
+  });
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <div className="w-full max-w-[600px] space-y-2">
-        {/* ── Main search row ── */}
-        <div className="flex items-center gap-1 rounded-2xl border border-primary/10 bg-card/90 px-3 py-1.5 shadow-[0_4px_20px_hsl(var(--primary)/0.08)] backdrop-blur-xl transition-all duration-300 focus-within:shadow-lg hover:shadow-md">
-          <Search
-            size={20}
-            className="ml-1 shrink-0 text-muted-foreground/50"
-          />
-
-          <Input
-            type="text"
-            value={searchValue}
-            onChange={
-              onSearchChange as unknown as React.ChangeEventHandler<HTMLInputElement>
-            }
-            placeholder={t("userSearchBar.placeholder")}
-            aria-label={t("userSearchBar.ariaLabel")}
-            data-cy="rental_input_searchuser"
-            className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
-          />
-
-          <ActionButton
-            icon={<SlidersHorizontal size={18} />}
-            tooltip={t("userSearchBar.searchSettings")}
-            onClick={onToggleSettings}
-            active={showSettings}
-            data-cy="user_search_settings_toggle"
-          />
-
-          <Separator orientation="vertical" className="mx-0.5 h-6" />
-
-          <ActionButton
-            icon={<CheckCheck size={18} />}
-            tooltip={
-              hasSelection
-                ? t("userSearchBar.cancelSelection")
-                : t("userSearchBar.selectAll", { total: matchingUsers })
-            }
-            onClick={onSelectAll}
-            badgeCount={hasSelection ? selectedCount : undefined}
-            data-cy="user_select_all_button"
-          />
-
-          <ActionButton
-            icon={<UserPlus size={18} />}
-            tooltip={t("userSearchBar.newUser")}
-            onClick={onCreateUser}
-            data-cy="user_search_new_user_button"
-          />
-        </div>
-
-        {/* ── Selection action bar (slides in below) ── */}
-        <Collapsible open={hasSelection}>
-          <CollapsibleContent>
-            <div
-              className="flex items-center justify-between rounded-xl border border-primary/10 bg-primary/5 px-4 py-2"
-              data-cy="user_selection_bar"
-            >
-              <div className="flex items-center gap-2">
-                <Badge className="rounded-full" data-cy="user_selected_count">
-                  {selectedCount}
-                </Badge>
-                <span
-                  className="text-sm font-medium text-muted-foreground"
-                  data-cy="user_selection_scope"
-                >
-                  {t(selectionKey, { total: totalUsers })}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onSelectAll}
-                  className="ml-1 h-7 gap-1 px-2 text-xs text-muted-foreground"
-                  data-cy="user_deselect_button"
-                >
-                  <X size={12} />
-                  {t("userSearchBar.deselect")}
-                </Button>
-              </div>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground"
-                    data-cy="user_actions_menu"
-                  >
-                    <MoreVertical size={18} />
-                    <span className="sr-only">
-                      {t("userSearchBar.actions")}
-                    </span>
-                  </Button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuItem
-                    onClick={onIncreaseGrade}
-                    className="gap-3 text-primary"
-                    data-cy="user_action_increase_grade"
-                  >
-                    <GraduationCap size={16} />
-                    {t("userSearchBar.increaseGrade")}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      if (!confirmDelete) {
-                        e.preventDefault(); // stay open so the user can actually see "Wirklich löschen"
-                      }
-                      onDeleteUsers();
-                    }}
-                    className={cn(
-                      "gap-3",
-                      confirmDelete
-                        ? "font-semibold text-destructive focus:text-destructive"
-                        : "text-muted-foreground",
-                    )}
-                    data-cy="user_action_delete"
-                  >
-                    <Trash2 size={16} />
-                    {confirmDelete
-                      ? t("userSearchBar.confirmDelete")
-                      : t("userSearchBar.deleteUsers")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* ── Settings panel ── */}
-        <Collapsible open={showSettings} data-cy="user_search_settings_panel">
-          <CollapsibleContent>
-            <div className="rounded-xl border border-primary/10 bg-primary/5 p-4">
-              {settingsContent}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/10 bg-card/90 px-3 py-2.5 shadow-[0_4px_20px_hsl(var(--primary)/0.08)] backdrop-blur-xl">
+      <div className="relative min-w-[200px] flex-1">
+        <Search
+          size={18}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/50"
+        />
+        <Input
+          type="text"
+          value={searchValue}
+          onChange={onSearchChange}
+          placeholder={t("userSearchBar.placeholder")}
+          aria-label={t("userSearchBar.ariaLabel")}
+          data-cy="rental_input_searchuser"
+          className="pl-9"
+        />
       </div>
-    </TooltipProvider>
+
+      <Select
+        value={grade || ALL_GRADES}
+        onValueChange={(v) => onGradeChange(v === ALL_GRADES ? "" : v)}
+      >
+        <SelectTrigger
+          className="min-w-[160px] rounded-lg border-primary/20"
+          aria-label={t("userSearchFilters.grade")}
+          data-cy="user-filter-grade-select"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_GRADES}>
+            {t("userSearchFilters.allGrades")}
+          </SelectItem>
+          {sortedGrades.map((g) => (
+            <SelectItem
+              key={g}
+              value={g}
+              data-cy={`user-filter-grade-option-${g}`}
+            >
+              {t("userSearchFilters.gradeChipPrefix")} {g}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+        <Checkbox
+          checked={onlyOverdue}
+          onCheckedChange={(v) => onOnlyOverdueChange(v === true)}
+          data-cy="user-filter-overdue-toggle"
+        />
+        {t("userSearchFilters.onlyOverdue")}
+      </Label>
+
+      {(grade || onlyOverdue) && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            onGradeChange("");
+            onOnlyOverdueChange(false);
+          }}
+          className="gap-1.5 text-muted-foreground"
+          data-cy="user-filter-reset-button"
+        >
+          <RotateCcw size={14} />
+          {t("userSearchFilters.reset")}
+        </Button>
+      )}
+
+      <Button
+        type="button"
+        onClick={onCreateUser}
+        className="ml-auto gap-2"
+        data-cy="user_search_new_user_button"
+      >
+        <UserPlus size={16} />
+        {t("userSearchBar.newUser")}
+      </Button>
+    </div>
   );
 }
