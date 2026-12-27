@@ -22,7 +22,7 @@ Das Suchfeld durchsucht:
 
 ## Nutzer anlegen
 
-1. Klicke auf das **+** Symbol
+1. Klicke auf **Neuer Nutzer**
 2. Fülle aus:
    - **Vorname** (Pflicht)
    - **Nachname** (Pflicht)
@@ -61,24 +61,26 @@ Nutzer (gleiche Nummer, Vor- und Nachname) wieder enthält.
 
 ## Mehrere Nutzer auswählen
 
-Du kannst mehrere Nutzer gleichzeitig auswählen:
+Über der Liste stehen die Suche, die Klasse und **Nur mit überfälligen Büchern**.
 
-1. Aktiviere die Checkboxen links
-2. Wähle die gewünschten Nutzer aus
-3. Nutze die Gruppenaktionen oben
+1. Grenze die Liste bei Bedarf mit Suche oder Filter ein
+2. Hake das Kästchen über der Liste an, um alle Treffer auszuwählen, oder einzelne Nutzer links
+3. Wähle die Aktion in der Zeile über der Liste
+
+Nutzer, die die Suche oder der Filter ausblendet, sind nie ausgewählt.
 
 ### Gruppenaktionen
 
-- **Löschen**: Alle markierten Nutzer löschen
-- **+1 Klasse**: Klassenstufe erhöhen
+- **Klasse erhöhen**: Klassenstufe der ausgewählten Nutzer erhöhen
+- **Nutzer löschen**: Ausgewählte Nutzer nach einer Rückfrage löschen. Ihre ausgeliehenen Bücher werden als verloren markiert.
 
 ## Klassenerhöhung
 
 Am Schuljahresende müssen die Klassen aktualisiert werden:
 
-1. Filtere nach einer Klasse (z.B. "3")
-2. Markiere alle Nutzer dieser Klasse
-3. Klicke auf **+1**
+1. Wähle bei **Klasse** die gewünschte Klasse, oder lass **Alle Klassen** stehen
+2. Hake das Kästchen über der Liste an
+3. Klicke auf **Klasse erhöhen**
 4. Aus "3a" wird "4a", aus "3b" wird "4b", etc.
 
 !!! info "So funktioniert's"
