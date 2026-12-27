@@ -144,7 +144,9 @@ export const de = {
     increaseGrade: "Klasse erhöhen",
     deleteUsers: "Nutzer löschen",
     confirmDelete: "Wirklich löschen?",
-    selected: "von {total} Nutzern ausgewählt (gesamte Datenbank)",
+    selectedAll: "von {total} Nutzern ausgewählt: alle Nutzer der Datenbank",
+    selectedMatches: "von {total} Nutzern ausgewählt: alle Treffer der Suche",
+    selectedSome: "von {total} Nutzern ausgewählt: Teilauswahl",
     selectAll: "Alle passenden Nutzer auswählen: {total}",
   },
   userSearchFilters: {
