@@ -657,48 +657,6 @@ export const de = {
             description:
               "Dateiname des Hintergrundbilds für Benutzerausweise. In database/custom/ (Docker) oder public/ (Bare Metal).",
           },
-          USERLABEL_WIDTH: {
-            label: "Ausweis-Breite",
-            description:
-              "Breite eines Benutzerausweises in CSS-Einheiten. Beeinflusst die Darstellung im Browser.",
-            hint: "Typische Werte: 42vw, 9cm, 400px",
-          },
-          USERLABEL_PER_PAGE: {
-            label: "Ausweise pro Seite",
-            description: "Anzahl der Benutzerausweise pro Druckseite.",
-          },
-          USERLABEL_SEPARATE_COLORBAR: {
-            label: "Farbbalken",
-            description:
-              'Optionaler Farbbalken unter dem Bild. Format: [Breite, Höhe, "Farbe"]',
-            hint: "CSS-Farbnamen oder Hex-Werte, z.B. lightgreen, #4caf50",
-          },
-          USERLABEL_LINE_1: {
-            label: "Textzeile 1",
-            description:
-              'Erste Textzeile auf dem Ausweis. Format: ["Inhalt","top","left","Breite","margin","Farbe",Schriftgröße]',
-            hint: "Platzhalter: User.firstName, User.lastName, User.schoolGrade",
-          },
-          USERLABEL_LINE_2: {
-            label: "Textzeile 2",
-            description:
-              "Zweite Textzeile auf dem Ausweis (gleiche Syntax wie Zeile 1).",
-          },
-          USERLABEL_LINE_3: {
-            label: "Textzeile 3",
-            description:
-              "Dritte Textzeile auf dem Ausweis (gleiche Syntax wie Zeile 1).",
-          },
-          USERLABEL_BARCODE: {
-            label: "Barcode-Position",
-            description:
-              'Position und Größe des Barcodes auf dem Ausweis. Format: ["top","left","Breite","Höhe","Typ"]',
-          },
-          USERLABEL_USERIMAGE: {
-            label: "Position des Benutzerfotos",
-            description:
-              'Position und Größe des Benutzerfotos auf dem Ausweis. Leer lassen, um kein Foto zu drucken. Format: ["oben","links","Breite","Höhe"]',
-          },
         },
       },
     },
@@ -769,19 +727,44 @@ export const de = {
       "Keine nicht verlängerbaren überfälligen Ausleihen vorhanden.",
   },
   userLabelsCard: {
-    countLabel: "Anzahl Etiketten",
-    countTooMany: "So viele gibt es nicht?",
-    idRangeHeading: "ID-Bereich",
-    fromId: "Von ID",
-    toId: "Bis ID",
-    filtersHeading: "Filter",
-    singleIdLabel: "Etikett für UserID",
-    classFilterLabel: "Klassen Filter",
-    classSelectPlaceholder: "Klasse auswählen…",
-    classSearchPlaceholder: "Suche Klasse…",
-    classNotFound: "Keine Klasse gefunden.",
-    filterClear: "Filter zurücksetzen",
-    generatePdf: "Erzeuge PDF",
+    createCards: "Ausweise erstellen",
+  },
+  userCardEditor: {
+    back: "Zurück",
+    title: "Benutzerausweise erstellen",
+    stepWho: "1. Wer bekommt einen Ausweis?",
+    stepContent: "2. Was steht auf dem Ausweis?",
+    stepPerPage: "3. Wie viele Ausweise pro Blatt (A4)?",
+    noClasses: "Bei keinem Nutzer ist eine Klasse eingetragen.",
+    howMany: "Wie viele?",
+    search: "Name oder Ausweisnummer suchen",
+    heading: "Überschrift und Farbe",
+    headingPlaceholder: "Leer = Schulname",
+    headerColor: "Farbe der Überschrift",
+    cards: "{count} Stück",
+    summary: "Ausweise: {count}, Blätter: {pages}.",
+    createPdf: "PDF erstellen",
+    preview: "So sieht ein Blatt aus",
+    previewLoading: "Vorschau wird geladen…",
+    previewError: "Vorschau konnte nicht geladen werden",
+    onePerson: "{count} Person",
+    persons: "{count} Personen",
+    who: {
+      all: "Alle",
+      class: "Eine Klasse",
+      newest: "Zuletzt angelegte",
+      single: "Einzelne Personen",
+    },
+    fields: {
+      name: "Name",
+      schoolGrade: "Klasse",
+      id: "Ausweisnummer",
+      teacher: "Lehrkraft",
+      email: "E-Mail",
+      photo: "Foto",
+      barcode: "Barcode",
+      background: "Hintergrundbild",
+    },
   },
   bookLabelPrintCard: {
     title: "Buchetiketten drucken",
@@ -939,12 +922,6 @@ export const de = {
     emptyData: "Keine Daten vorhanden",
     footer: "OpenLibry • Verlauf der Leihen vom {date}",
     bookEntryIdLabel: "ID",
-  },
-  // Server-side error returned by /api/report/userlabels when a user-label
-  // line config has invalid placeholders (e.g. missing User.firstName).
-  // Visible to librarians who customize USERLABEL_LINE_* in their .env.
-  userLabelsApi: {
-    placeholderError: "Konfigurationsfehler in der Umgebung",
   },
 
   // ─── Phase 8: Excel import wizard + POST API ──────────────────────────

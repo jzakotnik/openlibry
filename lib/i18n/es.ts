@@ -654,48 +654,6 @@ export const es: Dictionary = {
             description:
               "Nombre de archivo de la imagen de fondo para los carnets de usuario. En database/custom/ (Docker) o public/ (Bare Metal).",
           },
-          USERLABEL_WIDTH: {
-            label: "Ancho del carnet",
-            description:
-              "Ancho de un carnet de usuario en unidades CSS. Afecta la representación en el navegador.",
-            hint: "Valores típicos: 42vw, 9cm, 400px",
-          },
-          USERLABEL_PER_PAGE: {
-            label: "Carnets por página",
-            description: "Número de carnets de usuario por página impresa.",
-          },
-          USERLABEL_SEPARATE_COLORBAR: {
-            label: "Barra de color",
-            description:
-              'Barra de color opcional debajo de la imagen. Formato: [ancho, alto, "color"]',
-            hint: "Nombres de colores CSS o valores hexadecimales, p. ej. lightgreen, #4caf50",
-          },
-          USERLABEL_LINE_1: {
-            label: "Línea de texto 1",
-            description:
-              'Primera línea de texto en el carnet. Formato: ["contenido","top","left","ancho","margen","color",tamaño]',
-            hint: "Marcadores: User.firstName, User.lastName, User.schoolGrade",
-          },
-          USERLABEL_LINE_2: {
-            label: "Línea de texto 2",
-            description:
-              "Segunda línea de texto en el carnet (misma sintaxis que la línea 1).",
-          },
-          USERLABEL_LINE_3: {
-            label: "Línea de texto 3",
-            description:
-              "Tercera línea de texto en el carnet (misma sintaxis que la línea 1).",
-          },
-          USERLABEL_BARCODE: {
-            label: "Posición del código de barras",
-            description:
-              'Posición y tamaño del código de barras en el carnet. Formato: ["top","left","ancho","alto","tipo"]',
-          },
-          USERLABEL_USERIMAGE: {
-            label: "Posición de la foto del usuario",
-            description:
-              'Posición y tamaño de la foto del usuario en la tarjeta. Dejar vacío para no imprimir foto. Formato: ["arriba","izquierda","ancho","alto"]',
-          },
         },
       },
     },
@@ -761,19 +719,44 @@ export const es: Dictionary = {
     toastNoneNonExtendable: "No hay préstamos vencidos no renovables.",
   },
   userLabelsCard: {
-    countLabel: "Número de etiquetas",
-    countTooMany: "¿Hay tantos?",
-    idRangeHeading: "Rango de ID",
-    fromId: "Desde ID",
-    toId: "Hasta ID",
-    filtersHeading: "Filtros",
-    singleIdLabel: "Etiqueta para ID de usuario",
-    classFilterLabel: "Filtro de clase",
-    classSelectPlaceholder: "Seleccionar clase…",
-    classSearchPlaceholder: "Buscar clase…",
-    classNotFound: "No se encontró ninguna clase.",
-    filterClear: "Restablecer filtros",
-    generatePdf: "Generar PDF",
+    createCards: "Crear carnés",
+  },
+  userCardEditor: {
+    back: "Volver",
+    title: "Crear carnés de usuario",
+    stepWho: "1. ¿Quién recibe un carné?",
+    stepContent: "2. ¿Qué aparece en el carné?",
+    stepPerPage: "3. ¿Cuántos carnés por hoja A4?",
+    noClasses: "Ningún usuario tiene clase.",
+    howMany: "¿Cuántos?",
+    search: "Buscar por nombre o número",
+    heading: "Título y color",
+    headingPlaceholder: "Vacío = nombre del colegio",
+    headerColor: "Color del título",
+    cards: "{count} carnés",
+    summary: "Carnés: {count}, hojas: {pages}.",
+    createPdf: "Crear PDF",
+    preview: "Así queda una hoja",
+    previewLoading: "Cargando vista previa…",
+    previewError: "No se pudo cargar la vista previa",
+    onePerson: "{count} persona",
+    persons: "{count} personas",
+    who: {
+      all: "Todos",
+      class: "Una clase",
+      newest: "Añadidos recientemente",
+      single: "Personas concretas",
+    },
+    fields: {
+      name: "Nombre",
+      schoolGrade: "Clase",
+      id: "N.º de usuario",
+      teacher: "Docente",
+      email: "Correo",
+      photo: "Foto",
+      barcode: "Código de barras",
+      background: "Imagen de fondo",
+    },
   },
   bookLabelPrintCard: {
     title: "Imprimir etiquetas de libros",
@@ -924,9 +907,6 @@ export const es: Dictionary = {
     emptyData: "No hay datos disponibles",
     footer: "OpenLibry • Historial de préstamos del {date}",
     bookEntryIdLabel: "ID",
-  },
-  userLabelsApi: {
-    placeholderError: "Error de configuración en el entorno",
   },
 
   // ─── Phase 8: Excel import wizard + POST API ──────────────────────────

@@ -641,47 +641,6 @@ export const en: Dictionary = {
             description:
               "Filename of the background image for user cards. In database/custom/ (Docker) or public/ (bare metal).",
           },
-          USERLABEL_WIDTH: {
-            label: "Card width",
-            description:
-              "Width of a user card in CSS units. Affects browser display.",
-            hint: "Typical values: 42vw, 9cm, 400px",
-          },
-          USERLABEL_PER_PAGE: {
-            label: "Cards per page",
-            description: "Number of user cards per printed page.",
-          },
-          USERLABEL_SEPARATE_COLORBAR: {
-            label: "Color bar",
-            description:
-              'Optional color bar below the image. Format: [width, height, "color"]',
-            hint: "CSS color names or hex values, e.g. lightgreen, #4caf50",
-          },
-          USERLABEL_LINE_1: {
-            label: "Text line 1",
-            description:
-              'First text line on the card. Format: ["content","top","left","width","margin","color",fontSize]',
-            hint: "Placeholders: User.firstName, User.lastName, User.schoolGrade",
-          },
-          USERLABEL_LINE_2: {
-            label: "Text line 2",
-            description:
-              "Second text line on the card (same syntax as line 1).",
-          },
-          USERLABEL_LINE_3: {
-            label: "Text line 3",
-            description: "Third text line on the card (same syntax as line 1).",
-          },
-          USERLABEL_BARCODE: {
-            label: "Barcode position",
-            description:
-              'Position and size of the barcode on the card. Format: ["top","left","width","height","type"]',
-          },
-          USERLABEL_USERIMAGE: {
-            label: "User photo position",
-            description:
-              'Position and size of the user photo on the card. Leave empty to print no photo. Format: ["top","left","width","height"]',
-          },
         },
       },
     },
@@ -749,19 +708,44 @@ export const en: Dictionary = {
     toastNoneNonExtendable: "No non-extendable overdue loans found.",
   },
   userLabelsCard: {
-    countLabel: "Number of cards",
-    countTooMany: "More than there are?",
-    idRangeHeading: "ID range",
-    fromId: "From ID",
-    toId: "To ID",
-    filtersHeading: "Filters",
-    singleIdLabel: "Card for user ID",
-    classFilterLabel: "Grade filter",
-    classSelectPlaceholder: "Select grade…",
-    classSearchPlaceholder: "Search grade…",
-    classNotFound: "No grade found.",
-    filterClear: "Clear filter",
-    generatePdf: "Generate PDF",
+    createCards: "Create cards",
+  },
+  userCardEditor: {
+    back: "Back",
+    title: "Create user cards",
+    stepWho: "1. Who gets a card?",
+    stepContent: "2. What is on the card?",
+    stepPerPage: "3. How many cards per A4 page?",
+    noClasses: "No user has a class.",
+    howMany: "How many?",
+    search: "Search by name or user ID",
+    heading: "Heading and colour",
+    headingPlaceholder: "Empty = school name",
+    headerColor: "Heading colour",
+    cards: "{count} cards",
+    summary: "Cards: {count}, pages: {pages}.",
+    createPdf: "Create PDF",
+    preview: "What a page looks like",
+    previewLoading: "Loading preview…",
+    previewError: "The preview could not be loaded",
+    onePerson: "{count} person",
+    persons: "{count} people",
+    who: {
+      all: "Everyone",
+      class: "One class",
+      newest: "Recently added",
+      single: "Single persons",
+    },
+    fields: {
+      name: "Name",
+      schoolGrade: "Class",
+      id: "User ID",
+      teacher: "Teacher",
+      email: "E-mail",
+      photo: "Photo",
+      barcode: "Barcode",
+      background: "Background image",
+    },
   },
   bookLabelPrintCard: {
     title: "Print book labels",
@@ -908,9 +892,6 @@ export const en: Dictionary = {
     emptyData: "No data available",
     footer: "OpenLibry • Loan history — {date}",
     bookEntryIdLabel: "ID",
-  },
-  userLabelsApi: {
-    placeholderError: "Configuration error in environment",
   },
 
   // ─── Phase 8: Excel import wizard + POST API ──────────────────────────

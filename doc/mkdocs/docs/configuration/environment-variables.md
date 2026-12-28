@@ -53,23 +53,15 @@ MAX_EXTENSIONS=2
 
 ## Benutzerausweise
 
-| Variable                      | Beschreibung         | Standard                              |
-| ----------------------------- | -------------------- | ------------------------------------- |
-| `USERID_LABEL_IMAGE`          | Hintergrundbild      | `ausweis_hintergrund.png`             |
-| `USERLABEL_WIDTH`             | Breite des Ausweises | `42vw`                                |
-| `USERLABEL_PER_PAGE`          | Ausweise pro Seite   | `6`                                   |
-| `USERLABEL_SEPARATE_COLORBAR` | Farbbalken-Höhe (px) | `0`                                   |
-| `USERLABEL_BARCODE`           | Barcode-Position     | `["10%","60%","30%","15%","code128"]` |
-| `USERLABEL_USERIMAGE`         | Position des Benutzerfotos `[top,left,Breite,Höhe]`; leer = kein Foto | nicht gesetzt |
+Inhalt und Aussehen der Ausweise wählst du in der App beim Erstellen (**Reports** → **Ausweise erstellen**).
+In der `.env` stehen nur das Hintergrundbild und die Einstellungen für den Scanner:
 
-### Datenzeilen
-
-| Variable           | Format                                                                |
-| ------------------ | --------------------------------------------------------------------- |
-| `USERLABEL_LINE_1` | `["User.firstName User.lastName","75%","3%","35vw","2pt","black",14]` |
-| `USERLABEL_LINE_2` | `["User.schoolGrade","80%","3%","35vw","2pt","black",12]`             |
-
-**Format**: `["Inhalt", Top, Left, Breite, Padding, Farbe, Schriftgröße]`
+| Variable                   | Beschreibung                               | Standard                |
+| -------------------------- | ------------------------------------------ | ----------------------- |
+| `USERID_LABEL_IMAGE`       | Hintergrundbild                            | `userlabeltemplate.jpg` |
+| `BARCODE_MINCODELENGTH`    | Ausweisnummer mit Nullen auffüllen         | `4`                     |
+| `USERLABEL_BARCODE_PREFIX` | Steuerzeichen vor der Nummer im Barcode    | leer                    |
+| `USERLABEL_BARCODE_SUFFIX` | Steuerzeichen nach der Nummer im Barcode   | leer                    |
 
 Mehr Details: [Benutzerausweise konfigurieren](user-cards.md)
 

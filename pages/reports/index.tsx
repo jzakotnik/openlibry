@@ -15,7 +15,6 @@ import PdfCatalogCard from "@/components/reports/cards/PdfCatalogCard";
 import ReminderCard from "@/components/reports/cards/ReminderCard";
 import ReportCard from "@/components/reports/cards/ReportCard";
 import UserLabelsCard from "@/components/reports/cards/UserLabelsCard";
-import { useUserLabelFilters } from "@/components/reports/hooks/useUserLabelFilters";
 import TagCloudDashboard from "@/components/reports/TagCloud";
 import { countAudit } from "@/entities/audit";
 import { BookType } from "@/entities/BookType";
@@ -25,7 +24,6 @@ import { LogEvents } from "@/lib/logEvents";
 import { businessLogger } from "@/lib/logger";
 import {
   getBookTopicCounts,
-  getSchoolGradeCounts,
 } from "@/lib/utils/topicUtils";
 
 interface ReportPropsType {
@@ -35,7 +33,6 @@ interface ReportPropsType {
   overdueCount: number;
   nonExtendableCount: number;
   tagSet: Array<{ topic: string; count: number }>;
-  schoolGradeSet: Array<{ topic: string; count: number }>;
   auditCount: number;
 }
 
@@ -46,11 +43,8 @@ export default function Reports({
   overdueCount,
   nonExtendableCount,
   tagSet,
-  schoolGradeSet,
   auditCount = 0,
 }: ReportPropsType) {
-  const userLabelFilters = useUserLabelFilters();
-
   return (
     <Layout>
       <div
@@ -106,19 +100,6 @@ export default function Reports({
         <UserLabelsCard
           title={t("reportsPage.cardUserLabels.title")}
           subtitle={t("reportsPage.cardUserLabels.subtitle")}
-          link="api/report/userlabels"
-          totalNumber={users.length}
-          startLabel={userLabelFilters.startLabel}
-          setStartLabel={userLabelFilters.setStartLabel}
-          startUserId={userLabelFilters.startUserId}
-          setStartUserId={userLabelFilters.setStartUserId}
-          endUserId={userLabelFilters.endUserId}
-          setEndUserId={userLabelFilters.setEndUserId}
-          idUserFilter={userLabelFilters.idUserFilter}
-          setIdUserFilter={userLabelFilters.setIdUserFilter}
-          topicsFilter={userLabelFilters.schoolgradeFilter}
-          setTopicsFilter={userLabelFilters.setSchoolgradeFilter}
-          allTopics={schoolGradeSet}
         />
         <ReminderCard
           title={t("reportsPage.cardReminder.title")}
@@ -150,7 +131,6 @@ export async function getServerSideProps() {
   const rentals = allRentals.map(toRentalRow);
 
   const tagSet = getBookTopicCounts(allBooks);
-  const schoolGradeSet = getSchoolGradeCounts(allUsers);
 
   const overdueRentals = rentals.filter((r) => r.remainingDays > 0);
   const overdueCount = new Set(
@@ -183,7 +163,6 @@ export async function getServerSideProps() {
       overdueCount,
       nonExtendableCount,
       tagSet,
-      schoolGradeSet,
       auditCount,
     },
   };
