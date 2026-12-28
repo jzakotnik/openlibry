@@ -23,11 +23,11 @@ sudo apt install curl git -y
 
 ## Schritt 2: Node.js installieren
 
-OpenLibry benötigt **Node.js 20.19+ oder 22+**. Wir installieren Node.js über das NodeSource-Repository:
+Wir empfehlen **Node.js 24 (LTS)**. Node.js 22 (ab 22.12) funktioniert auch noch, `npm install` zeigt dabei eine `EBADENGINE`-Warnung für die Webcam-Bibliothek. Wir installieren Node.js über das NodeSource-Repository:
 
 ```bash
-# NodeSource Repository hinzufügen (Node 22 LTS)
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+# NodeSource Repository hinzufügen (Node 24 LTS)
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 
 # Node.js installieren
 sudo apt-get install -y nodejs
@@ -37,7 +37,10 @@ node --version
 npm --version
 ```
 
-Node sollte Version 22.x anzeigen.
+Node sollte Version 24.x anzeigen.
+
+!!! warning "Raspberry Pi mit 32-Bit"
+    Node.js 24 gibt es nicht mehr für 32-Bit-ARM. Zeigt `uname -m` den Wert `armv7l`, installiere Raspberry Pi OS (64-bit) oder nimm Node.js 22 (`setup_22.x`).
 
 ## Schritt 3: OpenLibry herunterladen
 
@@ -182,6 +185,8 @@ Auf einem Raspberry Pi kann OpenLibry etwas langsamer sein. Einige Tipps:
 3. **Caching**: Nach dem ersten Laden sind die meisten Seiten schneller, da Next.js cacht.
 
 ## Updates installieren
+
+Zum Umstieg von einer älteren Node-Version siehe [Auf Node.js 24 umsteigen](upgrading.md#auf-nodejs-24-umsteigen).
 
 ```bash
 cd ~/openlibry

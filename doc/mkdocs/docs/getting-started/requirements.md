@@ -27,6 +27,8 @@ OpenLibry läuft wunderbar auf einem Raspberry Pi! Getestet mit:
 - Raspberry Pi 3 – funktioniert, etwas langsamer ⚠️
 - Raspberry Pi Zero – nicht empfohlen ❌
 
+Ohne Docker empfiehlt sich ein **64-Bit-Betriebssystem**, denn Node.js 24 gibt es nicht für 32-Bit.
+
 !!! tip "Raspberry Pi Tipp"
     Verwende eine schnelle SD-Karte (Class 10 oder besser) oder besser noch eine SSD über USB. Die Datenbank profitiert stark von schnellem Speicher.
 
@@ -43,7 +45,7 @@ Das war's! Docker kümmert sich um alles andere.
 
 ### Ohne Docker ("Bare Metal" Server)
 
-- **Node.js** – Version 18 oder neuer (LTS empfohlen)
+- **Node.js** – Version 24 (LTS) empfohlen, mindestens 22.12
 - **npm** – Kommt mit Node.js
 - **Git** – Zum Klonen des Repositories
 
