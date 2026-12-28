@@ -37,7 +37,7 @@ Im Template kannst du Platzhalter verwenden, die automatisch ersetzt werden:
 5. Setze den Dateinamen in der `.env`:
 
 ```env
-REMINDER_TEMPLATE=meine-mahnung.docx
+REMINDER_TEMPLATE_DOC=meine-mahnung.docx
 ```
 
 ## Beispiel-Template
@@ -65,8 +65,6 @@ Setze diese Variablen in der `.env`:
 
 ```env
 SCHOOL_NAME="Grundschule Beispielstadt"
-SCHOOL_ADDRESS="Schulstraße 1"
-SCHOOL_CITY="12345 Beispielstadt"
 ```
 
 ## Mahnungen erstellen

@@ -169,4 +169,4 @@ These fields are migrated:
 
 ## Body exceeds xxx limit
 
-The maximum size of the migration is limited to a default of 250mb. If this isn't enough or too big you can configure the value throught an environment variable `MAX_MIGRATION_SIZE`. If you don't know how to set environment variables: here is a [link](https://nextjs.org/docs/pages/building-your-application/configuring/environment-variables)
+A single request is limited to 1 MB. If your export is larger, split it into smaller batches.

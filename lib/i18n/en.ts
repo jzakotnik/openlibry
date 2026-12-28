@@ -522,11 +522,6 @@ export const en: Dictionary = {
               book: "Animated book (default)",
             },
           },
-          MAX_MIGRATION_SIZE: {
-            label: "Max import file size",
-            description:
-              "Maximum file size for JSON imports (e.g. OpenBiblio migration).",
-          },
           SECURITY_HEADERS: {
             label: "Security headers",
             description:
@@ -585,12 +580,6 @@ export const en: Dictionary = {
             description:
               "Full name of the school — shown in the UI, on cards, labels, and reports.",
             hint: 'Example: "Sample Elementary School"',
-          },
-          LOGO_LABEL: {
-            label: "School logo (filename)",
-            description:
-              "Filename of the school logo in the public/ directory. Used on user cards and in the UI.",
-            hint: "File must be in /public (bare metal) or in database/custom/ (Docker).",
           },
           RENTAL_DURATION_DAYS: {
             label: "Lending period",
