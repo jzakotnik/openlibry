@@ -25,6 +25,7 @@ import BookSelect, {
   renewalCountOptions,
   rentalStatusOptions,
 } from "./edit/BookSelect";
+import AiTagButton from "@/components/book/edit/AiTagButton";
 import BookTopicsChips from "./edit/BookTopicsChips";
 
 // The scanner pulls in the whole zxing decoder, a 469 KB chunk. Imported
@@ -477,6 +478,7 @@ export default function BookEditForm({
                 book={book}
                 topics={topics}
               />
+              <AiTagButton book={book} setBookData={setBookData} />
             </div>
             <div className="sm:col-span-2">
               <BookField

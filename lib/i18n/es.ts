@@ -231,6 +231,9 @@ export const es: Dictionary = {
       "Este usuario todavía tiene {count} libros prestados. Al eliminar el usuario, esos libros se marcarán como perdidos.",
   },
   bookEditForm: {
+    aiSuggestTags: "Sugerir palabras clave con IA",
+    aiTagsNone: "No hay sugerencias nuevas",
+    aiTagsError: "Error en la sugerencia de IA",
     save: "Guardar",
     saving: "Guardando...",
     saveTitleNew: "Crear y guardar libro",

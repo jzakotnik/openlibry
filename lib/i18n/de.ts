@@ -233,6 +233,9 @@ export const de = {
       "Dieser Nutzer hat noch {count} Bücher ausgeliehen. Beim Löschen des Nutzers werden diese Bücher als verloren markiert.",
   },
   bookEditForm: {
+    aiSuggestTags: "Schlagwörter mit KI vorschlagen",
+    aiTagsNone: "Keine neuen Vorschläge gefunden",
+    aiTagsError: "KI-Vorschlag fehlgeschlagen",
     save: "Speichern",
     saving: "Speichert...",
     saveTitleNew: "Buch erstellen und speichern",
