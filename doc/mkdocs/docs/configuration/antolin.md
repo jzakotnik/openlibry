@@ -20,9 +20,9 @@ OpenLibry kann Bücher mit Antolin-Informationen anreichern:
 
 Der Westermann Verlag stellt die Gesamtliste auf der Seite
 [Titel-Listen](https://antolin.westermann.de/all/info/titel-listen.jsp) bereit.
-Lade dort die Datei `antolingesamt.csv` herunter. `antolingesamt-utf8.csv`
-funktioniert ebenfalls (unter dem Namen `antolingesamt.csv` speichern) und
-enthielt im Dezember 2026 etwas mehr Titel.
+Lade dort die Datei `antolingesamt-utf8.csv` herunter und speichere sie unter
+dem Namen `antolingesamt.csv` (siehe unten). Die Datei ohne `-utf8`
+funktioniert auch, enthielt aber im Dezember 2026 weniger Titel.
 
 ### 2. Datei einbinden
 
