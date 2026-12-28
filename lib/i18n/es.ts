@@ -534,11 +534,6 @@ export const es: Dictionary = {
               book: "Libro animado (predeterminado)",
             },
           },
-          MAX_MIGRATION_SIZE: {
-            label: "Tamaño máx. de archivo de importación",
-            description:
-              "Tamaño máximo de archivo para importaciones JSON (p. ej. migración desde OpenBiblio).",
-          },
           SECURITY_HEADERS: {
             label: "Cabeceras de seguridad",
             description:
@@ -599,12 +594,6 @@ export const es: Dictionary = {
             description:
               "Nombre completo del colegio — se muestra en la interfaz, carnets, etiquetas e informes.",
             hint: 'Ejemplo: "Colegio Público Las Flores"',
-          },
-          LOGO_LABEL: {
-            label: "Logotipo del colegio (nombre de archivo)",
-            description:
-              "Nombre de archivo del logotipo del colegio en el directorio public/. Se usa en carnets de usuario y en la interfaz.",
-            hint: "El archivo debe estar en /public (Bare Metal) o en database/custom/ (Docker).",
           },
           RENTAL_DURATION_DAYS: {
             label: "Plazo de préstamo",

@@ -132,7 +132,7 @@ Bei sehr vielen Büchern (>5000):
 
 Mögliche Ursachen:
 
-- Datei zu groß (max. 250 MB, einstellbar via `MAX_MIGRATION_SIZE`)
+- Datei zu groß (max. 10 MB)
 - Ungültige Daten in einer Zeile
 - Serverprobleme
 

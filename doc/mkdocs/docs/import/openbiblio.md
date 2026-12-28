@@ -192,17 +192,10 @@ OpenBiblio-Felder werden so übertragen:
 
 ## Fehlerbehebung
 
-### "Body exceeds limit"
-
-Die maximale Importgröße ist auf 250 MB begrenzt. Anpassen:
-
-```env
-MAX_MIGRATION_SIZE=500
-```
-
 ### Import bricht ab
 
 - JSON validieren
+- Bei "Body exceeds limit": Eine Anfrage darf höchstens 1 MB groß sein
 - Kleinere Batches versuchen
 - Logs prüfen
 

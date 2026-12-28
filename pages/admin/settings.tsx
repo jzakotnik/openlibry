@@ -216,14 +216,6 @@ const CONFIG_SECTIONS: ConfigSection[] = [
         ],
       },
       {
-        key: "MAX_MIGRATION_SIZE",
-        label: tf("technical", "MAX_MIGRATION_SIZE", "label"),
-        description: tf("technical", "MAX_MIGRATION_SIZE", "description"),
-        type: "text",
-        default: "250mb",
-        advanced: true,
-      },
-      {
         key: "SECURITY_HEADERS",
         label: tf("technical", "SECURITY_HEADERS", "label"),
         description: tf("technical", "SECURITY_HEADERS", "description"),
@@ -349,14 +341,6 @@ const CONFIG_SECTIONS: ConfigSection[] = [
         type: "text",
         default: t("admin.placeholders.schoolName"),
         required: true,
-      },
-      {
-        key: "LOGO_LABEL",
-        label: tf("school", "LOGO_LABEL", "label"),
-        description: tf("school", "LOGO_LABEL", "description"),
-        hint: tf("school", "LOGO_LABEL", "hint"),
-        type: "text",
-        default: "schullogo.jpg",
       },
       {
         key: "RENTAL_DURATION_DAYS",

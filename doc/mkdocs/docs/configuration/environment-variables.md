@@ -77,10 +77,8 @@ Mehr Details: [Benutzerausweise konfigurieren](user-cards.md)
 
 | Variable            | Beschreibung   | Standard                |
 | ------------------- | -------------- | ----------------------- |
-| `REMINDER_TEMPLATE` | Template-Datei | `mahnung-template.docx` |
+| `REMINDER_TEMPLATE_DOC` | Template-Datei | `mahnung-template.docx` |
 | `SCHOOL_NAME`       | Schulname      | `"Meine Schule"`        |
-| `SCHOOL_ADDRESS`    | Adresse        | `"Musterstraße 1"`      |
-| `SCHOOL_CITY`       | Ort            | `"12345 Musterstadt"`   |
 
 Mehr Details: [Mahnschreiben konfigurieren](reminders.md)
 
@@ -90,9 +88,11 @@ Mehr Details: [Mahnschreiben konfigurieren](reminders.md)
 | ---------------------- | --------------------------------------------------------------- | ----------- |
 | `OPENLIBRY_LOCALE`, `NEXT_PUBLIC_OPENLIBRY_LOCALE`     | Sprache der Applikation                                         | `de`      |
 | `PORT`                 | Server-Port                                                     | `3000`      |
-| `MAX_MIGRATION_SIZE`   | Max. Import-Größe (MB)                                          | `250`       |
+| `LOG_LEVEL`            | Detailgrad der Logs (`debug`, `info`, `warn`, `error`)          | `info`      |
+| `LABEL_CONFIG_DIR`     | Ordner mit den Etiketten-Bögen und -Vorlagen                    | `./database/custom/labels` |
 | `RENTAL_SORT_BOOKS`    | Sortierung in Leihe                                             | `title_asc` |
 | `GOOGLE_BOOKS_API_KEY` | Google Books API key für die Google Schnittstelle für Buchinfos | ` `         |
+| `ANTHROPIC_API_KEY`    | Optional: Schlagwörter im Buchformular mit KI vorschlagen. Buchdaten und vorhandene Schlagwörter gehen an Anthropic | ` `         |
 | `RENTAL_SORT_BOOKS`    | Sortierung in Leihe                                             | `title_asc` |
 
 # Prefix und Suffix für den Barcode am Büchereiausweis.
