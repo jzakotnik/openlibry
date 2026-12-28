@@ -747,6 +747,8 @@ export const de = {
     preview: "So sieht ein Blatt aus",
     previewLoading: "Vorschau wird geladen…",
     previewError: "Vorschau konnte nicht geladen werden",
+    onePerson: "{count} Person",
+    persons: "{count} Personen",
     who: {
       all: "Alle",
       class: "Eine Klasse",

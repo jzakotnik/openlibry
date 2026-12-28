@@ -739,6 +739,8 @@ export const es: Dictionary = {
     preview: "Así queda una hoja",
     previewLoading: "Cargando vista previa…",
     previewError: "No se pudo cargar la vista previa",
+    onePerson: "{count} persona",
+    persons: "{count} personas",
     who: {
       all: "Todos",
       class: "Una clase",

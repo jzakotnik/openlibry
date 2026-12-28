@@ -728,6 +728,8 @@ export const en: Dictionary = {
     preview: "What a page looks like",
     previewLoading: "Loading preview…",
     previewError: "The preview could not be loaded",
+    onePerson: "{count} person",
+    persons: "{count} people",
     who: {
       all: "Everyone",
       class: "One class",

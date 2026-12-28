@@ -104,12 +104,23 @@ export default function UserPicker({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {classes.map((schoolGrade) => (
-                <SelectItem key={schoolGrade} value={schoolGrade}>
-                  {schoolGrade} (
-                  {users.filter((u) => u.schoolGrade === schoolGrade).length})
-                </SelectItem>
-              ))}
+              {classes.map((schoolGrade) => {
+                const count = users.filter(
+                  (u) => u.schoolGrade === schoolGrade,
+                ).length;
+                return (
+                  <SelectItem key={schoolGrade} value={schoolGrade}>
+                    {schoolGrade} (
+                    {t(
+                      count === 1
+                        ? "userCardEditor.onePerson"
+                        : "userCardEditor.persons",
+                      { count },
+                    )}
+                    )
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         ))}
