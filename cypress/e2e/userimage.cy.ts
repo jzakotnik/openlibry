@@ -2,7 +2,7 @@
 
 // User photos for ID cards: upload/serve/delete API, the edit-screen widget,
 // removal together with the user, and the printed card PDF (which falls back to
-// a placeholder silhouette when a user has no photo).
+// a default picture when a user has no photo).
 describe("User photo", () => {
   const FIXTURE = "cypress/fixtures/test-book-cover.jpg";
   let userId: number;

@@ -8,7 +8,7 @@ import { renderUserCards } from "@/lib/labels/renderUserCards";
 import { parseUserCard } from "@/lib/labels/userCard";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-// Id 0 never exists, so the preview shows the placeholder photo
+// Id 0 never exists, so the preview shows the default photo
 const SAMPLE_USER = {
   id: 0,
   firstName: "Mia",

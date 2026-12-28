@@ -41,7 +41,10 @@ USERLABEL_BARCODE_SUFFIX=""
 
 Im Bearbeiten-Bildschirm eines Nutzers kann ein Foto hochgeladen werden. Es wird unter
 `userimages/<Ausweisnummer>.jpg` im Ordner `COVERIMAGE_FILESTORAGE_PATH` gespeichert, auf 300 × 400 px
-zugeschnitten und beim Löschen des Nutzers mitgelöscht. Nutzer ohne Foto erhalten eine neutrale Silhouette.
+zugeschnitten und beim Löschen des Nutzers mitgelöscht.
+
+Nutzer ohne Foto erhalten die lesende Maus. Ein eigenes Ersatzbild (JPG, Hochformat 3:4, z. B. 300 × 400 px)
+legst du als `database/custom/userimage-default.jpg` ab.
 
 ## Umstieg von älteren Versionen
 
