@@ -106,7 +106,6 @@ export default function Reports({
         <UserLabelsCard
           title={t("reportsPage.cardUserLabels.title")}
           subtitle={t("reportsPage.cardUserLabels.subtitle")}
-          link="api/report/userlabels"
           totalNumber={users.length}
           startLabel={userLabelFilters.startLabel}
           setStartLabel={userLabelFilters.setStartLabel}

@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useRouter } from "next/router";
 import { useState } from "react";
 import { type TopicCount } from "./cardConstants";
 
@@ -32,7 +33,6 @@ import { Separator } from "@/components/ui/separator";
 type UserLabelsCardProps = {
   title: string;
   subtitle: string;
-  link: string;
   startLabel: number;
   setStartLabel: (value: number) => void;
   totalNumber: number;
@@ -50,7 +50,6 @@ type UserLabelsCardProps = {
 export default function UserLabelsCard({
   title,
   subtitle,
-  link,
   startLabel,
   totalNumber,
   setStartLabel,
@@ -65,6 +64,7 @@ export default function UserLabelsCard({
   allTopics,
 }: UserLabelsCardProps) {
   const [comboboxOpen, setComboboxOpen] = useState(false);
+  const router = useRouter();
 
   const getUserUrl = () => {
     return (
@@ -246,11 +246,14 @@ export default function UserLabelsCard({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => window.open(link + getUserUrl(), "_blank")}
+          onClick={() =>
+            // getUserUrl() is "/?…", the editor forwards the query to the PDF
+            router.push("/reports/labels/usercard" + getUserUrl().slice(1))
+          }
           className="text-primary hover:bg-primary/5 font-semibold"
           data-cy="user-labels-generate-button"
         >
-          {t("userLabelsCard.generatePdf")}
+          {t("userLabelsCard.createCards")}
         </Button>
       </CardFooter>
     </Card>

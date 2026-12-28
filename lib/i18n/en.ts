@@ -641,47 +641,6 @@ export const en: Dictionary = {
             description:
               "Filename of the background image for user cards. In database/custom/ (Docker) or public/ (bare metal).",
           },
-          USERLABEL_WIDTH: {
-            label: "Card width",
-            description:
-              "Width of a user card in CSS units. Affects browser display.",
-            hint: "Typical values: 42vw, 9cm, 400px",
-          },
-          USERLABEL_PER_PAGE: {
-            label: "Cards per page",
-            description: "Number of user cards per printed page.",
-          },
-          USERLABEL_SEPARATE_COLORBAR: {
-            label: "Color bar",
-            description:
-              'Optional color bar below the image. Format: [width, height, "color"]',
-            hint: "CSS color names or hex values, e.g. lightgreen, #4caf50",
-          },
-          USERLABEL_LINE_1: {
-            label: "Text line 1",
-            description:
-              'First text line on the card. Format: ["content","top","left","width","margin","color",fontSize]',
-            hint: "Placeholders: User.firstName, User.lastName, User.schoolGrade",
-          },
-          USERLABEL_LINE_2: {
-            label: "Text line 2",
-            description:
-              "Second text line on the card (same syntax as line 1).",
-          },
-          USERLABEL_LINE_3: {
-            label: "Text line 3",
-            description: "Third text line on the card (same syntax as line 1).",
-          },
-          USERLABEL_BARCODE: {
-            label: "Barcode position",
-            description:
-              'Position and size of the barcode on the card. Format: ["top","left","width","height","type"]',
-          },
-          USERLABEL_USERIMAGE: {
-            label: "User photo position",
-            description:
-              'Position and size of the user photo on the card. Leave empty to print no photo. Format: ["top","left","width","height"]',
-          },
         },
       },
     },
@@ -761,7 +720,41 @@ export const en: Dictionary = {
     classSearchPlaceholder: "Search grade…",
     classNotFound: "No grade found.",
     filterClear: "Clear filter",
-    generatePdf: "Generate PDF",
+    createCards: "Create cards",
+  },
+  userCardEditor: {
+    back: "Back",
+    title: "Create user cards",
+    content: "Content",
+    hint: "Pick a value for each box. Equal values next to or below each other become one large field.",
+    boxLabel: "Row {row}, column {column}",
+    invalid: "Please arrange as a rectangle: {fields}",
+    freeText: "Free text",
+    headerColor: "Coloured top row",
+    background: "Background image (USERID_LABEL_IMAGE)",
+    createPdf: "Create PDF",
+    reset: "Restore default",
+    preview: "Preview",
+    previewLoading: "Loading preview…",
+    previewError: "The preview could not be loaded",
+    sizes: {
+      card: "Bank card (10 per page)",
+      large: "Large (6 per page)",
+    },
+    contents: {
+      none: "Empty",
+      name: "Name",
+      firstName: "First name",
+      lastName: "Last name",
+      schoolGrade: "Class",
+      teacher: "Teacher",
+      email: "E-mail",
+      id: "User ID",
+      barcode: "Barcode",
+      photo: "Photo",
+      school: "School name",
+      text: "Free text",
+    },
   },
   bookLabelPrintCard: {
     title: "Print book labels",
@@ -908,9 +901,6 @@ export const en: Dictionary = {
     emptyData: "No data available",
     footer: "OpenLibry • Loan history — {date}",
     bookEntryIdLabel: "ID",
-  },
-  userLabelsApi: {
-    placeholderError: "Configuration error in environment",
   },
 
   // ─── Phase 8: Excel import wizard + POST API ──────────────────────────

@@ -654,48 +654,6 @@ export const es: Dictionary = {
             description:
               "Nombre de archivo de la imagen de fondo para los carnets de usuario. En database/custom/ (Docker) o public/ (Bare Metal).",
           },
-          USERLABEL_WIDTH: {
-            label: "Ancho del carnet",
-            description:
-              "Ancho de un carnet de usuario en unidades CSS. Afecta la representación en el navegador.",
-            hint: "Valores típicos: 42vw, 9cm, 400px",
-          },
-          USERLABEL_PER_PAGE: {
-            label: "Carnets por página",
-            description: "Número de carnets de usuario por página impresa.",
-          },
-          USERLABEL_SEPARATE_COLORBAR: {
-            label: "Barra de color",
-            description:
-              'Barra de color opcional debajo de la imagen. Formato: [ancho, alto, "color"]',
-            hint: "Nombres de colores CSS o valores hexadecimales, p. ej. lightgreen, #4caf50",
-          },
-          USERLABEL_LINE_1: {
-            label: "Línea de texto 1",
-            description:
-              'Primera línea de texto en el carnet. Formato: ["contenido","top","left","ancho","margen","color",tamaño]',
-            hint: "Marcadores: User.firstName, User.lastName, User.schoolGrade",
-          },
-          USERLABEL_LINE_2: {
-            label: "Línea de texto 2",
-            description:
-              "Segunda línea de texto en el carnet (misma sintaxis que la línea 1).",
-          },
-          USERLABEL_LINE_3: {
-            label: "Línea de texto 3",
-            description:
-              "Tercera línea de texto en el carnet (misma sintaxis que la línea 1).",
-          },
-          USERLABEL_BARCODE: {
-            label: "Posición del código de barras",
-            description:
-              'Posición y tamaño del código de barras en el carnet. Formato: ["top","left","ancho","alto","tipo"]',
-          },
-          USERLABEL_USERIMAGE: {
-            label: "Posición de la foto del usuario",
-            description:
-              'Posición y tamaño de la foto del usuario en la tarjeta. Dejar vacío para no imprimir foto. Formato: ["arriba","izquierda","ancho","alto"]',
-          },
         },
       },
     },
@@ -773,7 +731,41 @@ export const es: Dictionary = {
     classSearchPlaceholder: "Buscar clase…",
     classNotFound: "No se encontró ninguna clase.",
     filterClear: "Restablecer filtros",
-    generatePdf: "Generar PDF",
+    createCards: "Crear carnés",
+  },
+  userCardEditor: {
+    back: "Volver",
+    title: "Crear carnés de usuario",
+    content: "Contenido",
+    hint: "Elige un valor para cada casilla. Los valores iguales contiguos forman un campo grande.",
+    boxLabel: "Fila {row}, columna {column}",
+    invalid: "Colócalos en forma de rectángulo: {fields}",
+    freeText: "Texto libre",
+    headerColor: "Fila superior de color",
+    background: "Imagen de fondo (USERID_LABEL_IMAGE)",
+    createPdf: "Crear PDF",
+    reset: "Restaurar predeterminado",
+    preview: "Vista previa",
+    previewLoading: "Cargando vista previa…",
+    previewError: "No se pudo cargar la vista previa",
+    sizes: {
+      card: "Tarjeta (10 por página)",
+      large: "Grande (6 por página)",
+    },
+    contents: {
+      none: "Vacío",
+      name: "Nombre completo",
+      firstName: "Nombre",
+      lastName: "Apellidos",
+      schoolGrade: "Clase",
+      teacher: "Docente",
+      email: "Correo",
+      id: "N.º de usuario",
+      barcode: "Código de barras",
+      photo: "Foto",
+      school: "Nombre del colegio",
+      text: "Texto libre",
+    },
   },
   bookLabelPrintCard: {
     title: "Imprimir etiquetas de libros",
@@ -924,9 +916,6 @@ export const es: Dictionary = {
     emptyData: "No hay datos disponibles",
     footer: "OpenLibry • Historial de préstamos del {date}",
     bookEntryIdLabel: "ID",
-  },
-  userLabelsApi: {
-    placeholderError: "Error de configuración en el entorno",
   },
 
   // ─── Phase 8: Excel import wizard + POST API ──────────────────────────

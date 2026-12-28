@@ -57,7 +57,7 @@ Die Anzeige entspricht dem Raster des gewählten Etikettenbogens. So verschwende
 
 1. Gehe zu **Reports** → **Ausweise**
 2. Wähle Nutzer aus (nach Klasse oder alle)
-3. Klicke **Erzeuge PDF**
+3. Klicke **Ausweise erstellen**, belege die Kästchen und klicke **PDF erstellen**
 4. Drucke, schneide aus und laminiere
 
 !!! info "Konfiguration"

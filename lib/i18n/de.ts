@@ -657,48 +657,6 @@ export const de = {
             description:
               "Dateiname des Hintergrundbilds für Benutzerausweise. In database/custom/ (Docker) oder public/ (Bare Metal).",
           },
-          USERLABEL_WIDTH: {
-            label: "Ausweis-Breite",
-            description:
-              "Breite eines Benutzerausweises in CSS-Einheiten. Beeinflusst die Darstellung im Browser.",
-            hint: "Typische Werte: 42vw, 9cm, 400px",
-          },
-          USERLABEL_PER_PAGE: {
-            label: "Ausweise pro Seite",
-            description: "Anzahl der Benutzerausweise pro Druckseite.",
-          },
-          USERLABEL_SEPARATE_COLORBAR: {
-            label: "Farbbalken",
-            description:
-              'Optionaler Farbbalken unter dem Bild. Format: [Breite, Höhe, "Farbe"]',
-            hint: "CSS-Farbnamen oder Hex-Werte, z.B. lightgreen, #4caf50",
-          },
-          USERLABEL_LINE_1: {
-            label: "Textzeile 1",
-            description:
-              'Erste Textzeile auf dem Ausweis. Format: ["Inhalt","top","left","Breite","margin","Farbe",Schriftgröße]',
-            hint: "Platzhalter: User.firstName, User.lastName, User.schoolGrade",
-          },
-          USERLABEL_LINE_2: {
-            label: "Textzeile 2",
-            description:
-              "Zweite Textzeile auf dem Ausweis (gleiche Syntax wie Zeile 1).",
-          },
-          USERLABEL_LINE_3: {
-            label: "Textzeile 3",
-            description:
-              "Dritte Textzeile auf dem Ausweis (gleiche Syntax wie Zeile 1).",
-          },
-          USERLABEL_BARCODE: {
-            label: "Barcode-Position",
-            description:
-              'Position und Größe des Barcodes auf dem Ausweis. Format: ["top","left","Breite","Höhe","Typ"]',
-          },
-          USERLABEL_USERIMAGE: {
-            label: "Position des Benutzerfotos",
-            description:
-              'Position und Größe des Benutzerfotos auf dem Ausweis. Leer lassen, um kein Foto zu drucken. Format: ["oben","links","Breite","Höhe"]',
-          },
         },
       },
     },
@@ -781,7 +739,41 @@ export const de = {
     classSearchPlaceholder: "Suche Klasse…",
     classNotFound: "Keine Klasse gefunden.",
     filterClear: "Filter zurücksetzen",
-    generatePdf: "Erzeuge PDF",
+    createCards: "Ausweise erstellen",
+  },
+  userCardEditor: {
+    back: "Zurück",
+    title: "Benutzerausweise erstellen",
+    content: "Inhalt",
+    hint: "Wähle für jedes Kästchen einen Wert. Gleiche Werte nebeneinander oder untereinander werden zu einem großen Feld.",
+    boxLabel: "Zeile {row}, Spalte {column}",
+    invalid: "Bitte als Rechteck anordnen: {fields}",
+    freeText: "Freier Text",
+    headerColor: "Farbige Kopfzeile",
+    background: "Hintergrundbild (USERID_LABEL_IMAGE)",
+    createPdf: "PDF erstellen",
+    reset: "Standard wiederherstellen",
+    preview: "Vorschau",
+    previewLoading: "Vorschau wird geladen…",
+    previewError: "Vorschau konnte nicht geladen werden",
+    sizes: {
+      card: "Scheckkarte (10 pro Seite)",
+      large: "Groß (6 pro Seite)",
+    },
+    contents: {
+      none: "Leer",
+      name: "Name",
+      firstName: "Vorname",
+      lastName: "Nachname",
+      schoolGrade: "Klasse",
+      teacher: "Lehrkraft",
+      email: "E-Mail",
+      id: "Ausweisnummer",
+      barcode: "Barcode",
+      photo: "Foto",
+      school: "Schulname",
+      text: "Freier Text",
+    },
   },
   bookLabelPrintCard: {
     title: "Buchetiketten drucken",
@@ -939,12 +931,6 @@ export const de = {
     emptyData: "Keine Daten vorhanden",
     footer: "OpenLibry • Verlauf der Leihen vom {date}",
     bookEntryIdLabel: "ID",
-  },
-  // Server-side error returned by /api/report/userlabels when a user-label
-  // line config has invalid placeholders (e.g. missing User.firstName).
-  // Visible to librarians who customize USERLABEL_LINE_* in their .env.
-  userLabelsApi: {
-    placeholderError: "Konfigurationsfehler in der Umgebung",
   },
 
   // ─── Phase 8: Excel import wizard + POST API ──────────────────────────

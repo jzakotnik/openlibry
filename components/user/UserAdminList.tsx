@@ -320,7 +320,7 @@ export default function UserAdminList({
                         data-cy="user_card_printbutton"
                         onClick={() =>
                           window.open(
-                            `api/report/userlabels?id=${user.id}`,
+                            `/reports/labels/usercard?id=${user.id}`,
                             "_blank",
                           )
                         }

@@ -557,7 +557,7 @@ export default function UserEditForm({
                   tabIndex={9}
                   onClick={() =>
                     window.open(
-                      `/api/report/userlabels?id=${user.id}`,
+                      `/reports/labels/usercard?id=${user.id}`,
                       "_blank",
                     )
                   }

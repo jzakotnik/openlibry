@@ -11,6 +11,7 @@ export default withAuth(
     script-src 'self'  'unsafe-eval' 'unsafe-inline';
     style-src 'self' 'unsafe-inline' 'unsafe-eval';
     img-src 'self' blob: data:;
+    frame-src 'self' blob:;
     font-src 'self';
     object-src 'none';
     base-uri 'self';

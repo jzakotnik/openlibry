@@ -148,7 +148,7 @@ function truncate(text: string, maxLength?: number): string {
  * on average (reasonable for Latin text in a standard sans-serif font).
  * The result is clamped to [4, fontSizeMax].
  */
-function autoFontSize(
+export function autoFontSize(
   text: string,
   widthMm: number,
   heightMm: number,
