@@ -44,7 +44,9 @@ export default function Login({
 
       if (res?.ok) {
         // Successful — redirect manually so we can handle errors first
-        window.location.href = res.url ?? "/manage";
+        // not res.url: that is built from NEXTAUTH_URL, which may name another
+        // address (localhost) than the one the browser is using
+        window.location.href = "/manage";
         return;
       }
 

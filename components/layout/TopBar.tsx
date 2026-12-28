@@ -34,7 +34,11 @@ export default function TopBar({ showAdminButton = true }: TopBarProps) {
 
   const handleLogout = () => {
     setMobileMenuOpen(false);
-    signOut({ callbackUrl: "/auth/login" });
+    // Navigate ourselves: NextAuth would build the address from NEXTAUTH_URL,
+    // which may name another one (localhost) than the browser is using.
+    signOut({ redirect: false, callbackUrl: "/auth/login" }).then(() => {
+      window.location.href = "/auth/login";
+    });
   };
 
   const isActivePage = (slug: string) => {

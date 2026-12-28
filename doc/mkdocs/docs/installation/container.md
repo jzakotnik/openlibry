@@ -103,7 +103,7 @@ OpenLibry läuft jetzt unter `http://<domain>:3000` und startet automatisch nach
 1. Öffne `http://<domain>:3000/auth/register`
 2. Erstelle einen Admin-Benutzer
 3. Bearbeite die `.env` und setze `AUTH_ENABLED=true`
-4. Container neu starten: `docker compose restart`
+4. Container neu starten: `docker compose up -d` (`docker compose restart` liest die geänderte `.env` nicht neu ein)
 
 ## Eigene Vorlagen anpassen
 
@@ -145,6 +145,9 @@ cp /pfad/zu/antolingesamt.csv ~/openlibry/database/custom/antolin/
 
 # Container neu starten, damit die Dateien erkannt werden
 docker compose restart
+
+# Nach Änderungen an der .env dagegen:
+docker compose up -d
 ```
 
 
