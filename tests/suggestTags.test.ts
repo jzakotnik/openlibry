@@ -50,6 +50,19 @@ describe("suggestTags", () => {
     ]);
   });
 
+  it("uses the model from AI_TAGGING_MODEL", async () => {
+    vi.stubEnv("AI_TAGGING_MODEL", "claude-sonnet-5-6");
+    const fetchMock = answer("end_turn", []);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await suggestTags({ title: "x", topics: [] }, []);
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe(
+      "claude-sonnet-5-6",
+    );
+    vi.unstubAllEnvs();
+  });
+
   it("fails when the model did not finish its answer", async () => {
     vi.stubGlobal("fetch", answer("max_tokens", []));
 

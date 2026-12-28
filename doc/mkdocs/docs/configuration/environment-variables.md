@@ -93,6 +93,7 @@ Mehr Details: [Mahnschreiben konfigurieren](reminders.md)
 | `RENTAL_SORT_BOOKS`    | Sortierung in Leihe                                             | `title_asc` |
 | `GOOGLE_BOOKS_API_KEY` | Google Books API key für die Google Schnittstelle für Buchinfos | ` `         |
 | `ANTHROPIC_API_KEY`    | Optional: Schlagwörter im Buchformular mit KI vorschlagen. Buchdaten und vorhandene Schlagwörter gehen an Anthropic | ` `         |
+| `AI_TAGGING_MODEL`     | Anthropic-Modell für die KI-Schlagwörter                        | `claude-haiku-5-5` |
 | `RENTAL_SORT_BOOKS`    | Sortierung in Leihe                                             | `title_asc` |
 
 # Prefix und Suffix für den Barcode am Büchereiausweis.

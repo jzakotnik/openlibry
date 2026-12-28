@@ -8,7 +8,7 @@ import { LOCALE } from "@/lib/i18n";
 export const MAX_SUGGESTIONS = 5;
 
 const API_URL = "https://api.anthropic.com/v1/messages";
-const MODEL = "claude-haiku-5-5";
+const DEFAULT_MODEL = "claude-haiku-5-5";
 const TIMEOUT_MS = 30_000;
 
 export type BookForTagging = {
@@ -74,7 +74,7 @@ export async function suggestTags(
     },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     body: JSON.stringify({
-      model: MODEL,
+      model: process.env.AI_TAGGING_MODEL || DEFAULT_MODEL,
       // includes the tokens the model spends on thinking
       max_tokens: 4000,
       system: buildSystemPrompt(),
@@ -85,7 +85,6 @@ export async function suggestTags(
         },
       ],
       output_config: {
-        effort: "low",
         format: {
           type: "json_schema",
           schema: {
