@@ -1,6 +1,6 @@
 /**
  * PDF with user ID cards on plain A4 paper, with dashed lines for cutting.
- * The layout comes from the editor at /reports/labels/usercard.
+ * The content is chosen at /reports/labels/usercard.
  */
 
 import ReactPDF, {
@@ -19,17 +19,10 @@ import { resolveCustomPath } from "@/lib/utils/customPath";
 import { getDefaultUserImage, readUserImage } from "@/lib/utils/userImage";
 import { autoFontSize } from "./renderLabelSheet";
 import { mmToPt } from "./types";
-import {
-  CARD_COLUMNS,
-  CARD_ROWS,
-  CARD_SIZES,
-  CardContent,
-  CardField,
-  mergeCells,
-  UserCardLayout,
-} from "./userCard";
+import { CARD_SIZES, CardLine, UserCardLayout } from "./userCard";
 
-const BOX_PADDING = 1; // mm
+const COLUMNS = 2;
+const PADDING = 3; // mm, inside a card
 const PAGE = { width: 210, height: 297 };
 
 // ─── Scanner settings (hardware related, therefore in .env) ────────
@@ -87,34 +80,20 @@ function backgroundImage(): string | null {
   }
 }
 
-// ─── Fields ────────────────────────────────────────────────────────
+// ─── One card ──────────────────────────────────────────────────────
 
-function fieldText(
-  content: CardContent,
-  user: UserType,
-  layout: UserCardLayout,
-): string {
-  switch (content) {
+function lineText(line: CardLine, user: UserType): string {
+  switch (line) {
     case "name":
       return `${user.firstName} ${user.lastName}`;
-    case "firstName":
-      return user.firstName;
-    case "lastName":
-      return user.lastName;
     case "schoolGrade":
       return user.schoolGrade ?? "";
+    case "id":
+      return String(user.id);
     case "teacher":
       return user.schoolTeacherName ?? "";
     case "email":
       return user.eMail ?? "";
-    case "id":
-      return String(user.id);
-    case "school":
-      return process.env.SCHOOL_NAME || "";
-    case "text":
-      return layout.freeText;
-    default:
-      return "";
   }
 }
 
@@ -124,129 +103,175 @@ function textColorOn(hex: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b < 150 ? "#ffffff" : "#000000";
 }
 
-interface CardImages {
-  photo: string | null;
-  barcode: string | null;
-}
+/** Absolute position of a box inside the card, everything in mm */
+const box = (left: number, top: number, width: number, height: number) => ({
+  position: "absolute" as const,
+  left: mmToPt(left),
+  top: mmToPt(top),
+  width: mmToPt(width),
+  height: mmToPt(height),
+});
 
-function Field({
-  field,
+/** Explicit size: react-pdf does not fit images by percentage reliably */
+const fit = (width: number, height: number) => ({
+  width: mmToPt(width),
+  height: mmToPt(height),
+  objectFit: "contain" as const,
+});
+
+function CardFace({
   user,
   layout,
-  images,
+  photo,
+  barcode,
 }: {
-  field: CardField;
   user: UserType;
   layout: UserCardLayout;
-  images: CardImages;
+  photo: string | null;
+  barcode: string | null;
 }) {
-  const size = CARD_SIZES[layout.size];
-  const boxWidth = size.width / CARD_COLUMNS;
-  const boxHeight = size.height / CARD_ROWS;
-  const width = field.columnSpan * boxWidth;
-  const height = field.rowSpan * boxHeight;
-  const inHeader = layout.headerColor !== "" && field.row === 0;
-  const position = {
-    position: "absolute" as const,
-    left: mmToPt(field.column * boxWidth),
-    top: mmToPt(field.row * boxHeight),
-    width: mmToPt(width),
-    height: mmToPt(height),
-    padding: mmToPt(BOX_PADDING),
-  };
+  const { width, height } = CARD_SIZES[layout.perPage];
+  const heading = layout.heading || process.env.SCHOOL_NAME || "";
+  const headerHeight = heading ? 11 : 0;
+  const bodyTop = headerHeight + PADDING;
+  const bodyHeight = height - bodyTop - PADDING;
 
-  if (field.content === "photo" || field.content === "barcode") {
-    const src = images[field.content];
-    if (!src) return null;
-    return (
-      <View style={position}>
-        {/* Explicit size: react-pdf does not fit images by percentage reliably */}
-        <PdfImage
-          src={src}
-          style={{
-            width: mmToPt(width - 2 * BOX_PADDING),
-            height: mmToPt(height - 2 * BOX_PADDING),
-            objectFit: "contain",
-          }}
-        />
-      </View>
-    );
-  }
+  // Photo on the left, portrait format 3:4
+  const photoWidth = photo ? Math.min(width * 0.3, bodyHeight * 0.75) : 0;
 
-  const text = fieldText(field.content, user, layout);
-  const fullWidth = field.columnSpan === CARD_COLUMNS;
-  const bold = field.content === "name" || field.content === "school";
+  // Text and barcode share the rest
+  const left = photo ? 2 * PADDING + photoWidth : PADDING;
+  const columnWidth = width - left - PADDING;
+  const barcodeHeight = barcode ? Math.min(bodyHeight * 0.4, 18) : 0;
+  const lineHeight = Math.min(
+    (bodyHeight - barcodeHeight) / Math.max(layout.lines.length, 1),
+    8,
+  );
 
   return (
-    <View style={{ ...position, justifyContent: "center" }}>
-      <Text
-        style={{
-          fontFamily: bold ? "Helvetica-Bold" : "Helvetica",
-          fontSize: autoFontSize(
-            text,
-            width - 2 * BOX_PADDING,
-            height - 2 * BOX_PADDING,
-            bold ? 14 : 11,
-          ),
-          textAlign: fullWidth ? "center" : "left",
-          color: inHeader ? textColorOn(layout.headerColor) : "#000000",
-          maxLines: 1,
-          textOverflow: "ellipsis",
-        }}
-      >
-        {text}
-      </Text>
-    </View>
+    <>
+      {heading !== "" && (
+        <View
+          style={{
+            ...box(0, 0, width, headerHeight),
+            backgroundColor: layout.headerColor,
+            justifyContent: "center",
+            paddingHorizontal: mmToPt(PADDING),
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: "Helvetica-Bold",
+              fontSize: autoFontSize(heading, width - 2 * PADDING, 8, 13),
+              textAlign: "center",
+              color: textColorOn(layout.headerColor),
+              maxLines: 1,
+              textOverflow: "ellipsis",
+            }}
+          >
+            {heading}
+          </Text>
+        </View>
+      )}
+
+      {photo && (
+        <View style={box(PADDING, bodyTop, photoWidth, (photoWidth * 4) / 3)}>
+          <PdfImage src={photo} style={fit(photoWidth, (photoWidth * 4) / 3)} />
+        </View>
+      )}
+
+      {layout.lines.map((line, i) => {
+        const text = lineText(line, user);
+        const isName = line === "name";
+        return (
+          <View
+            key={line}
+            style={{
+              ...box(left, bodyTop + i * lineHeight, columnWidth, lineHeight),
+              justifyContent: "center",
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: isName ? "Helvetica-Bold" : "Helvetica",
+                fontSize: autoFontSize(
+                  text,
+                  columnWidth,
+                  lineHeight,
+                  isName ? 13 : 10,
+                ),
+                maxLines: 1,
+                textOverflow: "ellipsis",
+              }}
+            >
+              {text}
+            </Text>
+          </View>
+        );
+      })}
+
+      {barcode && (
+        <View
+          style={{
+            ...box(
+              left,
+              height - PADDING - barcodeHeight,
+              columnWidth,
+              barcodeHeight,
+            ),
+            alignItems: "center",
+          }}
+        >
+          <PdfImage src={barcode} style={fit(columnWidth, barcodeHeight)} />
+        </View>
+      )}
+    </>
   );
 }
 
-// ─── Cards and pages ───────────────────────────────────────────────
+// ─── Pages ─────────────────────────────────────────────────────────
 
 export async function renderUserCards(
   users: UserType[],
   layout: UserCardLayout,
 ): Promise<NodeJS.ReadableStream> {
-  const size = CARD_SIZES[layout.size];
-  const { fields } = mergeCells(layout.cells);
-  const uses = (content: CardContent) =>
-    fields.some((f) => f.content === content);
+  const size = CARD_SIZES[layout.perPage];
   const background = layout.background ? backgroundImage() : null;
 
   const cards = await Promise.all(
     users.map(async (user) => {
-      const photo = uses("photo")
-        ? // Users without a photo get a neutral placeholder silhouette
-          ((await readUserImage(user.id!)) ?? (await getDefaultUserImage()))
+      // Users without a photo get a neutral placeholder silhouette
+      const photo = layout.photo
+        ? ((await readUserImage(user.id!)) ?? (await getDefaultUserImage()))
         : null;
       return {
         user,
-        images: {
-          photo: photo && "data:image/jpeg;base64," + photo.toString("base64"),
-          barcode: uses("barcode") ? await barcodeImage(user.id!) : null,
-        },
+        photo: photo && "data:image/jpeg;base64," + photo.toString("base64"),
+        barcode: layout.barcode ? await barcodeImage(user.id!) : null,
       };
     }),
   );
 
   // Center the block of cards on the page
-  const left = (PAGE.width - size.columns * size.width) / 2;
+  const left = (PAGE.width - COLUMNS * size.width) / 2;
   const top = (PAGE.height - size.rows * size.height) / 2;
 
   return ReactPDF.renderToStream(
     <Document>
-      {chunkArray(cards, size.columns * size.rows).map(
+      {chunkArray(cards, layout.perPage).map(
         (page: typeof cards, pageIndex: number) => (
           <Page key={pageIndex} size="A4">
-            {page.map(({ user, images }, i) => (
+            {page.map((card, i) => (
               <View
-                key={user.id}
+                key={i}
                 wrap={false}
                 style={{
-                  position: "absolute",
-                  left: mmToPt(left + (i % size.columns) * size.width),
-                  top: mmToPt(top + Math.floor(i / size.columns) * size.height),
-                  width: mmToPt(size.width),
-                  height: mmToPt(size.height),
+                  ...box(
+                    left + (i % COLUMNS) * size.width,
+                    top + Math.floor(i / COLUMNS) * size.height,
+                    size.width,
+                    size.height,
+                  ),
                   overflow: "hidden",
                   borderWidth: 0.5,
                   borderStyle: "dashed",
@@ -257,32 +282,12 @@ export async function renderUserCards(
                   <PdfImage
                     src={background}
                     style={{
-                      position: "absolute",
-                      width: mmToPt(size.width),
-                      height: mmToPt(size.height),
+                      ...box(0, 0, size.width, size.height),
                       objectFit: "cover",
                     }}
                   />
                 )}
-                {layout.headerColor !== "" && (
-                  <View
-                    style={{
-                      position: "absolute",
-                      width: mmToPt(size.width),
-                      height: mmToPt(size.height / CARD_ROWS),
-                      backgroundColor: layout.headerColor,
-                    }}
-                  />
-                )}
-                {fields.map((field) => (
-                  <Field
-                    key={field.content}
-                    field={field}
-                    user={user}
-                    layout={layout}
-                    images={images}
-                  />
-                ))}
+                <CardFace {...card} layout={layout} />
               </View>
             ))}
           </Page>

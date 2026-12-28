@@ -5,37 +5,22 @@ Etikettenbögen brauchst du nicht.
 
 ## Ausweise erstellen
 
-1. Gehe zu **Reports** und wähle in der Karte für die Ausweise die Nutzer aus: alle, nach Klasse, ID-Bereich oder
-   einzeln. Für einen einzelnen Nutzer geht auch der Druck-Knopf in der Nutzerliste oder beim Bearbeiten.
-2. Klicke **Ausweise erstellen**
-3. Fülle den Ausweis aus (siehe unten) und klicke **PDF erstellen**
-4. Drucke mit 100 % Skalierung, schneide an den gestrichelten Linien aus und laminiere
+Gehe zu **Reports** → **Ausweise erstellen**. Alles passiert auf einer Seite, rechts siehst du, wie ein Blatt aussieht.
 
-Die Auswahl wird nicht gespeichert: Beim nächsten Mal beginnst du wieder mit der Standardbelegung
-(Schulname, Foto, Name, Klasse, Barcode).
+1. **Wer bekommt einen Ausweis?** Alle, eine Klasse, die zuletzt angelegten oder einzelne Personen (Suche nach Name
+   oder Ausweisnummer). Der Druck-Knopf in der Nutzerliste öffnet die Seite mit dieser Person.
+2. **Was steht auf dem Ausweis?** Überschrift mit Farbe (leer = `SCHOOL_NAME`), dazu Häkchen für Name, Klasse,
+   Ausweisnummer, Lehrkraft, E-Mail, Foto, Barcode und Hintergrundbild. Die Anordnung ist fest.
+3. **Wie viele pro Blatt?** 10 (Scheckkartenformat), 8 oder 6. Weniger pro Blatt heißt größere Ausweise.
 
-Der Ausweis ist ein Raster mit 3 Spalten und 5 Zeilen. Für jedes Kästchen wählst du einen Wert:
-Name, Vorname, Nachname, Klasse, Lehrkraft, E-Mail, Ausweisnummer, Barcode, Foto, Schulname (`SCHOOL_NAME`),
-freien Text oder leer.
+Klicke **PDF erstellen**, drucke mit 100 % Skalierung, schneide an den gestrichelten Linien aus und laminiere.
 
-**Größere Felder:** Kästchen mit demselben Wert, die neben- oder untereinander liegen, werden zu einem Feld.
-Vier Kästchen **Foto** untereinander ergeben zum Beispiel ein hohes Foto. Zusammen müssen sie ein Rechteck bilden,
-und jeder Wert kann nur einmal auf dem Ausweis stehen.
-
-Außerdem stellst du ein:
-
-| Einstellung        | Auswahl                                                          |
-| ------------------ | ---------------------------------------------------------------- |
-| Größe              | Scheckkarte 85,6 × 54 mm (10 pro Seite) oder 90 × 90 mm (6 pro Seite) |
-| Farbige Kopfzeile  | An oder aus, mit Farbwahl. Färbt die oberste Zeile.              |
-| Hintergrundbild    | An oder aus                                                      |
-
-Die Vorschau zeigt den Ausweis mit einem Beispielnutzer.
+Die Auswahl wird nicht gespeichert, beim nächsten Mal beginnst du wieder mit Name, Klasse, Foto und Barcode.
 
 ## Hintergrundbild
 
 Das Bild wird auf die ganze Karte gelegt und bei abweichendem Seitenverhältnis beschnitten.
-Am besten passt ein Bild im Format der gewählten Größe (z. B. 1011 × 638 px für die Scheckkarte).
+Am besten passt ein Bild im Format der gewählten Größe (z. B. 1011 × 638 px bei 10 pro Blatt).
 
 1. Lege das Bild (PNG oder JPG) in `database/custom/` ab, ohne Docker geht auch `public/`
 2. Setze `USERID_LABEL_IMAGE=dein_bild.png` in der `.env` und starte OpenLibry neu
@@ -62,7 +47,7 @@ zugeschnitten und beim Löschen des Nutzers mitgelöscht. Nutzer ohne Foto erhal
 
 Die früheren Layout-Variablen (`USERLABEL_LINE_*`, `USERLABEL_BARCODE`, `USERLABEL_WIDTH`,
 `USERLABEL_PER_PAGE`, `USERLABEL_USERIMAGE`, `USERLABEL_SEPARATE_COLORBAR`) werden nicht mehr gelesen.
-Belege die Kästchen stattdessen beim Erstellen der Ausweise und entferne die Zeilen aus der `.env`.
+Wähle den Inhalt stattdessen beim Erstellen der Ausweise und entferne die Zeilen aus der `.env`.
 Die Barcodes ändern sich nicht, bereits gedruckte Ausweise bleiben gültig.
 
 ## Nächste Schritte

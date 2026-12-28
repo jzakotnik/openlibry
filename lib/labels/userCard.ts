@@ -1,114 +1,53 @@
 /**
- * User ID card layout.
+ * What is printed on a user ID card, and how many cards go on one A4 page.
  *
- * A card is a grid of 3 columns × 5 rows. Every box holds one value;
- * neighbouring boxes with the same value are merged into one large field.
- *
- * This file is shared by the editor (browser) and the PDF renderer (server),
- * so it must not use Node APIs. A layout is not saved: it is chosen in the
- * editor right before printing and sent along with the PDF request.
+ * Shared by the page (browser) and the PDF renderer (server), so it must not
+ * use Node APIs. Nothing is saved: the card is chosen right before printing
+ * and sent along with the PDF request.
  */
 
-export const CARD_COLUMNS = 3;
-export const CARD_ROWS = 5;
-
-export const CARD_CONTENTS = [
-  "none",
+/** Text lines that can be ticked, in the order they appear on the card */
+export const CARD_LINES = [
   "name",
-  "firstName",
-  "lastName",
   "schoolGrade",
+  "id",
   "teacher",
   "email",
-  "id",
-  "barcode",
-  "photo",
-  "school",
-  "text",
 ] as const;
 
-export type CardContent = (typeof CARD_CONTENTS)[number];
+export type CardLine = (typeof CARD_LINES)[number];
 
-/** Card sizes in mm. Both fit on a normal A4 page without label sheets. */
+/** Card size in mm, by the number of cards on an A4 page (2 columns) */
 export const CARD_SIZES = {
-  card: { width: 85.6, height: 54, columns: 2, rows: 5 }, // bank card
-  large: { width: 90, height: 90, columns: 2, rows: 3 },
+  10: { width: 85.6, height: 54, rows: 5 }, // bank card
+  8: { width: 95, height: 68, rows: 4 },
+  6: { width: 95, height: 92, rows: 3 },
 } as const;
 
-export type CardSize = keyof typeof CARD_SIZES;
+export type CardsPerPage = keyof typeof CARD_SIZES;
 
 export interface UserCardLayout {
-  size: CardSize;
-  /** CARD_ROWS rows with CARD_COLUMNS boxes each */
-  cells: CardContent[][];
-  /** Colour of the top row as "#rrggbb", empty string for none */
+  perPage: CardsPerPage;
+  /** Text of the top row, empty string for the school name */
+  heading: string;
+  /** Colour of the top row as "#rrggbb" */
   headerColor: string;
-  /** Print the USERID_LABEL_IMAGE file behind the fields */
+  lines: CardLine[];
+  photo: boolean;
+  barcode: boolean;
+  /** Print the USERID_LABEL_IMAGE file behind everything */
   background: boolean;
-  /** Text shown in boxes with the content "text" */
-  freeText: string;
 }
 
 export const DEFAULT_USER_CARD: UserCardLayout = {
-  size: "card",
-  cells: [
-    ["school", "school", "school"],
-    ["photo", "name", "name"],
-    ["photo", "schoolGrade", "schoolGrade"],
-    ["photo", "barcode", "barcode"],
-    ["photo", "barcode", "barcode"],
-  ],
+  perPage: 10,
+  heading: "",
   headerColor: "#0e6b8a",
+  lines: ["name", "schoolGrade"],
+  photo: true,
+  barcode: true,
   background: false,
-  freeText: "",
 };
-
-export interface CardField {
-  content: CardContent;
-  column: number;
-  row: number;
-  columnSpan: number;
-  rowSpan: number;
-}
-
-/**
- * Merge boxes with the same content into fields. A content whose boxes do not
- * form one rectangle is reported in `invalid` and gets no field.
- */
-export function mergeCells(cells: CardContent[][]): {
-  fields: CardField[];
-  invalid: CardContent[];
-} {
-  const fields: CardField[] = [];
-  const invalid: CardContent[] = [];
-
-  for (const content of CARD_CONTENTS) {
-    if (content === "none") continue;
-
-    const boxes = cells.flatMap((line, row) =>
-      line.flatMap((value, column) =>
-        value === content ? [{ row, column }] : [],
-      ),
-    );
-    if (boxes.length === 0) continue;
-
-    const rows = boxes.map((b) => b.row);
-    const columns = boxes.map((b) => b.column);
-    const row = Math.min(...rows);
-    const column = Math.min(...columns);
-    const rowSpan = Math.max(...rows) - row + 1;
-    const columnSpan = Math.max(...columns) - column + 1;
-
-    // The bounding box is completely filled only if the boxes are a rectangle
-    if (boxes.length === rowSpan * columnSpan) {
-      fields.push({ content, column, row, columnSpan, rowSpan });
-    } else {
-      invalid.push(content);
-    }
-  }
-
-  return { fields, invalid };
-}
 
 /**
  * Check untrusted input (request body or query). Returns a clean copy of the
@@ -116,39 +55,39 @@ export function mergeCells(cells: CardContent[][]): {
  */
 export function parseUserCard(input: unknown): UserCardLayout | null {
   if (!input || typeof input !== "object") return null;
-  const { size, cells, headerColor, background, freeText } = input as Record<
-    string,
-    unknown
-  >;
+  const { perPage, heading, headerColor, lines, photo, barcode, background } =
+    input as Record<string, unknown>;
 
-  if (size !== "card" && size !== "large") return null;
-  if (typeof background !== "boolean") return null;
-  if (typeof freeText !== "string" || freeText.length > 100) return null;
+  if (perPage !== 6 && perPage !== 8 && perPage !== 10) return null;
+  if (typeof heading !== "string" || heading.length > 60) return null;
   if (
     typeof headerColor !== "string" ||
-    !/^(#[0-9a-fA-F]{6})?$/.test(headerColor)
+    !/^#[0-9a-fA-F]{6}$/.test(headerColor)
   ) {
     return null;
   }
   if (
-    !Array.isArray(cells) ||
-    cells.length !== CARD_ROWS ||
-    !cells.every(
-      (line) =>
-        Array.isArray(line) &&
-        line.length === CARD_COLUMNS &&
-        line.every((value) => CARD_CONTENTS.includes(value as CardContent)),
-    )
+    !Array.isArray(lines) ||
+    !lines.every((line) => CARD_LINES.includes(line))
+  ) {
+    return null;
+  }
+  if (
+    typeof photo !== "boolean" ||
+    typeof barcode !== "boolean" ||
+    typeof background !== "boolean"
   ) {
     return null;
   }
 
-  const layout: UserCardLayout = {
-    size,
-    cells: cells as CardContent[][],
+  return {
+    perPage,
+    heading,
     headerColor,
+    // fixed order and no duplicates
+    lines: CARD_LINES.filter((line) => lines.includes(line)),
+    photo,
+    barcode,
     background,
-    freeText,
   };
-  return mergeCells(layout.cells).invalid.length === 0 ? layout : null;
 }

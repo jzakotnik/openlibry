@@ -1,51 +1,58 @@
 import { renderUserCards } from "@/lib/labels/renderUserCards";
-import {
-  CardContent,
-  DEFAULT_USER_CARD,
-  mergeCells,
-  parseUserCard,
-} from "@/lib/labels/userCard";
+import { DEFAULT_USER_CARD, parseUserCard } from "@/lib/labels/userCard";
+import { selectionQuery, selectUsers } from "@/lib/labels/userCardSelection";
 import { describe, expect, it } from "vitest";
 
-const emptyRow: CardContent[] = ["none", "none", "none"];
-const cells = (...rows: CardContent[][]) => [
-  ...rows,
-  ...Array<CardContent[]>(5 - rows.length).fill(emptyRow),
-];
+describe("parseUserCard", () => {
+  it("accepts the default card", () => {
+    expect(parseUserCard(DEFAULT_USER_CARD)).toEqual(DEFAULT_USER_CARD);
+  });
 
-describe("mergeCells", () => {
-  it("merges neighbouring boxes into one field", () => {
-    const { fields, invalid } = mergeCells(
-      cells(["photo", "name", "name"], ["photo", "none", "none"]),
-    );
-    expect(invalid).toEqual([]);
-    expect(fields).toEqual([
-      { content: "name", row: 0, column: 1, rowSpan: 1, columnSpan: 2 },
-      { content: "photo", row: 0, column: 0, rowSpan: 2, columnSpan: 1 },
+  it("keeps the lines in card order without duplicates", () => {
+    const lines = ["id", "name", "id"];
+    expect(parseUserCard({ ...DEFAULT_USER_CARD, lines })?.lines).toEqual([
+      "name",
+      "id",
     ]);
   });
 
   it.each([
-    ["an L shape", cells(["name", "name", "none"], ["name", "none", "none"])],
-    ["a gap", cells(["name", "none", "name"])],
-  ])("rejects %s", (_, grid) => {
-    expect(mergeCells(grid)).toEqual({ fields: [], invalid: ["name"] });
+    ["unknown cards per page", { perPage: 7 }],
+    ["unknown line", { lines: ["password"] }],
+    ["bad colour", { headerColor: "red" }],
+    ["a missing switch", { photo: undefined }],
+  ])("rejects %s", (_, changes) => {
+    expect(parseUserCard({ ...DEFAULT_USER_CARD, ...changes })).toBeNull();
   });
 });
 
-describe("parseUserCard", () => {
-  it("accepts the default layout", () => {
-    expect(parseUserCard(DEFAULT_USER_CARD)).toEqual(DEFAULT_USER_CARD);
+describe("user selection", () => {
+  const user = (id: number, schoolGrade: string, createdAt: number) => ({
+    id,
+    firstName: "Mia",
+    lastName: "Beispiel",
+    schoolGrade,
+    createdAt,
+  });
+  const users = [user(1, "3a", 30), user(2, "4b", 10), user(3, "3a", 20)];
+  const ids = (list: { id: number }[]) => list.map((u) => u.id);
+
+  it("selects a class", () => {
+    const found = selectUsers(users, { mode: "class", schoolGrade: "3a" });
+    expect(ids(found)).toEqual([1, 3]);
   });
 
-  it.each([
-    ["unknown size", { size: "poster" }],
-    ["unknown content", { cells: cells(["password" as CardContent]) }],
-    ["missing rows", { cells: [emptyRow] }],
-    ["bad colour", { headerColor: "red" }],
-    ["a field that is no rectangle", { cells: cells(["id", "none", "id"]) }],
-  ])("rejects %s", (_, changes) => {
-    expect(parseUserCard({ ...DEFAULT_USER_CARD, ...changes })).toBeNull();
+  it("takes the newest users by creation date, not by ID", () => {
+    expect(ids(selectUsers(users, { mode: "newest", count: 2 }))).toEqual([
+      1, 3,
+    ]);
+  });
+
+  it("sends no list for all users", () => {
+    expect(selectionQuery(users, { mode: "all" })).toEqual({});
+    expect(selectionQuery(users, { mode: "single", ids: [2] })).toEqual({
+      ids: "2",
+    });
   });
 });
 
@@ -64,15 +71,12 @@ describe("renderUserCards", () => {
     return pdf.match(/\/Type \/Page\b/g)?.length;
   };
 
-  it.each([
-    ["card", 2],
-    ["large", 2],
-  ] as const)("puts 11 users on the right pages (%s)", async (size, count) => {
+  it.each([10, 8, 6] as const)("puts %i cards on a page", async (perPage) => {
     const pdf = await renderUserCards(users, {
       ...DEFAULT_USER_CARD,
-      size,
+      perPage,
       background: true,
     });
-    expect(await pages(pdf)).toBe(count);
+    expect(await pages(pdf)).toBe(2);
   });
 });

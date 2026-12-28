@@ -1,6 +1,6 @@
 import { DEFAULT_USER_CARD } from "../../lib/labels/userCard";
 
-describe("User card editor", () => {
+describe("User card page", () => {
   beforeEach(() => {
     cy.visit("/reports");
     cy.get("[data-cy=user-labels-generate-button]").click();
@@ -8,37 +8,39 @@ describe("User card editor", () => {
     cy.get("[data-cy=user-card-preview]").should("be.visible");
   });
 
-  const choose = (row: number, column: number, label: RegExp) => {
-    cy.get(`[data-cy=user-card-cell-${row}-${column}]`).click();
-    cy.contains("[role=option]", label).click();
-  };
-
-  it("sends the chosen boxes to the PDF", () => {
-    choose(1, 0, /^Ausweisnummer$/);
+  const pdfUrl = () => {
     cy.window().then((win) => cy.stub(win, "open").as("open"));
     cy.get("[data-cy=user-card-print]").click();
-    cy.get("@open").should((stub: any) => {
-      const url = new URL(stub.firstCall.args[0], "http://localhost");
+    return cy.get("@open").then((stub: any) => {
+      return new URL(stub.firstCall.args[0], "http://localhost");
+    });
+  };
+
+  it("sends the chosen content to the PDF", () => {
+    cy.get("#user-card-id").click();
+    cy.get("[data-cy=user-card-per-page-6]").click();
+    pdfUrl().should((url: URL) => {
       expect(url.pathname).to.eq("/api/report/userlabels");
       const layout = JSON.parse(url.searchParams.get("layout")!);
-      expect(layout.cells[1][0]).to.eq("id");
+      expect(layout.lines).to.include("id");
+      expect(layout.perPage).to.eq(6);
     });
   });
 
-  it("does not print fields that are no rectangle", () => {
-    choose(1, 0, /^Schulname$/);
-    choose(2, 0, /^Name$/);
-    cy.get("[data-cy=user-card-invalid]").should("be.visible");
+  it("cannot create a PDF without a person", () => {
+    cy.get("[data-cy=user-card-who-single]").click();
     cy.get("[data-cy=user-card-print]").should("be.disabled");
   });
 
-  it("rejects an invalid layout", () => {
-    const layout = JSON.stringify({ ...DEFAULT_USER_CARD, size: "poster" });
-    cy.request({
-      url: `/api/report/userlabels?layout=${encodeURIComponent(layout)}`,
-      failOnStatusCode: false,
-    })
-      .its("status")
-      .should("eq", 400);
+  it("rejects an invalid card and invalid IDs", () => {
+    const layout = JSON.stringify({ ...DEFAULT_USER_CARD, perPage: 7 });
+    for (const query of [`layout=${encodeURIComponent(layout)}`, "ids=1,abc"]) {
+      cy.request({
+        url: `/api/report/userlabels?${query}`,
+        failOnStatusCode: false,
+      })
+        .its("status")
+        .should("eq", 400);
+    }
   });
 });

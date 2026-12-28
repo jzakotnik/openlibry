@@ -63,14 +63,25 @@ export default async function handle(
           layout = parsed;
         }
 
-        // Four different ways to call:
+        // Ways to call:
+        // - ids: comma separated list of user IDs (used by the card page)
         // - start & end: for last created users ordered by ID (with optional schoolGrade filter)
         // - startId & endId: for users in ID range (with optional schoolGrade filter)
         // - id: specific single user
         // - (no params): all users
         let printableUsers;
 
-        if ("start" in req.query || "schoolGrade" in req.query) {
+        if ("ids" in req.query) {
+          const ids = String(req.query.ids).split(",").map(parseIdParam);
+          if (ids.includes(null)) {
+            return res
+              .status(400)
+              .json({ data: 'ERROR: Invalid value for "ids"' });
+          }
+          const wanted = new Set(ids);
+          const users = (await getAllUsersOrderById(prisma)) ?? [];
+          printableUsers = users.filter((u) => wanted.has(u.id));
+        } else if ("start" in req.query || "schoolGrade" in req.query) {
           // Filter by school grade and/or slice by position
           const users =
             "schoolGrade" in req.query

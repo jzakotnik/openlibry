@@ -1,5 +1,5 @@
 /**
- * POST /api/labels/usercard — preview PDF of a card layout with a sample user
+ * POST /api/labels/usercard — preview: one full A4 page of sample cards
  *
  * The cards of real users come from GET /api/report/userlabels.
  */
@@ -33,7 +33,8 @@ export default async function handle(
       return res.status(400).json({ error: "Invalid user card layout" });
     }
 
-    const pdf = await renderUserCards([SAMPLE_USER], layout);
+    const samples = Array(layout.perPage).fill(SAMPLE_USER);
+    const pdf = await renderUserCards(samples, layout);
     res.writeHead(200, {
       "Content-Type": "application/pdf",
       "Content-Disposition": "inline",
