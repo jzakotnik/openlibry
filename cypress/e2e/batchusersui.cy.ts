@@ -145,6 +145,15 @@ describe("User list batch actions (UI)", () => {
       searchFor("Manyuser", 50);
 
       selectAll(55);
+
+      // the rest can be shown, and is already selected
+      cy.get("[data-cy=user_show_more_button]").click();
+      cy.get("[data-cy^=user_row_]").should("have.length", 55);
+      cy.get("[data-cy^=user_checkbox_][data-state=checked]").should(
+        "have.length",
+        55,
+      );
+      cy.get("[data-cy=user_show_more_button]").should("not.exist");
     });
 
     it("says in words what is selected", () => {

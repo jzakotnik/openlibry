@@ -31,6 +31,7 @@ interface UserAdminListProps {
   checked: Record<string, boolean>;
   setChecked: (checked: Record<string, boolean>) => void;
   renderLimit?: number;
+  onShowMore: () => void;
 }
 
 interface UserRental {
@@ -82,6 +83,7 @@ export default function UserAdminList({
   checked,
   setChecked,
   renderLimit,
+  onShowMore,
 }: UserAdminListProps) {
   const rentalCountByUser = rentals.reduce<Record<number, number>>(
     (acc, rental) => {
@@ -336,12 +338,22 @@ export default function UserAdminList({
       </Accordion>
 
       {renderLimit !== undefined && totalFilteredCount > renderLimit && (
-        <p className="mt-3 text-center text-sm text-muted-foreground">
-          {t("userAdminList.showingFirst", {
-            shown: renderLimit,
-            total: totalFilteredCount,
-          })}
-        </p>
+        <div className="mt-3 flex flex-col items-center gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t("userAdminList.showingFirst", {
+              shown: renderLimit,
+              total: totalFilteredCount,
+            })}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onShowMore}
+            data-cy="user_show_more_button"
+          >
+            {t("userAdminList.showMore")}
+          </Button>
+        </div>
       )}
     </>
   );

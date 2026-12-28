@@ -17,7 +17,8 @@ import { useRouter } from "next/router";
 import { ChangeEvent, useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-const USER_RENDER_LIMIT = 50;
+/** Rows drawn at first, and added by each "show more" */
+const USER_PAGE_SIZE = 50;
 
 interface UsersPageProps {
   users: UserType[];
@@ -37,6 +38,8 @@ export default function UsersPage({
   const [showNewUserDialog, setShowNewUserDialog] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
+  const [renderLimit, setRenderLimit] = useState(USER_PAGE_SIZE);
+
   const router = useRouter();
 
   // NOTE: "fällig?" and "klasse?" are NOT display strings, they are
@@ -51,7 +54,7 @@ export default function UsersPage({
       .join(" ");
   }, [searchText, onlyOverdue, grade]);
 
-  // All matches, not only the USER_RENDER_LIMIT rows that are drawn
+  // All matches, not only the rows that are drawn
   const filteredUsers = useMemo(
     () => filterUsers(users, combinedSearchString, rentals, false)[0],
     [users, combinedSearchString, rentals],
@@ -61,6 +64,7 @@ export default function UsersPage({
   const [prevFilteredUsers, setPrevFilteredUsers] = useState(filteredUsers);
   if (filteredUsers !== prevFilteredUsers) {
     setPrevFilteredUsers(filteredUsers);
+    setRenderLimit(USER_PAGE_SIZE);
     setChecked(keepListedUsersChecked(checked, filteredUsers));
   }
 
@@ -217,7 +221,8 @@ export default function UsersPage({
               searchString={combinedSearchString}
               checked={checked}
               setChecked={setChecked}
-              renderLimit={USER_RENDER_LIMIT}
+              renderLimit={renderLimit}
+              onShowMore={() => setRenderLimit((n) => n + USER_PAGE_SIZE)}
             />
           </div>
         </div>
