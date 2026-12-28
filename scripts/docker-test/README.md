@@ -41,8 +41,9 @@ It also runs on a 64-bit Raspberry Pi with Raspberry Pi OS.
 | `wrong-url`    | `NEXTAUTH_URL` left at `localhost`, opened by IP                      |
 
 The compose file and the nginx config are read from the guides, so a guide
-that no longer works fails the test. Docker Desktop (Windows, macOS) shares
-folders differently from Linux; run the test there by hand if in doubt.
+that no longer works fails the test. CI runs on Linux only. Docker Desktop
+(Windows, macOS) shares folders differently, so run it there by hand before a
+release.
 
 ## Check a running installation
 

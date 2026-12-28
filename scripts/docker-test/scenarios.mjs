@@ -129,13 +129,18 @@ export async function composeOnly(inst, ok) {
   const context = await newContext(address());
   inst.compose("up", "-d");
 
-  // Docker Desktop makes every bind mount writable, so only Linux has this.
-  if (process.platform === "linux") {
-    await waitFor("the hint about folder permissions",
-      () => inst.logs().includes("database folder is not writable"));
-    ok("unwritable folders are explained in the log");
-    inst.asRoot("chown -R 1000:1000 database images");
+  // Folders Docker creates itself are not writable for the app, on Linux and on
+  // macOS. Docker Desktop on Windows makes every bind mount writable.
+  if (process.platform !== "win32") {
+    let fix;
+    await waitFor("the hint about folder permissions", () => {
+      fix = inst.logs().match(/docker compose run .*/)?.[0];
+      return fix;
+    });
+    // exactly what the log tells the user to do
+    inst.run(fix);
     inst.compose("up", "-d", "--force-recreate");
+    ok("unwritable folders are explained, and the printed command fixes them");
   }
 
   await started(context);

@@ -24,6 +24,9 @@ mkdir -p /app/database
 # runs as an unprivileged user. Say how to fix it instead of failing in Prisma.
 # Try to write instead of reading the permissions (test -w): on shared folders,
 # as with Docker Desktop, the permissions shown need not match what works.
+# Runs chown inside a container, so it needs no sudo and also works on macOS.
+FIX_OWNER="docker compose run --rm --user root --entrypoint chown openlibry -R $(id -u):$(id -g) /app/database /app/images"
+
 can_write_dir() {
   probe="$1/.write-test-$$"
   ( : > "$probe" ) 2>/dev/null && rm -f "$probe"
@@ -31,8 +34,8 @@ can_write_dir() {
 if ! can_write_dir /app/database ||
   { [ -f "$DB_PATH" ] && ! ( : >> "$DB_PATH" ) 2>/dev/null; }; then
   echo "ERROR: The database folder is not writable for user $(id -u)."
-  echo "Run this on the Docker host, next to your docker-compose.yml:"
-  echo "  sudo chown -R $(id -u):$(id -g) database images"
+  echo "Run this next to your docker-compose.yml, then start again:"
+  echo "  $FIX_OWNER"
   exit 1
 fi
 
@@ -40,7 +43,8 @@ fi
 IMAGE_DIR="${COVERIMAGE_FILESTORAGE_PATH:-}"
 if [ -n "$IMAGE_DIR" ] && [ -d "$IMAGE_DIR" ] && ! can_write_dir "$IMAGE_DIR"; then
   echo "WARNING: $IMAGE_DIR is not writable for user $(id -u): uploading covers and photos will fail."
-  echo "Run this on the Docker host: sudo chown -R $(id -u):$(id -g) images"
+  echo "Run this next to your docker-compose.yml:"
+  echo "  $FIX_OWNER"
 fi
 
 if [ ! -f "$DB_PATH" ]; then
