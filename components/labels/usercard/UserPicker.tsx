@@ -6,6 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { t } from "@/lib/i18n";
 import type { CardSelection, CardUser } from "@/lib/labels/userCardSelection";
 import { useState } from "react";
@@ -77,28 +84,35 @@ export default function UserPicker({
         ))}
       </div>
 
-      {selection.mode === "class" && (
-        <div className="flex flex-wrap gap-2">
-          {classes.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              {t("userCardEditor.noClasses")}
-            </p>
-          )}
-          {classes.map((schoolGrade) => (
-            <Button
-              key={schoolGrade}
-              size="sm"
-              variant={
-                selection.schoolGrade === schoolGrade ? "secondary" : "ghost"
-              }
-              aria-pressed={selection.schoolGrade === schoolGrade}
-              onClick={() => onChange({ mode: "class", schoolGrade })}
+      {selection.mode === "class" &&
+        (classes.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t("userCardEditor.noClasses")}
+          </p>
+        ) : (
+          <Select
+            value={selection.schoolGrade}
+            onValueChange={(schoolGrade) =>
+              onChange({ mode: "class", schoolGrade })
+            }
+          >
+            <SelectTrigger
+              className="w-full"
+              aria-label={t("userCardEditor.who.class")}
+              data-cy="user-card-class"
             >
-              {schoolGrade}
-            </Button>
-          ))}
-        </div>
-      )}
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {classes.map((schoolGrade) => (
+                <SelectItem key={schoolGrade} value={schoolGrade}>
+                  {schoolGrade} (
+                  {users.filter((u) => u.schoolGrade === schoolGrade).length})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ))}
 
       {selection.mode === "newest" && (
         <div className="flex items-center gap-2">

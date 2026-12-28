@@ -38,6 +38,15 @@ describe("User card page", () => {
     });
   });
 
+  it("selects a class from the dropdown", () => {
+    cy.get("[data-cy=user-card-who-class]").click();
+    cy.get("[data-cy=user-card-class]").click();
+    cy.get("[role=option]").last().click();
+    pdfUrl().should((url: URL) => {
+      expect(url.searchParams.get("ids")).to.match(/^\d+(,\d+)*$/);
+    });
+  });
+
   it("cannot create a PDF without a person", () => {
     cy.get("[data-cy=user-card-who-single]").click();
     cy.get("[data-cy=user-card-print]").should("be.disabled");
