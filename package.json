@@ -2,6 +2,9 @@
   "name": "openlibry",
   "version": "1.13.0",
   "private": false,
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:https": "next dev --turbopack --experimental-https --hostname 0.0.0.0",
