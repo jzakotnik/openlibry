@@ -226,6 +226,9 @@ export const en: Dictionary = {
       "This user still has {count} books on loan. Deleting the user will mark those books as lost.",
   },
   bookEditForm: {
+    aiSuggestTags: "Suggest keywords with AI",
+    aiTagsNone: "No new suggestions found",
+    aiTagsError: "AI suggestion failed",
     save: "Save",
     saving: "Saving...",
     saveTitleNew: "Create and save book",
