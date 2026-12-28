@@ -1,5 +1,10 @@
 import { BookType } from "@/entities/BookType";
-import { deleteBook, getBook, updateBook } from "@/entities/book";
+import {
+  BorrowerError,
+  deleteBook,
+  getBook,
+  updateBook,
+} from "@/entities/book";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { prisma } from "@/entities/db";
@@ -109,6 +114,9 @@ export default async function handle(
           },
           "Failed to update book"
         );
+        if (error instanceof BorrowerError) {
+          return res.status(400).json({ message: error.message });
+        }
         res
           .status(400)
           .json({ message: "Fehler beim Speichern / Update: " + error });

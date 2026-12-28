@@ -8,12 +8,15 @@ import { ArrowLeft, ImagePlus, Loader2, Save, Search } from "lucide-react";
 import { AntolinResultType } from "@/entities/AntolinResultsType";
 import { BookType } from "@/entities/BookType";
 import { isIsbnLike } from "@/lib/isbn-services/types";
+import { UserType } from "@/entities/UserType";
 import { t } from "@/lib/i18n";
+import { dueDayFromToday, today } from "@/lib/utils/dateutils";
 import React from "react";
 import { toast } from "sonner";
 import HoldButton from "../layout/HoldButton";
 import AntolinBadge from "./edit/AntolinBadge";
 import BookBarcode from "./edit/BookBarcode";
+import BookBorrowerField from "./edit/BookBorrowerField";
 import BookCoverImage from "./edit/BookCoverImage";
 import BookDateField from "./edit/BookDateField";
 import BookField from "./edit/BookField";
@@ -51,6 +54,12 @@ type BookEditFormPropType = {
   autofillAttempted?: boolean;
   onAutoFill?: (isbn: string) => Promise<void>;
   isAutoFilling?: boolean;
+  /** For saved books only: what is needed to record who has the book. */
+  lending?: {
+    users: UserType[];
+    savedBook: BookType;
+    rentalDays: number;
+  };
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -137,6 +146,7 @@ export default function BookEditForm({
   autofillAttempted = false,
   onAutoFill,
   isAutoFilling: externalIsAutoFilling,
+  lending,
 }: BookEditFormPropType) {
   const [editable] = useState(true);
   const [loadingImage, setLoadingImage] = useState(1);
@@ -240,6 +250,32 @@ export default function BookEditForm({
       setFetchingCover(false);
     }
   }, [book.isbn, book.id]);
+
+  // Choosing "rented" prefills a new loan; leaving it again before saving
+  // restores what was there before.
+  const handleStatusChange = (changed: BookType) => {
+    const saved = lending?.savedBook;
+    if (!saved || saved.rentalStatus === "rented") {
+      setBookData(changed);
+    } else if (changed.rentalStatus === "rented") {
+      setBookData({
+        ...changed,
+        rentedDate: today(),
+        dueDate: dueDayFromToday(lending.rentalDays),
+        renewalCount: 0,
+      });
+    } else if (book.rentalStatus === "rented") {
+      setBookData({
+        ...changed,
+        rentedDate: saved.rentedDate,
+        dueDate: saved.dueDate,
+        renewalCount: saved.renewalCount,
+        userId: saved.userId,
+      });
+    } else {
+      setBookData(changed);
+    }
+  };
 
   const handleCameraDetected = useCallback(
     (isbn: string) => {
@@ -516,10 +552,14 @@ export default function BookEditForm({
               <BookSelect
                 fieldType="rentalStatus"
                 editable={editable}
-                setBookData={setBookData}
+                setBookData={handleStatusChange}
                 book={book}
                 label={t("bookEditForm.statusLabel")}
-                options={rentalStatusOptions}
+                options={
+                  lending
+                    ? rentalStatusOptions
+                    : rentalStatusOptions.filter((o) => o.value !== "rented")
+                }
               />
             </div>
             <div>
@@ -532,6 +572,16 @@ export default function BookEditForm({
                 options={renewalCountOptions}
               />
             </div>
+            {lending && book.rentalStatus === "rented" && (
+              <div className="sm:col-span-2">
+                <BookBorrowerField
+                  users={lending.users}
+                  savedBook={lending.savedBook}
+                  book={book}
+                  setBookData={setBookData}
+                />
+              </div>
+            )}
             <div>
               <BookDateField
                 fieldType="rentedDate"

@@ -295,6 +295,12 @@ allStatuses.forEach((value) => {
 
       cy.intercept("PUT", "/api/book/*").as(`save_${value}`);
       selectOption("book-rentalStatus-select", value);
+      if (value === "rented") {
+        // a lent book needs a borrower
+        cy.get("[data-cy=book-borrower-search]").type("a");
+        cy.get("[data-cy^=book-borrower-option-]").first().click();
+        cy.get("[data-cy=book-borrower-name]").should("be.visible");
+      }
 
       cy.get("[data-cy=save-book-button]").click();
       cy.wait(`@save_${value}`, { timeout: 10000 }).then((interception) => {

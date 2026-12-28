@@ -1,5 +1,7 @@
 import { prisma } from "@/entities/db";
 import { addDays, today, toStoredDay } from "@/lib/utils/dateutils";
+import newBook from "@/pages/api/book";
+import bookById from "@/pages/api/book/[id]";
 import health from "@/pages/api/health";
 import importBooks from "@/pages/api/import";
 import reminder from "@/pages/api/report/reminder";
@@ -119,5 +121,85 @@ describe("import", () => {
     const res = await run(row(1), row(2, "2026-03-05", "bald"));
     expect(res.statusCode).not.toBe(200);
     expect(await prisma.book.count()).toBe(0);
+  });
+});
+
+describe("borrower on the book edit page", () => {
+  let bookId: number;
+  const save = (changes: object) =>
+    call(bookById, {
+      method: "PUT",
+      query: { id: String(bookId) },
+      body: { title: "T", author: "A", renewalCount: 0, ...changes },
+    });
+  const saved = () => prisma.book.findUnique({ where: { id: bookId } });
+
+  beforeEach(async () => {
+    await prisma.user.create({
+      data: { id: 2, firstName: "Ina", lastName: "Alt", active: false },
+    });
+    const book = await prisma.book.create({
+      data: { title: "T", author: "A", renewalCount: 0 },
+    });
+    bookId = book.id;
+  });
+
+  it("rejects lending a book to nobody", async () => {
+    const res = await save({ rentalStatus: "rented" });
+    expect(res.statusCode).toBe(400);
+    expect((await saved())!.rentalStatus).toBe("available");
+  });
+
+  it("rejects inactive and unknown users", async () => {
+    for (const userId of [2, 99]) {
+      const res = await save({ rentalStatus: "rented", userId });
+      expect(res.statusCode).toBe(400);
+    }
+    expect((await saved())!.userId).toBeNull();
+  });
+
+  it("lends the book to the chosen person", async () => {
+    const dueDate = stored(7);
+    const res = await save({ rentalStatus: "rented", userId: 1, dueDate });
+    expect(res.statusCode).toBe(200);
+    expect(await saved()).toMatchObject({ rentalStatus: "rented", userId: 1 });
+    expect((await saved())!.dueDate!.toISOString()).toBe(dueDate);
+  });
+
+  it("keeps the borrower when other fields are edited", async () => {
+    await save({ rentalStatus: "rented", userId: 1 });
+    await save({ rentalStatus: "rented", title: "New title" });
+    expect(await saved()).toMatchObject({ title: "New title", userId: 1 });
+  });
+
+  it("treats setting a lent book to available as a return", async () => {
+    await save({ rentalStatus: "rented", userId: 1, dueDate: stored(7) });
+    await save({
+      rentalStatus: "available",
+      dueDate: stored(7),
+      renewalCount: 2,
+    });
+    expect(await saved()).toMatchObject({
+      userId: null,
+      dueDate: null,
+      renewalCount: 0,
+    });
+  });
+
+  it("keeps old records without a borrower editable", async () => {
+    await prisma.book.update({
+      where: { id: bookId },
+      data: { rentalStatus: "rented" },
+    });
+    const res = await save({ rentalStatus: "rented", title: "New title" });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("rejects a new book that is already lent out", async () => {
+    const res = await call(newBook, {
+      method: "POST",
+      body: { title: "N", author: "A", rentalStatus: "rented" },
+    });
+    expect(res.statusCode).toBe(400);
   });
 });

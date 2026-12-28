@@ -1,6 +1,7 @@
 import { BookType } from "@/entities/BookType";
 import { addBook, getAllBooks } from "@/entities/book";
 import { prisma } from "@/entities/db";
+import { t } from "@/lib/i18n";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -16,6 +17,12 @@ export default async function handler(
   switch (req.method) {
     case "POST": {
       const book = req.body as BookType;
+      // a new book has no borrower yet, lending goes through the rental API
+      if (book.rentalStatus === "rented") {
+        return res.status(400).json({
+          result: t("bookEditForm.borrowerRequired"),
+        });
+      }
       try {
         const result = (await addBook(prisma, book)) as BookType;
 

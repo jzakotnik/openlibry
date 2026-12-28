@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { dueDayFromToday, today, toStoredDay } from "@/lib/utils/dateutils";
 import { BookType } from "@/entities/BookType";
 import { getRentalConfig } from "@/lib/config/rentalConfig";
@@ -269,6 +270,9 @@ export async function addBook(client: PrismaClient, book: BookType) {
   }
 }
 
+/** The update would leave the book lent out to nobody, or to the wrong person. */
+export class BorrowerError extends Error {}
+
 export async function updateBook(
   client: PrismaClient,
   id: number,
@@ -282,8 +286,36 @@ export async function updateBook(
     },
     "Updating book",
   );
-  const { id: _id, userId: _userId, ...bookData } = normalizeIsbn(book); //apparently in prisma 7, the id should not be included in the data itself
+  //apparently in prisma 7, the id should not be included in the data itself
+  const { id: _id, userId: requestedUserId, ...bookData } = normalizeIsbn(book);
   try {
+    const current = await client.book.findUnique({
+      where: { id },
+      select: { userId: true, rentalStatus: true },
+    });
+
+    // Who has the book can only be set while it is "rented", and a book must
+    // not become "rented" without a borrower. Older records that already are
+    // lent to nobody stay editable.
+    let borrower = null;
+    if (bookData.rentalStatus === "rented") {
+      const borrowerId = requestedUserId ?? current?.userId;
+      if (!borrowerId && current?.rentalStatus !== "rented") {
+        throw new BorrowerError(t("bookEditForm.borrowerRequired"));
+      }
+      if (borrowerId && borrowerId !== current?.userId) {
+        borrower = await getUser(client, borrowerId);
+        if (!borrower?.active) {
+          throw new BorrowerError(t("bookEditForm.borrowerUnavailable"));
+        }
+      }
+    }
+
+    // setting a lent book back to "available" is a return, see returnBook
+    const isReturn =
+      current?.rentalStatus === "rented" &&
+      bookData.rentalStatus === "available";
+
     await addAudit(
       client,
       "Update book",
@@ -298,9 +330,27 @@ export async function updateBook(
         where: {
           id,
         },
-        data: { ...bookData },
+        data: {
+          ...bookData,
+          ...(borrower && { userId: borrower.id }),
+          ...(isReturn && {
+            renewalCount: 0,
+            dueDate: null,
+            rentedDate: toStoredDay(today())!,
+          }),
+        },
       }),
     );
+
+    if (borrower) {
+      await addAudit(
+        client,
+        "Rent book",
+        `User id: ${borrower.id} ${borrower.firstName} ${borrower.lastName}, Book id: ${id}, book title: ${book.title}`,
+        id,
+        borrower.id,
+      );
+    }
 
     // Invariant: a book may only stay connected to a user while it's
     // actually "rented". If the status is being changed to anything else
@@ -308,11 +358,6 @@ export async function updateBook(
     // otherwise the book keeps a dangling userId and gets cascade-deleted
     // if that user is later removed, even though it's no longer their book.
     if (bookData.rentalStatus !== "rented") {
-      const current = await client.book.findUnique({
-        where: { id },
-        select: { userId: true },
-      });
-
       if (current?.userId) {
         transaction.push(
           client.user.update({
