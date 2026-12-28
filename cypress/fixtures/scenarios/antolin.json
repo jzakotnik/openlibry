@@ -1,0 +1,28 @@
+{
+  "_comment": "Books for antolin.cy.ts. The Antolin list itself is written by the spec; 9783551551672 is in it, in the list as ISBN-13 and here as hyphenated ISBN-10.",
+  "books": [
+    {
+      "_label": "antolinListed",
+      "title": "Antolin gelistet",
+      "author": "Cypress Test",
+      "isbn": "3-551-55167-7",
+      "rentalStatus": "available",
+      "renewalCount": 0
+    },
+    {
+      "_label": "antolinUnlisted",
+      "title": "Antolin nicht gelistet",
+      "author": "Cypress Test",
+      "isbn": "9783000000003",
+      "rentalStatus": "available",
+      "renewalCount": 0
+    },
+    {
+      "_label": "antolinNoIsbn",
+      "title": "Antolin ohne ISBN",
+      "author": "Cypress Test",
+      "rentalStatus": "available",
+      "renewalCount": 0
+    }
+  ]
+}

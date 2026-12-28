@@ -204,6 +204,8 @@ async function assertServerUsesTestDb(
   }
 }
 
+const ANTOLIN_LIST = "database/custom/antolin/antolingesamt.csv";
+
 // ── Config ───────────────────────────────────────────────────────────────────
 
 export default defineConfig({
@@ -586,6 +588,28 @@ export default defineConfig({
           };
           console.log("📊 Database state:", state);
           return state;
+        },
+
+        // ── Antolin list ─────────────────────────────────────────────
+        // Written where the app looks first. A list that is already there
+        // (a developer's real one) is moved aside and put back afterwards.
+        installAntolinList(content: string) {
+          const file = path.join(__dirname, ANTOLIN_LIST);
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          if (fs.existsSync(file) && !fs.existsSync(`${file}.bak`)) {
+            fs.renameSync(file, `${file}.bak`);
+          }
+          fs.writeFileSync(file, content, "latin1");
+          return null;
+        },
+
+        restoreAntolinList() {
+          const file = path.join(__dirname, ANTOLIN_LIST);
+          fs.rmSync(file, { force: true });
+          if (fs.existsSync(`${file}.bak`)) {
+            fs.renameSync(`${file}.bak`, file);
+          }
+          return null;
         },
 
         async deleteFile(filePath: string) {
