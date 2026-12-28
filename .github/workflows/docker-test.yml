@@ -1,0 +1,61 @@
+name: Docker installation test
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker-entrypoint.sh
+      - docker-compose.yml
+      - next.config.js
+      - proxy.ts
+      - pages/api/auth/**
+      - pages/auth/**
+      - prisma/**
+      - .env_example
+      - doc/mkdocs/docs/installation/**
+      - scripts/docker-test/**
+      - .github/workflows/docker-test.yml
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker-entrypoint.sh
+      - docker-compose.yml
+      - next.config.js
+      - proxy.ts
+      - pages/api/auth/**
+      - pages/auth/**
+      - prisma/**
+      - .env_example
+      - doc/mkdocs/docs/installation/**
+      - scripts/docker-test/**
+      - .github/workflows/docker-test.yml
+  workflow_dispatch:
+
+concurrency:
+  group: docker-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the test tools
+        working-directory: scripts/docker-test
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Test the installation
+        working-directory: scripts/docker-test
+        run: npm test

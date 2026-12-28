@@ -1,0 +1,12 @@
+{
+  "name": "openlibry-docker-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}
