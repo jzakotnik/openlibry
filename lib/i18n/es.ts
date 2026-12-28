@@ -314,6 +314,9 @@ export const es: Dictionary = {
   },
   batchScan: {
     toastIsbnRequired: "Introduce un ISBN válido",
+    aiSuggestAll: "Palabras clave IA ({count})",
+    toastAiTagsAdded: "Palabras clave añadidas con IA: {count} de {total}",
+    toastAiTagsFailed: "Error en la sugerencia de IA: {count} de {total}",
   },
   bookSelect: {
     renewalNone: "No renovado",

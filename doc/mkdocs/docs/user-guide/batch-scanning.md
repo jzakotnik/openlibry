@@ -59,6 +59,14 @@ Sie können die Daten vor dem Speichern anpassen:
 - Fehlende Informationen können manuell ergänzt werden
 - Nicht gefundene Bücher können manuell erfasst werden
 
+Bei den Schlagwörtern zeigt die Farbe, ob ein Schlagwort in Ihrer Bibliothek schon vorkommt (grün) oder neu dazukommt (blau). So fallen Schreibvarianten vor dem Import auf.
+
+#### Schlagwörter mit KI vorschlagen
+
+Ist ein `ANTHROPIC_API_KEY` eingerichtet, erscheint über der Liste die Schaltfläche **KI-Schlagwörter** mit der Anzahl der Bücher, die noch keine Vorschläge haben. Sie holt für alle Bücher mit Titel auf einmal Vorschläge und trägt sie in die Liste ein. In die Datenbank kommen sie erst mit dem Import, bis dahin können Sie jedes Schlagwort entfernen oder ergänzen. Bücher, die schon Vorschläge bekommen haben, werden bei einem weiteren Klick übersprungen.
+
+Dabei gehen Titel, Untertitel, Autor, Zusammenfassung und die Schlagwörter der Bibliothek an Anthropic, aber keine Nutzerdaten. Mehr dazu unter [Umgebungsvariablen](../configuration/environment-variables.md).
+
 ### Schritt 4: Bücher speichern
 
 1. Überprüfen Sie alle Einträge

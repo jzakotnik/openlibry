@@ -317,6 +317,9 @@ export const de = {
   },
   batchScan: {
     toastIsbnRequired: "Bitte eine gültige ISBN eingeben",
+    aiSuggestAll: "KI-Schlagwörter ({count})",
+    toastAiTagsAdded: "KI-Schlagwörter ergänzt: {count} von {total}",
+    toastAiTagsFailed: "KI-Vorschlag fehlgeschlagen: {count} von {total}",
   },
   bookSelect: {
     renewalNone: "Nicht verlängert",

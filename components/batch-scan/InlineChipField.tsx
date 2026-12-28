@@ -7,14 +7,12 @@ export function InlineChipField({
   onChange,
   placeholder,
   type = "text",
-  formatDisplay,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
-  formatDisplay?: (v: string) => string;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -93,7 +91,7 @@ export function InlineChipField({
           {label}:
         </span>
         <span className="font-medium truncate max-w-[140px]">
-          {formatDisplay ? formatDisplay(value) : value}
+          {value}
         </span>
         <Pencil className="size-2.5 text-muted-foreground/0 group-hover:text-blue-500 transition-colors shrink-0" />
       </button>

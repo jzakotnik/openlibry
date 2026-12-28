@@ -14,4 +14,6 @@ export interface ScannedEntry {
   coverBlob?: Blob;
   coverSource?: string;
   quantity: number;
+  /** The AI has already suggested keywords for this entry. */
+  aiTagged?: boolean;
 }
