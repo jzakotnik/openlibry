@@ -44,7 +44,11 @@ describe("findAntolinByIsbn", () => {
     mkdirSync(csvPath(), { recursive: true });
     writeFileSync(
       path.join(csvPath(), "antolingesamt.csv"),
-      '"Autor";"Titel";"ISBN";"Klasse"\n"Rowling";"Harry Potter";"3-551-55167-7";"4"\n',
+      [
+        '"Titel";"ISBN";"Klasse";"wie oft gelesen"',
+        '"Harry Potter, Kapitel 1";"3-551-55167-7";"6";"80"',
+        '"Harry Potter";"3-551-55167-7";"4";"500"',
+      ].join("\n"),
       "latin1",
     );
 

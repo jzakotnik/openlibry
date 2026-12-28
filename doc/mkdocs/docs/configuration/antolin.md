@@ -18,11 +18,11 @@ OpenLibry kann Bücher mit Antolin-Informationen anreichern:
 
 ### 1. Antolin-Daten besorgen
 
-Der Westermann Verlag stellt eine CSV-Datei mit allen Antolin-Büchern bereit:
-
-1. Kontaktiere Westermann/Antolin
-2. Frage nach dem Download-Link für die Gesamtliste
-3. Lade die CSV-Datei herunter
+Der Westermann Verlag stellt die Gesamtliste auf der Seite
+[Titel-Listen](https://antolin.westermann.de/all/info/titel-listen.jsp) bereit.
+Lade dort die Datei `antolingesamt.csv` herunter. `antolingesamt-utf8.csv`
+funktioniert ebenfalls (unter dem Namen `antolingesamt.csv` speichern) und
+enthielt im Dezember 2026 etwas mehr Titel.
 
 ### 2. Datei einbinden
 
@@ -41,7 +41,8 @@ bisherige Ort `public/antolin/` wird weiterhin gelesen.
 
 Öffne ein Buch. Steht seine ISBN in der Antolin-Liste, erscheint oben rechts auf
 dem Cover ein Antolin-Zeichen. Fährst du mit der Maus darüber, siehst du die
-Klassenstufe (sofern in der Liste angegeben).
+Klassenstufe (sofern in der Liste angegeben). Gibt es zu einer ISBN mehrere
+Quiz, zählt die Klassenstufe des meistgelesenen.
 
 ## Matching
 
