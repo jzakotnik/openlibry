@@ -12,7 +12,7 @@ import { t } from "@/lib/i18n";
 import React from "react";
 import { toast } from "sonner";
 import HoldButton from "../layout/HoldButton";
-import BookAntolinDialog from "./edit/BookAntolinDialog";
+import AntolinBadge from "./edit/AntolinBadge";
 import BookBarcode from "./edit/BookBarcode";
 import BookCoverImage from "./edit/BookCoverImage";
 import BookDateField from "./edit/BookDateField";
@@ -140,7 +140,6 @@ export default function BookEditForm({
 }: BookEditFormPropType) {
   const [editable] = useState(true);
   const [loadingImage, setLoadingImage] = useState(1);
-  const [antolinDetailsDialog, setAntolinDetailsDialog] = useState(false);
   const [fetchingCover, setFetchingCover] = useState(false);
   const [internalIsAutoFilling, setInternalIsAutoFilling] = useState(false);
   // Lets the scanner callback read the current book without changing identity,
@@ -242,8 +241,6 @@ export default function BookEditForm({
     }
   }, [book.isbn, book.id]);
 
-  const handleAntolinClick = () => setAntolinDetailsDialog(true);
-
   const handleCameraDetected = useCallback(
     (isbn: string) => {
       setBookData({ ...bookRef.current, isbn });
@@ -303,42 +300,6 @@ export default function BookEditForm({
     );
   };
 
-  const AntolinResult = () => {
-    if (isNewBook && !book.id) return null;
-
-    if (!antolinResults) {
-      return (
-        <span className="text-xs text-muted-foreground">
-          {t("bookEditForm.antolinPlaceholder")}
-        </span>
-      );
-    }
-
-    let resultString = t("bookEditForm.antolinPlaceholder");
-    if (antolinResults.foundNumber > 1) {
-      resultString = t("bookEditForm.antolinManyFound", {
-        count: antolinResults.foundNumber,
-      });
-    } else if (antolinResults.foundNumber === 0) {
-      resultString = t("bookEditForm.antolinNoneFound");
-    } else if (antolinResults.foundNumber === 1) {
-      resultString = t("bookEditForm.antolinOneFound");
-    }
-
-    return (
-      <span className="text-xs text-muted-foreground">
-        {t("bookEditForm.antolinLabel")}
-        <button
-          onClick={handleAntolinClick}
-          className="ml-1 text-info hover:text-info/80 underline underline-offset-2 cursor-pointer"
-          tabIndex={0}
-        >
-          {resultString}
-        </button>
-      </span>
-    );
-  };
-
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
@@ -346,12 +307,6 @@ export default function BookEditForm({
       className="mt-8 bg-card rounded-2xl shadow-sm border border-border px-4 sm:px-6 lg:px-8 py-6"
       data-cy="book-edit-form"
     >
-      <BookAntolinDialog
-        open={antolinDetailsDialog}
-        setOpen={setAntolinDetailsDialog}
-        antolinBooks={antolinResults}
-      />
-
       {/* ── Action Buttons ─────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 justify-center sm:justify-start pb-2">
         {editable && (
@@ -486,7 +441,6 @@ export default function BookEditForm({
                 book={book}
                 topics={topics}
               />
-              <AntolinResult />
             </div>
             <div className="sm:col-span-2">
               <BookField
@@ -676,7 +630,12 @@ export default function BookEditForm({
 
         {/* ── Right: Cover image & barcode ───────────────────────────── */}
         <div className="flex flex-col items-center gap-4 lg:w-[220px] shrink-0">
-          {CoverImage()}
+          <div className="relative">
+            {CoverImage()}
+            {antolinResults?.listed && (
+              <AntolinBadge grade={antolinResults.grade} />
+            )}
+          </div>
 
           {!isNewBook && (
             <BookImageUploadButton
