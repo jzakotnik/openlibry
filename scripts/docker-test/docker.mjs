@@ -6,7 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REPO = fileURLToPath(new URL("../../", import.meta.url));
-export const IMAGE = process.env.IMAGE ?? "jzakotnik/openlibry:latest";
+const OWN_BUILD = "openlibry:test";
+export const IMAGE = process.env.IMAGE || OWN_BUILD;
 export const PORT = Number(process.env.PORT ?? 3300);
 export const HTTPS_PORT = Number(process.env.HTTPS_PORT ?? 3443);
 
@@ -30,21 +31,24 @@ function docker(args) {
   });
 }
 
-/** Without the image every scenario, and its clean-up, fails obscurely. */
-export function assertImageExists() {
-  for (const args of [["image", "inspect", IMAGE], ["pull", IMAGE]]) {
-    try {
-      docker(args);
-      return;
-    } catch {
-      // not there locally: try to pull it
-    }
+/**
+ * Builds the checked-out code, unless IMAGE names another image. Run again it
+ * takes seconds, because Docker reuses the layers that did not change.
+ */
+export function prepareImage() {
+  if (!process.env.IMAGE) return build();
+  try {
+    docker(["image", "inspect", IMAGE]);
+  } catch {
+    // not on this machine yet
+    if (IMAGE === OWN_BUILD) return build();
+    execFileSync("docker", ["pull", IMAGE], { stdio: "inherit" });
   }
-  console.error(
-    `Image "${IMAGE}" is not on this machine and cannot be pulled.\n` +
-      `Build it in this folder: docker build -t ${IMAGE} ../..`,
-  );
-  process.exit(1);
+}
+
+function build() {
+  console.log(`Building ${IMAGE} from this checkout, this can take a while ...`);
+  execFileSync("docker", ["build", "-t", IMAGE, REPO], { stdio: "inherit" });
 }
 
 export function createInstallation(name) {
@@ -83,7 +87,7 @@ export function adaptCompose(yaml) {
     .replace(/^\s*container_name: .*\n/m, "");
 }
 
-export async function waitFor(what, check, seconds = 90) {
+export async function waitFor(what, check, seconds = 300) {
   const end = Date.now() + seconds * 1000;
   let last;
   while (Date.now() < end) {

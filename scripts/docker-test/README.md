@@ -16,10 +16,9 @@ Needs Node 22 or newer, Docker with the compose plugin, and `openssl`.
 cd scripts/docker-test
 npm ci
 npx playwright install --with-deps chromium
-npm test                          # the published :latest image
-docker build -t openlibry:test ../..
-IMAGE=openlibry:test npm test     # your own build
+npm test                          # builds this checkout and tests it
 npm test -- guide https           # only some scenarios
+IMAGE=jzakotnik/openlibry:latest npm test   # test a published image
 ```
 
 Each scenario gets its own temporary folder and compose project, so an

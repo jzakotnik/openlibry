@@ -53,11 +53,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Build the image
-        run: docker build -t openlibry:test .
       - name: Install the test tools
         working-directory: scripts/docker-test
         run: npm ci && npx playwright install --with-deps chromium
       - name: Test the installation
         working-directory: scripts/docker-test
-        run: IMAGE=openlibry:test npm test
+        run: npm test

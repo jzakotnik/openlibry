@@ -1,10 +1,10 @@
 // Installs OpenLibry with Docker the way users do and tests it over the network.
 //   npm test                 all scenarios
 //   npm test -- guide https  only these
-//   IMAGE=openlibry:test npm test
+//   IMAGE=jzakotnik/openlibry:latest npm test   another image than this checkout
 import assert from "node:assert/strict";
 import { closeBrowser } from "./browser.mjs";
-import { assertImageExists, createInstallation, IMAGE } from "./docker.mjs";
+import { createInstallation, IMAGE, prepareImage } from "./docker.mjs";
 import * as scenarios from "./scenarios.mjs";
 
 const wanted = process.argv.slice(2);
@@ -19,7 +19,7 @@ const all = {
 const unknown = wanted.filter((name) => !all[name]);
 assert.deepEqual(unknown, [], `Unknown scenario. Known: ${Object.keys(all)}`);
 
-assertImageExists();
+prepareImage();
 console.log(`Image under test: ${IMAGE}`);
 const failed = [];
 for (const [name, scenario] of Object.entries(all)) {
