@@ -48,7 +48,10 @@ describe("User list batch actions (UI)", () => {
   const selectUser = (lastName: string) =>
     cy.get(`[data-cy=user_checkbox_${users[lastName]}]`).click();
 
-  const openActionsMenu = () => cy.get("[data-cy=user_actions_menu]").click();
+  const deleteSelected = () => {
+    cy.get("[data-cy=user_action_delete]").click();
+    cy.get("[data-cy=user_delete_confirm]").click();
+  };
 
   const expectGradeInDb = (lastName: string, grade: string | null) =>
     cy.task("verifyUser", users[lastName]).then((user: any) => {
@@ -107,7 +110,6 @@ describe("User list batch actions (UI)", () => {
     });
 
     it("select-all respects the grade filter", () => {
-      cy.get("[data-cy=user_search_settings_toggle]").click();
       cy.get("[data-cy=user-filter-grade-select]").click();
       cy.get("[data-cy=user-filter-grade-option-4a]").click();
       cy.get("[data-cy^=user_row_]").should("have.length", 2);
@@ -117,7 +119,6 @@ describe("User list batch actions (UI)", () => {
 
     it("select-all respects the overdue filter", () => {
       searchFor("Scn", 8);
-      cy.get("[data-cy=user_search_settings_toggle]").click();
       cy.get("[data-cy=user-filter-overdue-toggle]").click();
       // only Scnalpha has a book past its due date
       cy.get("[data-cy^=user_row_]").should("have.length", 1);
@@ -144,28 +145,38 @@ describe("User list batch actions (UI)", () => {
       searchFor("Manyuser", 50);
 
       selectAll(55);
+
+      // the rest can be shown, and is already selected
+      cy.get("[data-cy=user_show_more_button]").click();
+      cy.get("[data-cy^=user_row_]").should("have.length", 55);
+      cy.get("[data-cy^=user_checkbox_][data-state=checked]").should(
+        "have.length",
+        55,
+      );
+      cy.get("[data-cy=user_show_more_button]").should("not.exist");
     });
 
     it("says in words what is selected", () => {
       const scope = () => cy.get("[data-cy=user_selection_scope]");
 
       selectAll(20);
-      scope().should(
-        "have.text",
-        "von 20 Nutzern ausgewählt: alle Nutzer der Datenbank",
-      );
+      scope().should("have.text", "alle Nutzer");
       cy.get("[data-cy=user_deselect_button]").click();
 
       searchFor("Scn", 8);
       selectAll(8);
-      scope().should(
-        "have.text",
-        "von 20 Nutzern ausgewählt: alle Treffer der Suche",
-      );
+      scope().should("have.text", "alle Treffer der Suche");
 
       selectUser("Scnbeta");
       cy.get("[data-cy=user_selected_count]").should("have.text", "7");
-      scope().should("have.text", "von 20 Nutzern ausgewählt: Teilauswahl");
+      scope().should("have.text", "Teilauswahl");
+
+      cy.get("[data-cy=rental_input_searchuser]").clear();
+      cy.get("[data-cy=user_deselect_button]").click();
+      cy.get("[data-cy=user-filter-grade-select]").click();
+      cy.get("[data-cy=user-filter-grade-option-4a]").click();
+      selectAll(2);
+      scope().should("have.text", "alle aus Klasse 4a");
     });
 
     it("drops selected users the search no longer shows", () => {
@@ -218,9 +229,7 @@ describe("User list batch actions (UI)", () => {
         cy.intercept("DELETE", "/api/batch/user").as("batchDelete");
         select();
 
-        openActionsMenu();
-        cy.get("[data-cy=user_action_delete]").click();
-        cy.get("[data-cy=user_action_delete]").click();
+        deleteSelected();
 
         cy.wait("@batchDelete").then(({ request, response }) => {
           expect(response?.statusCode).to.eq(200);
@@ -239,7 +248,6 @@ describe("User list batch actions (UI)", () => {
         cy.intercept("POST", "/api/batch/grade").as("batchGrade");
         select();
 
-        openActionsMenu();
         cy.get("[data-cy=user_action_increase_grade]").click();
 
         cy.wait("@batchGrade").then(({ request, response }) => {
@@ -273,7 +281,6 @@ describe("User list batch actions (UI)", () => {
       selectUser("Scnalpha");
       selectUser("Scnbeta");
 
-      openActionsMenu();
       cy.get("[data-cy=user_action_increase_grade]").click();
 
       cy.wait("@batchGrade").then(({ request, response }) => {
@@ -303,7 +310,6 @@ describe("User list batch actions (UI)", () => {
       showScenarioUsers();
       selectUser("Scndotted");
 
-      openActionsMenu();
       cy.get("[data-cy=user_action_increase_grade]").click();
 
       cy.wait("@batchGrade")
@@ -318,7 +324,6 @@ describe("User list batch actions (UI)", () => {
       selectUser("Scnsquirrel");
       selectUser("Scnnograde");
 
-      openActionsMenu();
       cy.get("[data-cy=user_action_increase_grade]").click();
 
       cy.wait("@batchGrade").its("request.body").should("deep.equal", []);
@@ -328,29 +333,27 @@ describe("User list batch actions (UI)", () => {
   });
 
   describe("deleting", () => {
-    it("asks for confirmation: the first click deletes nothing", () => {
+    it("asks before it deletes, with the number of users", () => {
       cy.intercept("DELETE", "/api/batch/user").as("batchDelete");
       showScenarioUsers();
       selectUser("Scnalpha");
 
-      openActionsMenu();
       cy.get("[data-cy=user_action_delete]").click();
+      cy.get("[data-cy=user_delete_confirm]").should("contain", "1 Nutzer");
+      cy.get("[data-cy=user_delete_cancel]").click();
 
-      // the menu stays open and no request has been sent
-      cy.get("[data-cy=user_action_delete]").should("be.visible");
+      cy.get("[data-cy=user_delete_confirm]").should("not.exist");
       cy.get("@batchDelete.all").should("have.length", 0);
       cy.task("verifyUser", users.Scnalpha).should("not.be.null");
     });
 
-    it("deletes the selected users after the second click", () => {
+    it("deletes the selected users after confirming", () => {
       cy.intercept("DELETE", "/api/batch/user").as("batchDelete");
       showScenarioUsers();
       selectUser("Scnalpha");
       selectUser("Scnbeta");
 
-      openActionsMenu();
-      cy.get("[data-cy=user_action_delete]").click();
-      cy.get("[data-cy=user_action_delete]").click();
+      deleteSelected();
 
       cy.wait("@batchDelete").then(({ request, response }) => {
         expect(response?.statusCode).to.eq(200);
@@ -373,9 +376,7 @@ describe("User list batch actions (UI)", () => {
       showScenarioUsers();
       selectUser("Scnalpha");
 
-      openActionsMenu();
-      cy.get("[data-cy=user_action_delete]").click();
-      cy.get("[data-cy=user_action_delete]").click();
+      deleteSelected();
       cy.wait("@batchDelete").its("response.statusCode").should("eq", 200);
 
       [books.alphaBook1, books.alphaBook2].forEach((id) => {

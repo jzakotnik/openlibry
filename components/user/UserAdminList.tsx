@@ -8,29 +8,14 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import {
-  AlertTriangle,
-  BookOpen,
-  ChevronDown,
-  GraduationCap,
-  Pencil,
-  Printer,
-  User,
-} from "lucide-react";
+import { BookOpen, ChevronDown, Pencil, Printer, User } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 
@@ -46,6 +31,7 @@ interface UserAdminListProps {
   checked: Record<string, boolean>;
   setChecked: (checked: Record<string, boolean>) => void;
   renderLimit?: number;
+  onShowMore: () => void;
 }
 
 interface UserRental {
@@ -97,6 +83,7 @@ export default function UserAdminList({
   checked,
   setChecked,
   renderLimit,
+  onShowMore,
 }: UserAdminListProps) {
   const rentalCountByUser = rentals.reduce<Record<number, number>>(
     (acc, rental) => {
@@ -154,7 +141,7 @@ export default function UserAdminList({
   }
 
   return (
-    <TooltipProvider delayDuration={300}>
+    <>
       <Accordion type="single" collapsible className="space-y-1.5">
         {visibleUsers.map((user: UserType) => {
           const userId = user.id!.toString();
@@ -179,37 +166,9 @@ export default function UserAdminList({
               </div>
 
               {/* Main Content – AccordionItem */}
-              <AccordionItem value={userId} className="flex-1 border-0">
+              <AccordionItem value={userId} className="min-w-0 flex-1 border-0">
                 <AccordionTrigger className="group/trigger px-3 py-3 hover:no-underline [&>svg]:hidden">
                   <div className="flex w-full items-center gap-3">
-                    {/* Avatar with rental count */}
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Avatar className="h-10 w-10 shrink-0">
-                          <AvatarFallback
-                            className={cn(
-                              "text-sm font-semibold",
-                              rentalCount === 0
-                                ? "bg-success/15 text-success"
-                                : hasOverdue
-                                  ? "bg-destructive/15 text-destructive"
-                                  : "bg-primary/15 text-primary",
-                            )}
-                          >
-                            {rentalCount}
-                          </AvatarFallback>
-                        </Avatar>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>
-                          {rentalCount}{" "}
-                          {rentalCount === 1
-                            ? t("userAdminList.booksRentedSingular")
-                            : t("userAdminList.booksRentedPlural")}
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-
                     {/* Photo; the placeholder keeps the names aligned */}
                     {withPhoto.size > 0 && (
                       <div className="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50">
@@ -230,44 +189,41 @@ export default function UserAdminList({
 
                     {/* User Info */}
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate font-semibold text-foreground">
-                          {user.lastName}, {user.firstName}
-                        </span>
-                        {hasOverdue && (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <AlertTriangle
-                                size={16}
-                                className="shrink-0 text-warning"
-                              />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{t("userAdminList.hasOverdue")}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        )}
-                      </div>
+                      <span className="block break-words font-semibold text-foreground">
+                        {user.lastName}, {user.firstName}
+                      </span>
                       {(user.schoolGrade || user.schoolTeacherName) && (
-                        <div className="mt-0.5 flex items-center gap-1.5">
-                          <GraduationCap
-                            size={13}
-                            className="text-muted-foreground/50"
-                          />
-                          <span
-                            className="text-xs text-muted-foreground"
-                            data-cy={`user_grade_${user.id}`}
-                          >
-                            {user.schoolGrade &&
-                              `${t("userAdminList.gradePrefix")} ${user.schoolGrade}`}
-                            {user.schoolGrade &&
-                              user.schoolTeacherName &&
-                              " · "}
-                            {user.schoolTeacherName}
-                          </span>
-                        </div>
+                        <span
+                          className="mt-0.5 block text-xs text-muted-foreground"
+                          data-cy={`user_grade_${user.id}`}
+                        >
+                          {user.schoolGrade &&
+                            `${t("userAdminList.gradePrefix")} ${user.schoolGrade}`}
+                          {user.schoolGrade && user.schoolTeacherName && " · "}
+                          {user.schoolTeacherName}
+                        </span>
                       )}
                     </div>
+
+                    {/* Rented books, in words */}
+                    <span
+                      className={cn(
+                        "shrink-0 text-sm",
+                        hasOverdue
+                          ? "font-semibold text-destructive"
+                          : "text-muted-foreground",
+                      )}
+                      data-cy={`user_rentals_${user.id}`}
+                    >
+                      {rentalCount === 0
+                        ? t("userAdminList.noBooks")
+                        : `${rentalCount} ${
+                            rentalCount === 1
+                              ? t("userAdminList.bookSingular")
+                              : t("userAdminList.bookPlural")
+                          }`}
+                      {hasOverdue && `, ${t("userAdminList.overdue")}`}
+                    </span>
 
                     {/* Quick Info Badge */}
                     <Badge
@@ -341,7 +297,7 @@ export default function UserAdminList({
                     <Separator className="my-3" />
 
                     {/* Actions */}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Link
                         href={`/user/${user.id}`}
                         passHref
@@ -357,27 +313,21 @@ export default function UserAdminList({
                         </Button>
                       </Link>
 
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="rounded-md border-primary/30 px-3 text-primary"
-                            data-cy="user_card_printbutton"
-                            onClick={() =>
-                              window.open(
-                                `api/report/userlabels?id=${user.id}`,
-                                "_blank",
-                              )
-                            }
-                          >
-                            <Printer size={16} />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{t("userAdminList.printUserLabel")}</p>
-                        </TooltipContent>
-                      </Tooltip>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 rounded-md border-primary/30 px-3 text-primary"
+                        data-cy="user_card_printbutton"
+                        onClick={() =>
+                          window.open(
+                            `api/report/userlabels?id=${user.id}`,
+                            "_blank",
+                          )
+                        }
+                      >
+                        <Printer size={14} />
+                        {t("userAdminList.printUserLabel")}
+                      </Button>
                     </div>
                   </div>
                 </AccordionContent>
@@ -388,13 +338,23 @@ export default function UserAdminList({
       </Accordion>
 
       {renderLimit !== undefined && totalFilteredCount > renderLimit && (
-        <p className="mt-3 text-center text-sm text-muted-foreground">
-          {t("userAdminList.showingFirst", {
-            shown: renderLimit,
-            total: totalFilteredCount,
-          })}
-        </p>
+        <div className="mt-3 flex flex-col items-center gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t("userAdminList.showingFirst", {
+              shown: renderLimit,
+              total: totalFilteredCount,
+            })}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onShowMore}
+            data-cy="user_show_more_button"
+          >
+            {t("userAdminList.showMore")}
+          </Button>
+        </div>
       )}
-    </TooltipProvider>
+    </>
   );
 }
