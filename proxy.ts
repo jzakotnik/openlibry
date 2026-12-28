@@ -6,6 +6,13 @@ import { NextRequest, NextResponse } from "next/server";
 export default withAuth(
   function proxy(req: NextRequest) {
     const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+    // Only ask the browser to upgrade to HTTPS when the page itself came over
+    // HTTPS. In a school network OpenLibry is often served as plain
+    // http://<host>:3000, where upgrading would break every script and style.
+    // A reverse proxy reports the original protocol in x-forwarded-proto.
+    const isHttps = (
+      req.headers.get("x-forwarded-proto") ?? req.nextUrl.protocol
+    ).startsWith("https");
     const cspHeader = `
     default-src 'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline';
     script-src 'self'  'unsafe-eval' 'unsafe-inline';
@@ -18,7 +25,7 @@ export default withAuth(
     form-action 'self';
     frame-ancestors 'none';
     block-all-mixed-content;
-    upgrade-insecure-requests;
+    ${isHttps ? "upgrade-insecure-requests;" : ""}
 `;
 
     const requestHeaders = new Headers(req.headers);

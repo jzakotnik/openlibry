@@ -20,6 +20,22 @@ echo "DATABASE_URL: $DATABASE_URL"
 # as the node user, but explicit is better than implicit.
 mkdir -p /app/database
 
+# Docker creates missing bind-mount folders on a Linux host as root, but the app
+# runs as an unprivileged user. Say how to fix it instead of failing in Prisma.
+if [ ! -w /app/database ] || { [ -f "$DB_PATH" ] && [ ! -w "$DB_PATH" ]; }; then
+  echo "ERROR: The database folder is not writable for user $(id -u)."
+  echo "Run this on the Docker host, next to your docker-compose.yml:"
+  echo "  sudo chown -R $(id -u):$(id -g) database images"
+  exit 1
+fi
+
+# Without a writable image folder the app works, but uploads fail.
+IMAGE_DIR="${COVERIMAGE_FILESTORAGE_PATH:-}"
+if [ -n "$IMAGE_DIR" ] && [ -d "$IMAGE_DIR" ] && [ ! -w "$IMAGE_DIR" ]; then
+  echo "WARNING: $IMAGE_DIR is not writable for user $(id -u): uploading covers and photos will fail."
+  echo "Run this on the Docker host: sudo chown -R $(id -u):$(id -g) images"
+fi
+
 if [ ! -f "$DB_PATH" ]; then
   echo "No database found at $DB_PATH. Running: prisma db push"
 else
