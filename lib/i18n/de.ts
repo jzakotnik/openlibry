@@ -262,11 +262,8 @@ export const de = {
     coverWillUpload: "✓ Cover wird beim Speichern hochgeladen",
     coverUploadAfterSave:
       "Cover kann nach Speichern manuell hochgeladen werden",
-    antolinLabel: "Antolin:",
-    antolinPlaceholder: "...",
-    antolinManyFound: " {count} ähnliche Bücher",
-    antolinNoneFound: " Kein Buch gefunden",
-    antolinOneFound: " Ein Buch gefunden",
+    antolinBadge: "Bei Antolin gelistet",
+    antolinBadgeGrade: "Bei Antolin gelistet, Klasse {grade}",
     toastEnterIsbn: "Bitte geben Sie eine ISBN ein.",
     toastIsbnInvalid: "Die ISBN ist ungültig (keine Zahlen gefunden).",
     toastIsbnInvalidShort: "Die ISBN ist ungültig.",

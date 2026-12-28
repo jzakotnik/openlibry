@@ -10,7 +10,7 @@ Verbinde OpenLibry mit der Antolin-Datenbank für Leseförderung.
 
 OpenLibry kann Bücher mit Antolin-Informationen anreichern:
 
-- Beim Bearbeiten eines Buchs siehst du, ob es bei Antolin verfügbar ist
+- Auf der Buchseite siehst du, ob das Buch bei Antolin gelistet ist
 - Passende Antolin-Klassenstufen werden angezeigt
 - Du kannst Schlagworte automatisch ergänzen
 
@@ -26,42 +26,32 @@ Der Westermann Verlag stellt eine CSV-Datei mit allen Antolin-Büchern bereit:
 
 ### 2. Datei einbinden
 
-1. Erstelle den Ordner `/public/antolin/`
+1. Erstelle den Ordner `database/custom/antolin/`
 2. Speichere die Datei als `antolingesamt.csv`
 
 ```bash
-mkdir -p public/antolin
-cp downloaded_file.csv public/antolin/antolingesamt.csv
+mkdir -p database/custom/antolin
+cp downloaded_file.csv database/custom/antolin/antolingesamt.csv
 ```
 
-### 3. OpenLibry neu starten
-
-```bash
-pm2 restart openlibry
-# oder
-docker restart openlibry
-```
+Ein Neustart ist nicht nötig, auch nicht nach dem Austausch der Datei. Der
+bisherige Ort `public/antolin/` wird weiterhin gelesen.
 
 ## Verwendung
 
-Nach der Einrichtung:
-
-1. Öffne ein Buch zur Bearbeitung
-2. Unter den Buchdetails erscheint ein Antolin-Bereich
-3. Du siehst:
-   - Ob das Buch bei Antolin vorhanden ist
-   - Für welche Klassenstufen
-   - Ähnliche Bücher aus der Antolin-Datenbank
+Öffne ein Buch. Steht seine ISBN in der Antolin-Liste, erscheint oben rechts auf
+dem Cover ein Antolin-Zeichen. Fährst du mit der Maus darüber, siehst du die
+Klassenstufe (sofern in der Liste angegeben).
 
 ## Matching
 
-OpenLibry sucht nach Übereinstimmungen bei:
+Verglichen wird ausschließlich die ISBN. ISBN-10 und ISBN-13 sowie
+Schreibweisen mit und ohne Bindestriche gelten als gleich.
 
-- **Autor** (teilweise Übereinstimmung)
-- **Titel** (teilweise Übereinstimmung)
-
-!!! info "Nicht 100% genau"
-    Das automatische Matching funktioniert gut, aber nicht perfekt. Prüfe die Vorschläge manuell.
+!!! info "Ohne ISBN kein Treffer"
+    Bücher ohne gespeicherte ISBN werden nicht geprüft. Eine andere Ausgabe
+    desselben Titels hat eine andere ISBN und wird nur erkannt, wenn auch sie in
+    der Liste steht.
 
 ## Schlagworte hinzufügen
 

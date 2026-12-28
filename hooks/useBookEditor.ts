@@ -126,7 +126,9 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
     useState<AntolinResultType | null>(null);
 
   useEffect(() => {
-    if (mode.kind !== "edit" || !mode.book.id) return;
+    setAntolinResults(null);
+    // Without an ISBN there is nothing to match against.
+    if (mode.kind !== "edit" || !mode.book.id || !mode.book.isbn) return;
 
     const controller = new AbortController();
 
@@ -151,7 +153,10 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
     })();
 
     return () => controller.abort();
-  }, [mode.kind === "edit" ? mode.book.id : null]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [
+    mode.kind === "edit" ? mode.book.id : null,
+    mode.kind === "edit" ? mode.book.isbn : null,
+  ]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- Cover state (new-book mode) ----------------------------------------
 
