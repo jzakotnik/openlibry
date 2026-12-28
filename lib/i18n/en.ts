@@ -229,6 +229,8 @@ export const en: Dictionary = {
     aiSuggestTags: "Suggest keywords with AI",
     aiTagsNone: "No new suggestions found",
     aiTagsError: "AI suggestion failed",
+    topicExisting: "Keyword already used in the library",
+    topicNew: "New keyword for the library",
     save: "Save",
     saving: "Saving...",
     saveTitleNew: "Create and save book",

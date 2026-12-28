@@ -234,6 +234,8 @@ export const es: Dictionary = {
     aiSuggestTags: "Sugerir palabras clave con IA",
     aiTagsNone: "No hay sugerencias nuevas",
     aiTagsError: "Error en la sugerencia de IA",
+    topicExisting: "Palabra clave ya usada en la biblioteca",
+    topicNew: "Palabra clave nueva para la biblioteca",
     save: "Guardar",
     saving: "Guardando...",
     saveTitleNew: "Crear y guardar libro",
