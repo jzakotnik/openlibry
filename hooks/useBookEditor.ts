@@ -283,6 +283,16 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
       return;
     }
 
+    if (
+      mode.kind === "edit" &&
+      mode.book.rentalStatus !== "rented" &&
+      bookData.rentalStatus === "rented" &&
+      !bookData.userId
+    ) {
+      toast.info(t("bookEditForm.borrowerRequired"));
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -350,12 +360,22 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
     }
 
     async function saveExistingBook() {
-      const { updatedAt, createdAt, ...savingBook } = bookData;
+      const { updatedAt, createdAt, userId, ...savingBook } = bookData;
+      // Send the borrower only if it was changed here. Otherwise a form that
+      // was opened before a return would lend the book out again.
+      const changedBorrower =
+        mode.kind === "edit" && userId !== mode.book.userId
+          ? { userId }
+          : {};
 
       const res = await fetch(`/api/book/${bookId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...savingBook, ...storedDates() }),
+        body: JSON.stringify({
+          ...savingBook,
+          ...changedBorrower,
+          ...storedDates(),
+        }),
       });
 
       if (!res.ok) {
@@ -372,7 +392,7 @@ export function useBookEditor(mode: BookEditorMode): UseBookEditorReturn {
       allowNavigation();
       router.push("/book");
     }
-  }, [bookData, bookId, isNew, coverData, router, allowNavigation]);
+  }, [bookData, bookId, isNew, mode, coverData, router, allowNavigation]);
 
   // --- Delete ------------------------------------------------------------
 

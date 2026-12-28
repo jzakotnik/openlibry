@@ -6,7 +6,10 @@ import Layout from "@/components/layout/Layout";
 import { getBook } from "@/entities/book";
 import { BookType } from "@/entities/BookType";
 import { prisma } from "@/entities/db";
+import { UserType } from "@/entities/UserType";
+import { getAllUsers } from "@/entities/user";
 import { useBookEditor } from "@/hooks/useBookEditor";
+import { getRentalConfig } from "@/lib/config/rentalConfig";
 import {
   getDeleteSafetySeconds,
   getUniqueTopics,
@@ -18,12 +21,16 @@ interface BookDetailProps {
   book: BookType;
   topics: string[];
   deleteSafetySeconds: number;
+  users: UserType[];
+  rentalDays: number;
 }
 
 export default function BookDetail({
   book,
   topics,
   deleteSafetySeconds,
+  users,
+  rentalDays,
 }: BookDetailProps) {
   const router = useRouter();
 
@@ -54,6 +61,7 @@ export default function BookDetail({
         topics={topics}
         antolinResults={editor.antolinResults}
         isSaving={editor.isSaving}
+        lending={{ users, savedBook: book, rentalDays }}
       />
     </Layout>
   );
@@ -77,5 +85,19 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const topics = await getUniqueTopics(prisma);
 
-  return { props: { book, topics, deleteSafetySeconds } };
+  // only what the borrower search needs
+  const users = (await getAllUsers(prisma)).map(
+    ({ id, firstName, lastName, schoolGrade, active }) => ({
+      id,
+      firstName,
+      lastName,
+      schoolGrade,
+      active,
+    }),
+  );
+  const { rentalDays } = getRentalConfig();
+
+  return {
+    props: { book, topics, deleteSafetySeconds, users, rentalDays },
+  };
 }
