@@ -30,6 +30,23 @@ function docker(args) {
   });
 }
 
+/** Without the image every scenario, and its clean-up, fails obscurely. */
+export function assertImageExists() {
+  for (const args of [["image", "inspect", IMAGE], ["pull", IMAGE]]) {
+    try {
+      docker(args);
+      return;
+    } catch {
+      // not there locally: try to pull it
+    }
+  }
+  console.error(
+    `Image "${IMAGE}" is not on this machine and cannot be pulled.\n` +
+      `Build it in this folder: docker build -t ${IMAGE} ../..`,
+  );
+  process.exit(1);
+}
+
 export function createInstallation(name) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `openlibry-${name}-`));
   const project = `oltest-${name}`;

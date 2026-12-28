@@ -4,7 +4,7 @@
 //   IMAGE=openlibry:test npm test
 import assert from "node:assert/strict";
 import { closeBrowser } from "./browser.mjs";
-import { createInstallation, IMAGE } from "./docker.mjs";
+import { assertImageExists, createInstallation, IMAGE } from "./docker.mjs";
 import * as scenarios from "./scenarios.mjs";
 
 const wanted = process.argv.slice(2);
@@ -19,6 +19,7 @@ const all = {
 const unknown = wanted.filter((name) => !all[name]);
 assert.deepEqual(unknown, [], `Unknown scenario. Known: ${Object.keys(all)}`);
 
+assertImageExists();
 console.log(`Image under test: ${IMAGE}`);
 const failed = [];
 for (const [name, scenario] of Object.entries(all)) {
