@@ -240,7 +240,7 @@ export async function renderUserCards(
 
   const cards = await Promise.all(
     users.map(async (user) => {
-      // Users without a photo get a neutral placeholder silhouette
+      // Users without a photo get a default picture
       const photo = layout.photo
         ? ((await readUserImage(user.id!)) ?? (await getDefaultUserImage()))
         : null;
