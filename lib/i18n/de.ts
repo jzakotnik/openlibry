@@ -236,6 +236,8 @@ export const de = {
     aiSuggestTags: "Schlagwörter mit KI vorschlagen",
     aiTagsNone: "Keine neuen Vorschläge gefunden",
     aiTagsError: "KI-Vorschlag fehlgeschlagen",
+    topicExisting: "Schlagwort ist in der Bibliothek schon vorhanden",
+    topicNew: "Neues Schlagwort für die Bibliothek",
     save: "Speichern",
     saving: "Speichert...",
     saveTitleNew: "Buch erstellen und speichern",
@@ -315,6 +317,9 @@ export const de = {
   },
   batchScan: {
     toastIsbnRequired: "Bitte eine gültige ISBN eingeben",
+    aiSuggestAll: "KI-Schlagwörter ({count})",
+    toastAiTagsAdded: "KI-Schlagwörter ergänzt: {count} von {total}",
+    toastAiTagsFailed: "KI-Vorschlag fehlgeschlagen: {count} von {total}",
   },
   bookSelect: {
     renewalNone: "Nicht verlängert",

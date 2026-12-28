@@ -1,3 +1,4 @@
+import BookTopicsChips from "@/components/book/edit/BookTopicsChips";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
@@ -29,6 +30,8 @@ export interface BatchScanEntryCardProps {
   onUpdateQuantity: (id: string, delta: number) => void;
   onSetQuantity: (id: string, quantity: number) => void;
   onRetry: (id: string, isbn: string) => void;
+  /** All keywords in use, to offer them and to mark new ones. */
+  libraryTopics: string[];
 }
 
 const borderColors = {
@@ -47,9 +50,22 @@ export function BatchScanEntryCard({
   onUpdateQuantity,
   onSetQuantity,
   onRetry,
+  libraryTopics,
 }: BatchScanEntryCardProps) {
   const borderColor = borderColors[entry.status];
   const isValid = !!entry.bookData.title;
+
+  const topicsField = (
+    <BookTopicsChips
+      fieldType="topics"
+      editable
+      book={entry.bookData as BookType}
+      setBookData={(book) =>
+        onUpdateBookData(entry.id, "topics", book.topics ?? "")
+      }
+      topics={libraryTopics}
+    />
+  );
 
   return (
     <Card
@@ -206,6 +222,10 @@ export function BatchScanEntryCard({
                     )}
                   </div>
 
+                  <div className="mt-2.5 pt-2.5 border-t border-dashed border-gray-100">
+                    {topicsField}
+                  </div>
+
                   {/* Inline chip row for quick edits */}
                   <InlineChipRow
                     entry={entry}
@@ -270,11 +290,7 @@ export function BatchScanEntryCard({
                     onUpdateBookData(entry.id, "publisherDate", v)
                   }
                 />
-                <EditField
-                  label="Schlagwörter"
-                  value={entry.bookData.topics || ""}
-                  onChange={(v) => onUpdateBookData(entry.id, "topics", v)}
-                />
+                {topicsField}
                 <EditField
                   label="Seiten"
                   value={String(entry.bookData.pages || "")}

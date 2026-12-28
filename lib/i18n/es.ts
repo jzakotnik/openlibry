@@ -234,6 +234,8 @@ export const es: Dictionary = {
     aiSuggestTags: "Sugerir palabras clave con IA",
     aiTagsNone: "No hay sugerencias nuevas",
     aiTagsError: "Error en la sugerencia de IA",
+    topicExisting: "Palabra clave ya usada en la biblioteca",
+    topicNew: "Palabra clave nueva para la biblioteca",
     save: "Guardar",
     saving: "Guardando...",
     saveTitleNew: "Crear y guardar libro",
@@ -312,6 +314,9 @@ export const es: Dictionary = {
   },
   batchScan: {
     toastIsbnRequired: "Introduce un ISBN válido",
+    aiSuggestAll: "Palabras clave IA ({count})",
+    toastAiTagsAdded: "Palabras clave añadidas con IA: {count} de {total}",
+    toastAiTagsFailed: "Error en la sugerencia de IA: {count} de {total}",
   },
   bookSelect: {
     renewalNone: "No renovado",

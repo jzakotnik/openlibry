@@ -15,6 +15,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { BookType } from "@/entities/BookType";
+import { t } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import { Dispatch, useCallback, useMemo, useState } from "react";
 
@@ -50,6 +52,10 @@ export default function BookTopicsChips({
   const [inputValue, setInputValue] = useState("");
 
   const allOptions = useMemo(() => parseTopics(topics), [topics]);
+  const libraryTopics = useMemo(
+    () => new Set(allOptions.map((topic) => topic.toLowerCase())),
+    [allOptions],
+  );
   const currentBookTopics = useMemo(
     () => parseTopics(book.topics),
     [book.topics],
@@ -96,25 +102,37 @@ export default function BookTopicsChips({
 
       {/* Chips */}
       <div className="flex flex-wrap gap-1.5 min-h-[2rem] items-start">
-        {currentBookTopics.map((topic) => (
-          <Badge
-            key={topic}
-            variant={editable ? "secondary" : "outline"}
-            className="gap-1 pr-1 max-w-[16rem]"
-          >
-            <span className="truncate">{topic}</span>
-            {editable && (
-              <button
-                type="button"
-                onClick={() => removeTopic(topic)}
-                aria-label={`${topic} entfernen`}
-                className="ml-0.5 rounded-sm opacity-60 hover:opacity-100 transition-opacity focus:outline-none focus:ring-1 focus:ring-ring"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </Badge>
-        ))}
+        {currentBookTopics.map((topic) => {
+          const isNew = !libraryTopics.has(topic.toLowerCase());
+          return (
+            <Badge
+              key={topic}
+              variant="outline"
+              title={t(
+                isNew ? "bookEditForm.topicNew" : "bookEditForm.topicExisting",
+              )}
+              data-cy={isNew ? "topic-chip-new" : "topic-chip-existing"}
+              className={cn(
+                "gap-1 pr-1 max-w-[16rem]",
+                isNew
+                  ? "bg-info/10 text-info border-info/40"
+                  : "bg-success/10 text-success border-success/40",
+              )}
+            >
+              <span className="truncate">{topic}</span>
+              {editable && (
+                <button
+                  type="button"
+                  onClick={() => removeTopic(topic)}
+                  aria-label={`${topic} entfernen`}
+                  className="ml-0.5 rounded-sm opacity-60 hover:opacity-100 transition-opacity focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </Badge>
+          );
+        })}
 
         {/* Add button / combobox trigger */}
         {editable && (

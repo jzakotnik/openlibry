@@ -4,6 +4,8 @@ import {
   BatchScanEntryCard,
   StatChip,
   checkCoverExists,
+  fetchAiTaggingEnabled,
+  fetchAiTags,
   fetchBookDataByIsbn,
   uploadCover,
 } from "@/components/batch-scan";
@@ -13,10 +15,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BookType } from "@/entities/BookType";
+import { prisma } from "@/entities/db";
 import { isIsbnLike } from "@/lib/isbn-services/types";
 import { t } from "@/lib/i18n";
 import { playSound } from "@/lib/utils/audioutils";
 import { today, toStoredDay } from "@/lib/utils/dateutils";
+import { getUniqueTopics } from "@/lib/utils/getUniqueTopics";
 import { generateId } from "@/lib/utils/id";
 import {
   AlertTriangle,
@@ -26,6 +30,7 @@ import {
   PlusCircle,
   Save,
   ScanBarcode,
+  Sparkles,
 } from "lucide-react";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -47,7 +52,14 @@ const CameraScanner = dynamic(
   { ssr: false },
 );
 
-export default function BatchScan() {
+// Each request is one call to the AI provider, which limits the rate.
+const PARALLEL_SUGGESTIONS = 3;
+
+export default function BatchScan({
+  libraryTopics,
+}: {
+  libraryTopics: string[];
+}) {
   const router = useRouter();
 
   const [isbnInput, setIsbnInput] = useState("");
@@ -55,10 +67,16 @@ export default function BatchScan() {
   const [isImporting, setIsImporting] = useState(false);
   const [importProgress, setImportProgress] = useState(0);
   const [batchShelf, setBatchShelf] = useState("");
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [isTagging, setIsTagging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    fetchAiTaggingEnabled().then(setAiEnabled);
   }, []);
 
   useEffect(() => {
@@ -304,6 +322,61 @@ export default function BatchScan() {
     [entries],
   );
 
+  // ── AI keywords ───────────────────────────────────────────────────────────
+
+  // Books that already got suggestions are left out, so that the button can be
+  // used again after scanning more.
+  const untaggedEntries = entries.filter(
+    (e) => e.status !== "loading" && e.bookData.title?.trim() && !e.aiTagged,
+  );
+
+  const handleSuggestAll = async () => {
+    const total = untaggedEntries.length;
+    const queue = [...untaggedEntries];
+    let added = 0;
+    let failed = 0;
+
+    const worker = async () => {
+      for (let entry = queue.shift(); entry; entry = queue.shift()) {
+        const { id, bookData } = entry;
+        const tags = await fetchAiTags(bookData);
+        if (!tags) {
+          failed++;
+          continue;
+        }
+        if (tags.length > 0) added++;
+        // Merge into the entry as it is now, it may have been edited meanwhile.
+        setEntries((prev) =>
+          prev.map((e) => {
+            if (e.id !== id) return e;
+            const existing = (e.bookData.topics ?? "")
+              .split(";")
+              .filter(Boolean);
+            const topics = [...new Set([...existing, ...tags])].join(";");
+            return {
+              ...e,
+              aiTagged: true,
+              bookData: { ...e.bookData, topics },
+            };
+          }),
+        );
+      }
+    };
+
+    setIsTagging(true);
+    await Promise.all(Array.from({ length: PARALLEL_SUGGESTIONS }, worker));
+    setIsTagging(false);
+
+    if (added > 0) {
+      toast.success(t("batchScan.toastAiTagsAdded", { count: added, total }));
+    }
+    if (failed > 0) {
+      toast.error(t("batchScan.toastAiTagsFailed", { count: failed, total }));
+    } else if (added === 0) {
+      toast.info(t("bookEditForm.aiTagsNone"));
+    }
+  };
+
   // ── Import ────────────────────────────────────────────────────────────────
 
   const handleImport = useCallback(async () => {
@@ -405,6 +478,8 @@ export default function BatchScan() {
         `${results.success} Buch/Bücher erfolgreich importiert!${coverInfo}`,
         { duration: 10000 },
       );
+      // the imported keywords now belong to the library: reload libraryTopics
+      router.replace(router.asPath, undefined, { scroll: false });
     }
 
     if (results.failed > 0) {
@@ -414,7 +489,7 @@ export default function BatchScan() {
     }
 
     inputRef.current?.focus();
-  }, [entries, batchShelf]);
+  }, [entries, batchShelf, router]);
 
   // ── Clear all ─────────────────────────────────────────────────────────────
 
@@ -554,7 +629,7 @@ export default function BatchScan() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Input
                       value={batchShelf}
                       onChange={(e) => setBatchShelf(e.target.value)}
@@ -573,10 +648,37 @@ export default function BatchScan() {
                     >
                       Alle löschen
                     </Button>
+                    {aiEnabled && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSuggestAll}
+                        disabled={
+                          isTagging ||
+                          isImporting ||
+                          untaggedEntries.length === 0
+                        }
+                        data-cy="batch-scan-suggest-tags-button"
+                      >
+                        {isTagging ? (
+                          <Loader2 className="animate-spin" />
+                        ) : (
+                          <Sparkles />
+                        )}
+                        {t("batchScan.aiSuggestAll", {
+                          count: untaggedEntries.length,
+                        })}
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       onClick={handleImport}
-                      disabled={isImporting || stats.readyToImportBooks === 0}
+                      // keywords still on their way would be lost
+                      disabled={
+                        isImporting ||
+                        isTagging ||
+                        stats.readyToImportBooks === 0
+                      }
                       data-cy="batch-scan-import-button"
                     >
                       {isImporting ? (
@@ -632,6 +734,7 @@ export default function BatchScan() {
                   onUpdateQuantity={handleUpdateQuantity}
                   onSetQuantity={handleSetQuantity}
                   onRetry={handleRetry}
+                  libraryTopics={libraryTopics}
                 />
               ))}
             </div>
@@ -640,4 +743,8 @@ export default function BatchScan() {
       </TooltipProvider>
     </Layout>
   );
+}
+
+export async function getServerSideProps() {
+  return { props: { libraryTopics: await getUniqueTopics(prisma) } };
 }

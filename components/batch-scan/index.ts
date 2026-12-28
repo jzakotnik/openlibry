@@ -7,5 +7,11 @@ export { InlineChipRow } from "./InlineChipRow";
 export { QuantityControl } from "./QuantityControl";
 export { ScanStatusBadge } from "./ScanStatusBadge";
 export { StatChip } from "./StatChip";
-export { checkCoverExists, fetchBookDataByIsbn, uploadCover } from "./api";
+export {
+  checkCoverExists,
+  fetchAiTaggingEnabled,
+  fetchAiTags,
+  fetchBookDataByIsbn,
+  uploadCover,
+} from "./api";
 export type { ScanStatus, ScannedEntry } from "./types";

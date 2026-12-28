@@ -46,3 +46,32 @@ export const uploadCover = async (
     return false;
   }
 };
+
+const SUGGEST_TAGS_API = "/api/book/suggestTags";
+
+export const fetchAiTaggingEnabled = async (): Promise<boolean> => {
+  try {
+    const response = await fetch(SUGGEST_TAGS_API);
+    return (await response.json()).enabled === true;
+  } catch {
+    return false;
+  }
+};
+
+/** Keywords the book does not have yet, or null if the request failed. */
+export const fetchAiTags = async (
+  book: Partial<BookType>,
+): Promise<string[] | null> => {
+  const { title, subtitle, author, summary, topics } = book;
+  try {
+    const response = await fetch(SUGGEST_TAGS_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, subtitle, author, summary, topics }),
+    });
+    if (!response.ok) return null;
+    return (await response.json()).tags;
+  } catch {
+    return null;
+  }
+};
