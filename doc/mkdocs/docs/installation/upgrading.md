@@ -64,7 +64,7 @@ Nur für Installationen ohne Container. Das Docker-Image bringt Node.js selbst m
 
 ### Mit nvm und pm2
 
-pm2 merkt sich für jeden Prozess den vollen Pfad zu der Node-Version, mit der er gestartet wurde. `nvm alias default`, `pm2 restart` und `pm2 update` ändern daran nichts. Jeder Prozess muss einmal gelöscht und neu gestartet werden.
+pm2 merkt sich für jeden Prozess den vollen Pfad zu der Node-Version, mit der er gestartet wurde. `nvm alias default` und `pm2 restart` ändern daran nichts. Jeder Prozess muss einmal gelöscht und neu gestartet werden.
 
 **1. Prüfen, was womit läuft**
 
@@ -74,15 +74,27 @@ pm2 jlist | node -e 'for (const p of JSON.parse(require("fs").readFileSync(0))) 
 
 Wo schon `24.x` steht, ist nichts zu tun.
 
-**2. Einmal pro Server: Node 24 und pm2**
+**2. Einmal pro Server: Prozessliste sichern, Node 24 und pm2**
 
 ```bash
+pm2 save
+cp ~/.pm2/dump.pm2 ~/pm2-dump.backup
+PM2_VERSION=$(pm2 -v)            # Version des laufenden pm2
 nvm install 24
 nvm alias default 24
 nvm use 24
-npm install -g pm2
-pm2 update        # startet den pm2-Dienst neu, alle Apps sind kurz weg
+npm install -g pm2@$PM2_VERSION
 ```
+
+`pm2 update` ist für den Umstieg nicht nötig. Es beendet den pm2-Dienst mit allen Apps und startet ihn neu; dabei kann die Prozessliste leer bleiben.
+
+!!! tip "Alle Apps aus `pm2 list` verschwunden?"
+    Führe dann **kein** `pm2 save` aus, sondern stelle die Liste wieder her:
+
+    ```bash
+    cp ~/pm2-dump.backup ~/.pm2/dump.pm2
+    pm2 resurrect
+    ```
 
 **3. Pro Installation**
 
@@ -116,13 +128,14 @@ Hatte der Prozess einen eigenen Port, setze ihn beim Start davor: `PORT=3020 pm2
 
 **4. Autostart erneuern**
 
-Auch der Autostart von pm2 zeigt noch auf die alte Node-Version:
+Auch der Autostart von pm2 zeigt noch auf die alte Node-Version. Schreibe ihn neu:
 
 ```bash
-pm2 unstartup     # gibt einen sudo-Befehl aus, diesen ausführen
-pm2 startup       # ebenso
 pm2 save
+pm2 startup       # gibt einen sudo-Befehl aus, diesen ausführen
 ```
+
+Führe dafür kein `pm2 unstartup` aus: Es stoppt den pm2-Dienst und damit alle Apps.
 
 Entferne die alte Node-Version erst, wenn in Schritt 1 keine App mehr damit läuft.
 
@@ -139,7 +152,6 @@ npm ci
 npx prisma generate
 npx prisma db push
 npm run build
-pm2 update
 pm2 restart openlibry
 ```
 
