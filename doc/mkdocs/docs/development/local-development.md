@@ -4,7 +4,7 @@ So richtest du eine Entwicklungsumgebung ein.
 
 ## Voraussetzungen
 
-- Node.js 24 (LTS) oder neuer (mit nvm: `nvm install` im Projektordner)
+- Node.js 24 (LTS) empfohlen, mindestens 22.12 (mit nvm: `nvm install` im Projektordner)
 - npm
 - Git
 - IDE (VS Code empfohlen)

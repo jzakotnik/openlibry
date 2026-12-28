@@ -57,7 +57,7 @@ pm2 restart openlibry
 
 ## Auf Node.js 24 umsteigen
 
-Nur für Installationen ohne Container. Das Docker-Image bringt Node.js selbst mit.
+Der Umstieg ist empfohlen, aber noch nicht Pflicht. Er betrifft nur Installationen ohne Container, das Docker-Image bringt Node.js selbst mit.
 
 !!! warning "32-Bit-ARM"
     Node.js 24 gibt es nicht für 32-Bit-ARM. Zeigt `uname -m` den Wert `armv7l`, brauchst du zuerst ein 64-Bit-Betriebssystem.
