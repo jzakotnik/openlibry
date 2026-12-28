@@ -24,7 +24,11 @@ export function isAiTaggingEnabled(): boolean {
   return !!process.env.ANTHROPIC_API_KEY;
 }
 
+/** The instructions for the model. AI_TAGGING_PROMPT replaces them. */
 function buildSystemPrompt(): string {
+  const custom = process.env.AI_TAGGING_PROMPT?.trim();
+  if (custom) return custom;
+
   const language = LOCALE === "en" ? "English" : "German";
   return [
     "You assign keywords to books in a school library.",

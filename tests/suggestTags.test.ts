@@ -63,6 +63,19 @@ describe("suggestTags", () => {
     vi.unstubAllEnvs();
   });
 
+  it("uses the instructions from AI_TAGGING_PROMPT", async () => {
+    vi.stubEnv("AI_TAGGING_PROMPT", "Nur Tiere.");
+    const fetchMock = answer("end_turn", []);
+    vi.stubGlobal("fetch", fetchMock);
+
+    await suggestTags({ title: "x", topics: [] }, []);
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).system).toBe(
+      "Nur Tiere.",
+    );
+    vi.unstubAllEnvs();
+  });
+
   it("fails when the model did not finish its answer", async () => {
     vi.stubGlobal("fetch", answer("max_tokens", []));
 
