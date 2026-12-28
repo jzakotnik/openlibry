@@ -68,7 +68,7 @@ export default function UserSelectionBar({
     >
       <Checkbox
         id="user-select-all"
-        checked={allListed ? true : hasSelection ? "indeterminate" : false}
+        checked={allListed}
         onCheckedChange={() => onSelectAll(!allListed)}
         disabled={matchingUsers === 0}
         data-cy="user_select_all_button"
