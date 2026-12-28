@@ -14,10 +14,6 @@ const nextConfig = {
     // this above the upload limits so the API routes can answer with 413.
     proxyClientMaxBodySize: "12mb",
   },
-  generateBuildId: async () => {
-    // This could be anything, using the latest git hash
-    return new Date().toLocaleDateString();
-  },
   images: {
     minimumCacheTTL: 0,
     remotePatterns: [
