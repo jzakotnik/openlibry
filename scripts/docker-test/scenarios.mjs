@@ -132,15 +132,12 @@ export async function composeOnly(inst, ok) {
   // Folders Docker creates itself are not writable for the app, on Linux and on
   // macOS. Docker Desktop on Windows makes every bind mount writable.
   if (process.platform !== "win32") {
-    let fix;
-    await waitFor("the hint about folder permissions", () => {
-      fix = inst.logs().match(/docker compose run .*/)?.[0];
-      return fix;
-    });
-    // exactly what the log tells the user to do
-    inst.run(fix);
+    await waitFor("the warning about folder permissions",
+      () => inst.logs().includes("is not writable for user"));
+    ok("unwritable folders are reported in the log");
+    // what the guide tells the admin to do
+    inst.asRoot("chown -R 1000:1000 database images");
     inst.compose("up", "-d", "--force-recreate");
-    ok("unwritable folders are explained, and the printed command fixes them");
   }
 
   await started(context);

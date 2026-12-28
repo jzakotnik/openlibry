@@ -32,7 +32,7 @@ It also runs on a 64-bit Raspberry Pi with Raspberry Pi OS.
 
 | Name           | What it checks                                                        |
 | -------------- | --------------------------------------------------------------------- |
-| `compose-only` | The repository's `docker-compose.yml` alone: permission hint, styles  |
+| `compose-only` | The repository's `docker-compose.yml` alone: permission warning, styles |
 | `guide`        | The container guide step by step; data survives removing the container |
 | `custom-files` | Own files in `database/custom` are used                               |
 | `https`        | Behind the nginx config of the SSL guide, with a 9 MB upload          |

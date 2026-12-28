@@ -20,31 +20,37 @@ echo "DATABASE_URL: $DATABASE_URL"
 # as the node user, but explicit is better than implicit.
 mkdir -p /app/database
 
-# Docker creates missing bind-mount folders on a Linux host as root, but the app
-# runs as an unprivileged user. Say how to fix it instead of failing in Prisma.
+# Docker creates missing bind-mount folders as root, but the app runs as an
+# unprivileged user. These checks report that and leave the decision to the
+# admin. They never stop the container: an installation that starts today must
+# keep starting.
 # Try to write instead of reading the permissions (test -w): on shared folders,
 # as with Docker Desktop, the permissions shown need not match what works.
-# Runs chown inside a container, so it needs no sudo and also works on macOS.
-FIX_OWNER="docker compose run --rm --user root --entrypoint chown openlibry -R $(id -u):$(id -g) /app/database /app/images"
+warn_not_writable() {
+  what="$1"
+  consequence="$2"
+  shift 2
+  echo "WARNING: $what is not writable for user $(id -u) (group $(id -g)): $consequence"
+  echo "Current owner and permissions (user and group as numbers):"
+  ls -ldn "$@" 2>/dev/null || true
+  echo "Please check that this is intended. See the container installation guide."
+}
 
 can_write_dir() {
   probe="$1/.write-test-$$"
   ( : > "$probe" ) 2>/dev/null && rm -f "$probe"
 }
+
 if ! can_write_dir /app/database ||
   { [ -f "$DB_PATH" ] && ! ( : >> "$DB_PATH" ) 2>/dev/null; }; then
-  echo "ERROR: The database folder is not writable for user $(id -u)."
-  echo "Run this next to your docker-compose.yml, then start again:"
-  echo "  $FIX_OWNER"
-  exit 1
+  warn_not_writable "The database folder or file" "saving data will fail." \
+    /app/database "$DB_PATH"
 fi
 
-# Without a writable image folder the app works, but uploads fail.
 IMAGE_DIR="${COVERIMAGE_FILESTORAGE_PATH:-}"
 if [ -n "$IMAGE_DIR" ] && [ -d "$IMAGE_DIR" ] && ! can_write_dir "$IMAGE_DIR"; then
-  echo "WARNING: $IMAGE_DIR is not writable for user $(id -u): uploading covers and photos will fail."
-  echo "Run this next to your docker-compose.yml:"
-  echo "  $FIX_OWNER"
+  warn_not_writable "$IMAGE_DIR" "uploading covers and photos will fail." \
+    "$IMAGE_DIR"
 fi
 
 if [ ! -f "$DB_PATH" ]; then
