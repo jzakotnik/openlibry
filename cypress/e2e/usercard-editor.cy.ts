@@ -1,7 +1,18 @@
 import { DEFAULT_USER_CARD } from "../../lib/labels/userCard";
 
 describe("User card page", () => {
+  before(() => {
+    cy.resetAndSeed();
+  });
+
+  after(() => {
+    cy.clearDatabase();
+  });
+
   beforeEach(() => {
+    cy.session("user-session", () => {
+      cy.login();
+    });
     cy.visit("/reports");
     cy.get("[data-cy=user-labels-generate-button]").click();
     cy.location("pathname").should("eq", "/reports/labels/usercard");
