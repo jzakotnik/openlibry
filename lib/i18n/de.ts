@@ -536,11 +536,6 @@ export const de = {
               book: "Animiertes Buch (Standard)",
             },
           },
-          MAX_MIGRATION_SIZE: {
-            label: "Max. Import-Dateigröße",
-            description:
-              "Maximale Dateigröße für JSON-Importe (z.B. OpenBiblio-Migration).",
-          },
           SECURITY_HEADERS: {
             label: "Sicherheits-Header",
             description:
@@ -600,12 +595,6 @@ export const de = {
             description:
               "Vollständiger Name der Schule — wird in der Oberfläche, auf Ausweisen, Etiketten und in Berichten angezeigt.",
             hint: 'Beispiel: "Grundschule Mammolshain"',
-          },
-          LOGO_LABEL: {
-            label: "Schul-Logo (Dateiname)",
-            description:
-              "Dateiname des Schullogos im public/-Verzeichnis. Wird auf Benutzerausweisen und in der UI verwendet.",
-            hint: "Datei muss in /public liegen (Bare Metal) oder in database/custom/ (Docker).",
           },
           RENTAL_DURATION_DAYS: {
             label: "Leihfrist",

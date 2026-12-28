@@ -10,8 +10,6 @@ dayjs.extend(customParseFormat);
 import { normalizeIsbn } from "@/entities/book";
 import { prisma } from "@/entities/db";
 
-const MAX_MIGRATION_SIZE = process.env.MAX_MIGRATION_SIZE || "250mb";
-
 type Data = {
   data: string;
 };
