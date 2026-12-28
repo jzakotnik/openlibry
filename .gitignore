@@ -91,6 +91,7 @@ database/custom/labels/templates/*
 
 # ─── Antolin data ──────────────────────────────────────────────────
 public/antolin/antolingesamt.csv
+database/custom/antolin/
 
 # ─── Backups ────────────────────────────────────────────────────────
 /backups

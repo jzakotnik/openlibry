@@ -270,11 +270,8 @@ export const es: Dictionary = {
     coverWillUpload: "✓ La portada se subirá al guardar",
     coverUploadAfterSave:
       "La portada se puede subir manualmente después de guardar",
-    antolinLabel: "Antolin:",
-    antolinPlaceholder: "...",
-    antolinManyFound: " {count} libros similares",
-    antolinNoneFound: " Ningún libro encontrado",
-    antolinOneFound: " Un libro encontrado",
+    antolinBadge: "Incluido en Antolin",
+    antolinBadgeGrade: "Incluido en Antolin, curso {grade}",
     toastEnterIsbn: "Por favor, introduce un ISBN.",
     toastIsbnInvalid: "El ISBN no es válido (no se encontraron números).",
     toastIsbnInvalidShort: "El ISBN no es válido.",
