@@ -1,6 +1,7 @@
 import fs from "fs";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { coversDir } from "@/lib/dataLayout.mjs";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 
@@ -9,13 +10,7 @@ type Data = {
 };
 
 export async function getImages() {
-  const dir = process.env.COVERIMAGE_FILESTORAGE_PATH;
-
-  if (!dir) {
-    throw new Error("COVERIMAGE_FILESTORAGE_PATH not configured");
-  }
-
-  const filenames = fs.readdirSync(dir);
+  const filenames = fs.readdirSync(coversDir());
   return filenames;
 }
 

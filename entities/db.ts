@@ -1,10 +1,11 @@
 // @/entities/db.ts (or wherever your prisma client is defined)
+import { databaseFile, databaseUrl } from "@/lib/dataLayout.mjs";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@prisma/client";
 import Database from "better-sqlite3";
-const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL! });
+const adapter = new PrismaBetterSqlite3({ url: databaseUrl() });
 
 declare global {
   var prisma: PrismaClient | undefined;
@@ -51,13 +52,10 @@ export async function reconnectPrisma() {
 function getVersionConnection(): Database.Database | null {
   if (global.dbVersionConnection) return global.dbVersionConnection;
 
-  const url = process.env.DATABASE_URL;
-  if (!url?.startsWith("file:")) return null;
+  if (!databaseUrl().startsWith("file:")) return null;
 
   try {
-    // Same path handling as the Prisma adapter: relative to the working dir.
-    const file = url.slice("file:".length).split("?")[0];
-    global.dbVersionConnection = new Database(file, {
+    global.dbVersionConnection = new Database(databaseFile(), {
       readonly: true,
       fileMustExist: true,
     });

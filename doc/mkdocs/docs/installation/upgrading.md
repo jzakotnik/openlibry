@@ -6,8 +6,9 @@ Diese Anleitung zeigt, wie du OpenLibry auf eine neue Version aktualisierst.
 
 1. **Backup erstellen!** Sichere die Datenbank:
    ```bash
-   cp database/dev.db database/dev.db.backup-$(date +%Y%m%d)
+   cp data/openlibry.db data/openlibry.db.backup-$(date +%Y%m%d)
    ```
+   Ältere Installationen haben die Datei unter `database/dev.db`. Sie nutzen ihre Ordner auch nach dem Update weiter, siehe [Datenordner](data-folder.md#installationen-aus-alteren-versionen). Die Befehle auf dieser Seite gehen von diesen Installationen aus.
 
 2. [Release Notes](https://github.com/jzakotnik/openlibry/releases) lesen – gibt es Breaking Changes?
 

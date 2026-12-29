@@ -1,3 +1,4 @@
+import { coversDir } from "@/lib/dataLayout.mjs";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 import { fileTypeFromBuffer } from "file-type";
@@ -307,7 +308,7 @@ export default async function handler(
       if (shouldSave) {
         // Save mode: write to disk and return JSON
         const filePath = path.join(
-          process.env.COVERIMAGE_FILESTORAGE_PATH!,
+          coversDir(),
           `${bookId}.jpg`,
         );
 

@@ -45,6 +45,8 @@ interface ConfigField {
   options?: SelectOption[];
   required?: boolean;
   advanced?: boolean;
+  /** left out of the generated .env while empty */
+  omitIfEmpty?: boolean;
   unit?: string;
 }
 
@@ -175,7 +177,8 @@ const CONFIG_SECTIONS: ConfigSection[] = [
         ),
         hint: tf("technical", "COVERIMAGE_FILESTORAGE_PATH", "hint"),
         type: "text",
-        default: "/app/images",
+        default: "",
+        omitIfEmpty: true,
       },
       {
         key: "LOGIN_SESSION_TIMEOUT",
@@ -372,7 +375,8 @@ const CONFIG_SECTIONS: ConfigSection[] = [
         description: tf("school", "LABEL_CONFIG_DIR", "description"),
         hint: tf("school", "LABEL_CONFIG_DIR", "hint"),
         type: "text",
-        default: "./database/custom/labels",
+        default: "",
+        omitIfEmpty: true,
         advanced: true,
       },
     ],
@@ -488,6 +492,7 @@ function generateEnvContent(values: Record<string, string>): string {
     );
     for (const field of section.fields) {
       const val = values[field.key] ?? field.default;
+      if (field.omitIfEmpty && !val) continue;
       // Add a short comment for each field
       lines.push(`# ${field.label}`);
       // Quote strings that contain spaces but not booleans/numbers/json

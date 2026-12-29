@@ -204,7 +204,7 @@ async function assertServerUsesTestDb(
   }
 }
 
-const ANTOLIN_LIST = "database/custom/antolin/antolingesamt.csv";
+const ANTOLIN_LIST = "data/custom/antolin/antolingesamt.csv";
 
 // ── Config ───────────────────────────────────────────────────────────────────
 

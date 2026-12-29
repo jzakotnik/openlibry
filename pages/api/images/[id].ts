@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from "fs";
 import type { NextApiRequest, NextApiResponse } from "next";
 import path from "path";
 
+import { coversDir, customDir } from "@/lib/dataLayout.mjs";
 import { parseIntegerParam } from "@/lib/utils/apiValidation";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
@@ -36,23 +37,7 @@ export default async function handle(
   // did before, but never reaches the filesystem path.
   const id = parseIntegerParam(req.query.id);
   const fileName = id !== null ? `${id}.jpg` : null;
-  const basePath = process.env.COVERIMAGE_FILESTORAGE_PATH;
-
-  // Check if cover storage path is configured
-  if (!basePath) {
-    errorLogger.error(
-      {
-        event: LogEvents.API_ERROR,
-        endpoint: "/api/images/[id]",
-        bookId: id,
-        reason: "COVERIMAGE_FILESTORAGE_PATH not configured",
-      },
-      "Cover storage path environment variable missing",
-    );
-    return res.status(500).json({
-      data: "ERROR: Cover storage not configured",
-    });
-  }
+  const basePath = coversDir();
 
   if (!existsSync(basePath)) {
     errorLogger.error(
@@ -71,7 +56,11 @@ export default async function handle(
   }
 
   const filePath = fileName ? path.join(basePath, fileName) : null;
-  const defaultFilePath = path.join(basePath, "default.jpg");
+  // the school's own picture wins over default.jpg of older installations
+  const ownDefault = path.join(customDir(), "default-cover.jpg");
+  const defaultFilePath = existsSync(ownDefault)
+    ? ownDefault
+    : path.join(basePath, "default.jpg");
 
   // Check file existence upfront
   const customCoverExists = filePath !== null && existsSync(filePath);

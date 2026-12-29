@@ -23,14 +23,14 @@ ports:
 EACCES: permission denied
 ```
 
-**Lösung**: Berechtigungen der Ordner `database` und `images` prüfen. Fehlen die Ordner beim ersten Start, legt Docker sie als `root` an und die Anwendung kann nicht darin schreiben, z.B. werden dann keine Buchcover gespeichert (`EACCES ... /app/images/1.jpg`):
+**Lösung**: Berechtigungen des Ordners `data` prüfen (bei älteren Installationen `database` und `images`). Fehlt der Ordner beim ersten Start, legt Docker ihn als `root` an und die Anwendung kann nicht darin schreiben:
 
 ```bash
 # User-ID im Container
 docker run --rm --entrypoint sh jzakotnik/openlibry:latest -c 'id -u'
 
 # Ordner-Rechte anpassen
-sudo chown -R 1000:1000 database images
+sudo chown -R 1000:1000 data
 ```
 
 ## Datenbank wird nicht gespeichert
@@ -39,10 +39,10 @@ Prüfe das Volume-Mounting in `docker-compose.yml`:
 
 ```yaml
 volumes:
-  - ./database:/app/database
+  - ./data:/data
 ```
 
-Der Pfad `./database` muss existieren und schreibbar sein.
+Ältere Installationen haben stattdessen `./database:/app/database` und `./images:/app/images`. Behalte diese Zeilen, solange du nicht [umgezogen](../installation/data-folder.md#umziehen-freiwillig) bist.
 
 ## Image wird nicht gefunden
 

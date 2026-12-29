@@ -54,7 +54,7 @@ try {
 // itself is a German letter — the SCHOOL_NAME and REMINDER_RESPONSIBLE_NAME
 // fallbacks are designed to fit naturally into the German template wording.
 // English-locale deployments are expected to set these env vars (and provide
-// their own translated docx template under database/custom/).
+// their own translated docx template in the custom folder).
 // =============================================================================
 const SCHOOL_NAME = process.env.SCHOOL_NAME || "Schule";
 const REMINDER_RESPONSIBLE_NAME =

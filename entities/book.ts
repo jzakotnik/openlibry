@@ -1,3 +1,4 @@
+import { coversDir } from "@/lib/dataLayout.mjs";
 import { t } from "@/lib/i18n";
 import { dueDayFromToday, today, toStoredDay } from "@/lib/utils/dateutils";
 import { BookType } from "@/entities/BookType";
@@ -421,29 +422,24 @@ export async function deleteBook(client: PrismaClient, id: number) {
       },
     });
 
-    const storagePath = process.env.COVERIMAGE_FILESTORAGE_PATH;
-
-    if (storagePath) {
-      const fileName = `${id}.jpg`;
-      const filePath = path.join(storagePath, fileName);
-
-      try {
-        // Löschversuch der .jpg Datei
-        await fs.unlink(filePath);
-      } catch (fileError: any) {
-        // Falls die Datei gar nicht existiert, ignorieren.
-        if (fileError.code !== "ENOENT") {
-          errorLogger.warn(
-            {
-              bookId: id,
-              error: fileError.message,
-              path: filePath,
-            },
-            "Bilddatei konnte nicht gelöscht werden",
-          );
-        }
+    const filePath = path.join(coversDir(), `${id}.jpg`);
+    try {
+      // Löschversuch der .jpg Datei
+      await fs.unlink(filePath);
+    } catch (fileError: any) {
+      // Falls die Datei gar nicht existiert, ignorieren.
+      if (fileError.code !== "ENOENT") {
+        errorLogger.warn(
+          {
+            bookId: id,
+            error: fileError.message,
+            path: filePath,
+          },
+          "Bilddatei konnte nicht gelöscht werden",
+        );
       }
     }
+
     return deletedBook;
   } catch (e) {
     if (

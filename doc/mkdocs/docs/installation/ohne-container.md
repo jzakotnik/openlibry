@@ -67,9 +67,6 @@ Wichtige Einstellungen die Du einstellen solltest:
 AUTH_ENABLED=false
 NEXTAUTH_SECRET=dein-geheimer-schluessel-hier
 NEXTAUTH_URL=http://localhost:3000
-DATABASE_URL=file:./database/dev.db
-# Ordner wo die Bilder der Cover gespeichtert werden sollten:
-COVERIMAGE_FILESTORAGE_PATH=./database
 ```
 
 **Hinweise:**
@@ -81,6 +78,8 @@ COVERIMAGE_FILESTORAGE_PATH=./database
   # oder mit Domain:
   NEXTAUTH_URL=https://bibliothek.meine-schule.de
   ```
+
+Datenbank, Cover und eigene Dateien landen im Ordner `data/` (siehe [Datenordner](data-folder.md)).
 
 ## Schritt 5: Abhängigkeiten installieren
 

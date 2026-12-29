@@ -3,7 +3,7 @@
  *
  * Sheet configs and templates are stored as JSON files in
  * the directory configured via LABEL_CONFIG_DIR env variable
- * (default: ./database/custom/labels).
+ * (see lib/dataLayout.mjs).
  *
  * Directory structure:
  *   {LABEL_CONFIG_DIR}/

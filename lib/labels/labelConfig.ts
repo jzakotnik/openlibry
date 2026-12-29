@@ -1,27 +1,56 @@
 /**
  * Label Config Loader
  *
- * Reads sheet configurations and label templates from the
- * JSON file directory configured via LABEL_CONFIG_DIR env var.
- *
- * Default: ./database/custom/labels
+ * Reads sheet configurations and label templates from JSON files. Two layers:
+ * the files shipped with the app, and the school's own files (see
+ * lib/dataLayout.mjs), which win if both have the same name. Only the
+ * school's folder is written to.
  */
 
 import fs from "fs";
 import path from "path";
+import { defaultLabelsDir, labelsDir } from "@/lib/dataLayout.mjs";
 import type { LabelTemplate, SheetConfig } from "./types";
 // ─── Config Directory ──────────────────────────────────────────────
 
-function getConfigDir(): string {
-  return process.env.LABEL_CONFIG_DIR || "./database/custom/labels";
-}
-
 function getSheetsDir(): string {
-  return path.join(getConfigDir(), "sheets");
+  return path.join(labelsDir(), "sheets");
 }
 
 function getTemplatesDir(): string {
-  return path.join(getConfigDir(), "templates");
+  return path.join(labelsDir(), "templates");
+}
+
+/** All JSON files of one kind, an own file replacing the shipped one. */
+function readAll<T extends { name: string }>(
+  kind: "sheets" | "templates",
+): T[] {
+  const files = new Map<string, string>();
+  for (const root of [defaultLabelsDir(), labelsDir()]) {
+    const dir = path.join(root, kind);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith(".json")) files.set(f, path.join(dir, f));
+    }
+  }
+  return [...files.values()]
+    .map((file) => JSON.parse(fs.readFileSync(file, "utf-8")) as T)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function readOne<T>(kind: "sheets" | "templates", id: string): T | null {
+  for (const root of [labelsDir(), defaultLabelsDir()]) {
+    let filePath: string;
+    try {
+      filePath = resolveSafePath(path.join(root, kind), id);
+    } catch {
+      return null;
+    }
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, "utf-8")) as T;
+    }
+  }
+  return null;
 }
 
 /**
@@ -71,17 +100,7 @@ export function ensureConfigDirs(): void {
 // ─── Sheet Configs ─────────────────────────────────────────────────
 
 export function listSheetConfigs(): SheetConfig[] {
-  const dir = getSheetsDir();
-  if (!fs.existsSync(dir)) return [];
-
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => {
-      const content = fs.readFileSync(path.join(dir, f), "utf-8");
-      return JSON.parse(content) as SheetConfig;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return readAll<SheetConfig>("sheets");
 }
 
 /**
@@ -89,32 +108,13 @@ export function listSheetConfigs(): SheetConfig[] {
  * Returns null if not found or if the ID is invalid.
  */
 export function getSheetConfig(id: string): SheetConfig | null {
-  let filePath: string;
-  try {
-    filePath = resolveSafePath(getSheetsDir(), id);
-  } catch {
-    return null;
-  }
-  if (!fs.existsSync(filePath)) return null;
-
-  const content = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(content) as SheetConfig;
+  return readOne<SheetConfig>("sheets", id);
 }
 
 // ─── Label Templates ───────────────────────────────────────────────
 
 export function listTemplates(): LabelTemplate[] {
-  const dir = getTemplatesDir();
-  if (!fs.existsSync(dir)) return [];
-
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => {
-      const content = fs.readFileSync(path.join(dir, f), "utf-8");
-      return JSON.parse(content) as LabelTemplate;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return readAll<LabelTemplate>("templates");
 }
 
 /**
@@ -122,16 +122,7 @@ export function listTemplates(): LabelTemplate[] {
  * Returns null if not found or if the ID is invalid.
  */
 export function getTemplate(id: string): LabelTemplate | null {
-  let filePath: string;
-  try {
-    filePath = resolveSafePath(getTemplatesDir(), id);
-  } catch {
-    return null;
-  }
-  if (!fs.existsSync(filePath)) return null;
-
-  const content = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(content) as LabelTemplate;
+  return readOne<LabelTemplate>("templates", id);
 }
 
 /**
@@ -146,7 +137,7 @@ export function saveTemplate(template: LabelTemplate): void {
 }
 
 /**
- * Delete a label template by ID.
+ * Delete an own label template by ID (shipped ones stay).
  * Returns true if deleted, false if not found or the ID is invalid.
  */
 export function deleteTemplate(id: string): boolean {

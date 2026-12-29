@@ -43,23 +43,19 @@ sudo systemctl is-active docker
 
 ## Schritt 2: OpenLibry vorbereiten und konfigurieren
 
-Im Unterschied zur temporären Installation werden im Server Ordner für die Datenbank und die Cover angelegt, die auch verbleiben, wenn der Docker Container gelöscht oder geupdatet wird. Diese müssen entsprechende Zugangsrechte haben, damit der Docker Daemon diese nutzen kann. Falls was nicht funktioniert sind es in 90% der Fälle ein Permission Problem.
+Im Unterschied zur temporären Installation bleibt hier alles in einem Ordner auf dem Server, auch wenn der Container gelöscht oder aktualisiert wird: Datenbank, Cover, Fotos und eigene Vorlagen liegen in `data/` (siehe [Datenordner](data-folder.md)). Er muss für den Container schreibbar sein. Falls etwas nicht funktioniert, ist es in 90% der Fälle ein Permission-Problem.
 
-Im Ordner `images` liegen neben den Buchcovern auch die Fotos der Benutzerausweise (Unterordner `images/userimages`, wird automatisch angelegt). Es ist kein zusätzliches Volume nötig, solange `COVERIMAGE_FILESTORAGE_PATH=/app/images` auf das gemountete Volume zeigt.
-
-Der Weg der Daten ist also intern für den Server anders als er von außen auf dem Docker Host zu sehen ist.
-![Docker Volumes Intro](../assets/docker-volumes-diagram.svg)
-
-Deshalb diese Ordner erstellen:
+!!! note "Version"
+    Diese Anleitung gilt ab der ersten Version nach 1.13.
 
 ```bash
 # Verzeichnis erstellen
 mkdir -p ~/openlibry
 cd ~/openlibry
 
-# Volumes anlegen, node user ist typischerweise uid 1000, nicht root!
-mkdir -p database images
-sudo chown -R 1000:1000 database images
+# Datenordner anlegen, node user ist typischerweise uid 1000, nicht root!
+mkdir -p data
+sudo chown -R 1000:1000 data
 ```
 
 Erstelle eine `.env` Datei im openlibry folder, entweder über diesen [Link](https://github.com/jzakotnik/openlibry/blob/main/.env_example)
@@ -84,8 +80,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./database:/app/database
-      - ./images:/app/images
+      - ./data:/data
     env_file:
       - .env
 ```
@@ -107,52 +102,14 @@ OpenLibry läuft jetzt unter `http://<domain>:3000` und startet automatisch nach
 
 ## Eigene Vorlagen anpassen
 
-Beim ersten Start erstellt OpenLibry automatisch einen Ordner `database/custom/` innerhalb des Datenbank-Volumes. Dort kannst du eigene Dateien ablegen, die die im Image enthaltenen Standarddateien überschreiben:
-
-| Datei | Beschreibung | Standard im Image |
-|-------|--------------|-------------------|
-| `school_logo.png` | Schullogo für Bücherlabels | OpenLibry-Platzhalter |
-| `mahnung-template.docx` | Vorlage für Mahnschreiben | Standard-Vorlage |
-| `ausweis_hintergrund.png` | Hintergrundbild für Benutzerausweise | Standard-Hintergrund |
-| `antolin/antolingesamt.csv` | Antolin-Datenliste | nicht enthalten |
-
-**Wichtig**: Bei eigenen Dateien musst Du in der Konfigurationsdatei `.env` die entsprechenden Pfade und Dateinamen hinterlegen. Wenn z.B. die Mahnungsdatei `meine_mahnung.docx` heisst, dann ist in der `.env` Datei dieser Pfad zu ändern:
-```
-...
-#############################################
-# 📧 REMINDER (MAHNUNG) CONFIGURATION
-#############################################
-
-# 📄 Path to the reminder (mahnung) Word template
-REMINDER_TEMPLATE_DOC=meine_mahnung.docx
-...
-```
-
-Da der `custom/`-Ordner innerhalb des `database`-Volumes liegt, bleiben deine Anpassungen bei Container-Updates automatisch erhalten und werden auch bei einem regulären Datenbank-Backup mitgesichert.
-
-### Beispiel
+Lege eigene Dateien (Mahnschreiben, Ausweis-Hintergrund, Login-Bild, Antolin-Liste, …) unter `~/openlibry/data/custom/` ab. Die Namen stehen auf der Seite [Datenordner](data-folder.md). Ein Neustart ist dafür nicht nötig.
 
 ```bash
-# Schullogo ablegen
-cp /pfad/zu/mein_logo.png ~/openlibry/database/custom/school_logo.png
-
-# Eigene Mahnungsvorlage ablegen
-cp /pfad/zu/meine_mahnung.docx ~/openlibry/database/custom/mahnung-template.docx
-
-# Antolin-Daten (Unterverzeichnis!)
-mkdir -p ~/openlibry/database/custom/antolin
-cp /pfad/zu/antolingesamt.csv ~/openlibry/database/custom/antolin/
-
-# Container neu starten, damit die Dateien erkannt werden
-docker compose restart
+cp /pfad/zu/meine_mahnung.docx ~/openlibry/data/custom/mahnung-template.docx
 
 # Nach Änderungen an der .env dagegen:
 docker compose up -d
 ```
-
-
-!!! info "Wie funktioniert das?"
-    OpenLibry sucht zuerst in `database/custom/` nach der Datei. Wird sie dort nicht gefunden, wird die Standarddatei aus `public/` verwendet. So funktioniert alles auch ohne eigene Dateien.
 
 ## Nützliche Befehle
 

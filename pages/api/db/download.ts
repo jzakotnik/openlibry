@@ -1,22 +1,6 @@
 import fs from "fs";
 import type { NextApiRequest, NextApiResponse } from "next";
-import path from "path";
-
-// Extract database path from DATABASE_URL
-function getDatabasePath(): string {
-  const dbUrl = process.env.DATABASE_URL || "file:./database/dev.db";
-  // Handle both "file:./path" and "file:/path" formats
-  const match = dbUrl.match(/^file:(\.\/)?(.+)$/);
-  if (match) {
-    const relativePath = match[2];
-    // If it starts with /, it's absolute in Docker context
-    if (relativePath.startsWith("/")) {
-      return relativePath;
-    }
-    return path.join(process.cwd(), relativePath);
-  }
-  return path.join(process.cwd(), "database", "dev.db");
-}
+import { databaseFile } from "@/lib/dataLayout.mjs";
 
 export default async function handle(
   req: NextApiRequest,
@@ -29,7 +13,7 @@ export default async function handle(
   }
 
   try {
-    const dbPath = getDatabasePath();
+    const dbPath = databaseFile();
 
     // Check if database file exists
     if (!fs.existsSync(dbPath)) {

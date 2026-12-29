@@ -7,6 +7,8 @@ on:
       - .dockerignore
       - docker-entrypoint.sh
       - docker-compose.yml
+      - lib/dataLayout.mjs
+      - instrumentation.ts
       - next.config.js
       - proxy.ts
       - pages/api/auth/**
@@ -23,6 +25,8 @@ on:
       - .dockerignore
       - docker-entrypoint.sh
       - docker-compose.yml
+      - lib/dataLayout.mjs
+      - instrumentation.ts
       - next.config.js
       - proxy.ts
       - pages/api/auth/**

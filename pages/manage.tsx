@@ -19,7 +19,7 @@ export default function Manage({ showAdminButton }: ManageProps) {
     <div data-cy="indexpage" className="relative min-h-screen">
       <div
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/splashbanner.jpg')" }}
+        style={{ backgroundImage: "url('/api/branding/splash')" }}
       />
       <div className="absolute inset-0 bg-gradient-to-br from-primary-light/10 via-primary/5 to-background" />
 

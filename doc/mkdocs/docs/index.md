@@ -41,8 +41,9 @@ OpenLibry entstand aus einer echten Notwendigkeit: Eine Grundschule brauchte ein
 Du willst OpenLibry einfach mal ausprobieren? Mit Docker geht's am schnellsten:
 
 ```bash
+mkdir -p data
 docker run -d -p 3000:3000 \
-  -v $(pwd)/database:/app/database \
+  -v $(pwd)/data:/data \
   -e NEXTAUTH_SECRET=changeme \
   jzakotnik/openlibry:release
 ```

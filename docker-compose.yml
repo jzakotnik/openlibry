@@ -4,13 +4,19 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      # Persist SQLite database on the host
-      - ./database:/app/database
-      # Book covers and user photos (must be writable by uid 1000)
-      - ./images:/app/images
+      # Everything you can change: database, covers, photos, label and letter
+      # templates, pictures. Must be writable by uid 1000.
+      - ./data:/data
+    # your settings, if there is a .env file next to this one
+    env_file:
+      - path: .env
+        required: false
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=file:/app/database/dev.db
-      - COVERIMAGE_FILESTORAGE_PATH=/app/images
-      - NEXTAUTH_SECRET=${AUTH_SECRET:-changeme}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-${AUTH_SECRET:-changeme}}
+      # Empty on purpose: this file only keeps /data. Path settings left over
+      # in an old .env would otherwise store data inside the container.
+      - DATABASE_URL=
+      - COVERIMAGE_FILESTORAGE_PATH=
+      - LABEL_CONFIG_DIR=
     restart: unless-stopped

@@ -36,8 +36,11 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 
-# Your DB is bind-mounted here from the host
-ENV DATABASE_URL="file:/app/database/dev.db"
+# Everything a school can change lives in this one folder (mount it from the
+# host). Installations of older versions that mount /app/database keep their
+# old places, see lib/dataLayout.mjs. Do not create /app/database here: its
+# existence is how such an installation is recognised.
+ENV OPENLIBRY_DATA_DIR=/data
 
 # Copy runtime artifacts (Next.js standalone output recommended)
 COPY --from=builder /app/.next/standalone ./
@@ -47,13 +50,13 @@ COPY --from=builder /app/prisma ./prisma
 # Prisma 7 config file for CLI commands (migrate deploy, db push)
 COPY --from=builder /app/prisma.config.mjs ./
 
-# Default label sheet/template definitions shipped with the image.
-# The entrypoint seeds these into database/custom/labels/ on first run
-# (existing files are never overwritten, so school customisations survive).
-COPY --from=builder /app/database/custom/labels /app/defaults/labels
+# Built-in label sheet and template definitions (read only)
+COPY --from=builder /app/defaults ./defaults
+# Path handling shared with prisma.config.mjs and the entrypoint
+COPY --from=builder /app/lib/dataLayout.mjs ./lib/dataLayout.mjs
 
-# Ensure DB directory exists and fix perms
-RUN mkdir -p /app/database && chown -R node:node /app
+# Ensure the data folder exists and fix perms
+RUN mkdir -p /data && chown -R node:node /app /data
 
 # Add entrypoint that runs Prisma schema sync on first run / on pending migrations
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

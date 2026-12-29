@@ -15,7 +15,7 @@ function selectByTrigger(triggerSelector: string, optionText: string) {
 
 describe("Label Template Editor", () => {
   const TEMPLATE_FILE =
-    "database/custom/labels/templates/cypress-editor-test.json";
+    "data/labels/templates/cypress-editor-test.json";
 
   before(() => {
     cy.resetAndSeed();

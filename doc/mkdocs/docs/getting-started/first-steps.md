@@ -89,9 +89,6 @@ MAX_EXTENSIONS=2
 ```env
 # Schulname (erscheint auf Mahnungen etc.)
 SCHOOL_NAME="Grundschule Beispielstadt"
-
-# Logo-Datei (im public-Ordner)
-SCHOOL_LOGO="school_logo.png"
 ```
 
 !!! info "Mehr Einstellungen"

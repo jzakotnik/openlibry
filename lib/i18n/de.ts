@@ -492,7 +492,7 @@ export const de = {
             label: "Datenbankpfad",
             description:
               "Pfad zur SQLite-Datenbankdatei. Relativ zum Anwendungsverzeichnis.",
-            hint: "Beispiel: file:./database/dev.db — der Ordner muss existieren und beschreibbar sein.",
+            hint: "Beispiel: file:./data/openlibry.db — der Ordner muss existieren und beschreibbar sein.",
           },
           NEXTAUTH_URL: {
             label: "Anwendungs-URL",
@@ -617,7 +617,7 @@ export const de = {
             label: "Etiketten-Konfigurationsverzeichnis",
             description:
               "Verzeichnis für Etikettenbögen (sheets/) und Vorlagen (templates/). Etikettenbögen und Vorlagen werden als JSON-Dateien in Unterordnern gespeichert.",
-            hint: "Standard: ./database/custom/labels — in Docker wird database/custom/ als Volume gemountet, sodass eigene Konfigurationen bei Updates erhalten bleiben.",
+            hint: "Standard: ./data/labels. Nur für einen anderen Ordner nötig.",
           },
         },
       },
@@ -629,7 +629,7 @@ export const de = {
             label: "Mahnungs-Vorlage",
             description:
               "Dateiname der Word-Vorlage (.docx) für Mahnschreiben.",
-            hint: "Datei muss in database/custom/ (Docker) oder im Anwendungsverzeichnis liegen.",
+            hint: "Datei in data/custom/.",
           },
           REMINDER_RESPONSIBLE_NAME: {
             label: "Verantwortliche Stelle",
@@ -655,7 +655,7 @@ export const de = {
           USERID_LABEL_IMAGE: {
             label: "Hintergrundbild",
             description:
-              "Dateiname des Hintergrundbilds für Benutzerausweise. In database/custom/ (Docker) oder public/ (Bare Metal).",
+              "Dateiname des Hintergrundbilds für Benutzerausweise, in data/custom/.",
           },
         },
       },
@@ -1053,7 +1053,7 @@ export const de = {
   // ─── Phase 9: Reminder API (docxtemplater letter generation) ──────────
   // Note on docx templates:
   //   The `mahnung-template.docx` itself remains a per-deployment file
-  //   (mounted from database/custom/). The placeholders {school_name},
+  //   (mounted from data/custom/). The placeholders {school_name},
   //   {firstName}, {book_list}, etc. are wire-protocol identifiers and
   //   must NEVER be translated. Only the validation/error messages and
   //   status responses returned by the API endpoint move into i18n.
@@ -1080,7 +1080,7 @@ export const de = {
     // HTTP error responses
     errTemplateNotFound: 'Mahnungs-Vorlage "{file}" nicht gefunden.',
     errTemplateNotFoundWithHint:
-      'Mahnungs-Vorlage "{file}" nicht gefunden. Bitte legen Sie die Datei unter database/custom/ oder public/ ab.',
+      'Mahnungs-Vorlage "{file}" nicht gefunden. Bitte legen Sie die Datei unter data/custom/ ab.',
     errTemplateValidationFailed: "Template-Validierung fehlgeschlagen.",
     errBooksNotFound: "Keine Bücher mit den angegebenen IDs gefunden.",
     errGenerationFailed: "Fehler beim Erstellen der Mahnungen.",

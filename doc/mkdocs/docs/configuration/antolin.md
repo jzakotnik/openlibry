@@ -26,12 +26,12 @@ funktioniert auch, enthielt aber im Dezember 2026 weniger Titel.
 
 ### 2. Datei einbinden
 
-1. Erstelle den Ordner `database/custom/antolin/`
+1. Erstelle den Ordner `data/custom/antolin/`
 2. Speichere die Datei als `antolingesamt.csv`
 
 ```bash
-mkdir -p database/custom/antolin
-cp downloaded_file.csv database/custom/antolin/antolingesamt.csv
+mkdir -p data/custom/antolin
+cp downloaded_file.csv data/custom/antolin/antolingesamt.csv
 ```
 
 Ein Neustart ist nicht nötig, auch nicht nach dem Austausch der Datei. Der

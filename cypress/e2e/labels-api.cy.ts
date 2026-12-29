@@ -3,7 +3,7 @@
 describe("Label API", () => {
   const API = "/api/labels";
   const TEMPLATE_FILE =
-    "database/custom/labels/templates/cypress-test-vorlage.json";
+    "data/labels/templates/cypress-test-vorlage.json";
 
   before(() => {
     cy.resetAndSeed();
