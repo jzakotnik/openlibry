@@ -29,6 +29,8 @@ public/coverimages/*
 !public/coverimages/default.jpg
 !public/coverimages/defaultBlurred.jpg
 public/antolin
+# Covers and user photos of a docker compose installation
+images
 /backups
 /prisma/database
 database/*.db

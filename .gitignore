@@ -64,6 +64,11 @@ public/coverimages/*
 !public/coverimages/default.jpg
 !public/coverimages/defaultBlurred.jpg
 
+# Volume folder for docker compose. Only the folder itself is in the repository,
+# so that a clone owns it; otherwise Docker creates it as root (not writable).
+/images/*
+!/images/.gitkeep
+
 # ─── Book labels (legacy label output) ─────────────────────────────
 public/labels/
 
