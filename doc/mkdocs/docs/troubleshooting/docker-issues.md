@@ -23,14 +23,14 @@ ports:
 EACCES: permission denied
 ```
 
-**Lösung**: Berechtigungen des database-Ordners prüfen:
+**Lösung**: Berechtigungen der Ordner `database` und `images` prüfen. Fehlen die Ordner beim ersten Start, legt Docker sie als `root` an und die Anwendung kann nicht darin schreiben, z.B. werden dann keine Buchcover gespeichert (`EACCES ... /app/images/1.jpg`):
 
 ```bash
 # User-ID im Container
 docker run --rm --entrypoint sh jzakotnik/openlibry:latest -c 'id -u'
 
 # Ordner-Rechte anpassen
-sudo chown 1000:1000 database
+sudo chown -R 1000:1000 database images
 ```
 
 ## Datenbank wird nicht gespeichert
