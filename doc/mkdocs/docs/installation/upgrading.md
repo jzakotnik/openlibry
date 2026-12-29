@@ -12,6 +12,21 @@ Diese Anleitung zeigt, wie du OpenLibry auf eine neue Version aktualisierst.
 
 2. [Release Notes](https://github.com/jzakotnik/openlibry/releases) lesen – gibt es Breaking Changes?
 
+## Einmalig beim Update auf den Datenordner (ohne Docker)
+
+Bricht `git pull` mit `Your local changes ... would be overwritten` ab und nennt Dateien unter
+`database/custom/labels/`, hast du eine mitgelieferte Etikettendatei geändert (z.B. im Editor
+gespeichert). Es ist dabei noch nichts verändert. Sichere deine Fassung und lege sie nach dem
+Update zurück:
+
+```bash
+cp -r database/custom/labels ../labels-sicherung
+git checkout -- database/custom/labels
+git pull
+mkdir -p database/custom/labels
+cp -r ../labels-sicherung/. database/custom/labels/
+```
+
 ## Container-Installation
 
 ```bash
