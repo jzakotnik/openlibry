@@ -32,6 +32,7 @@ export default function LabelEditorPage() {
   const {
     sheets,
     templates,
+    templateId,
     loading,
     name,
     setName,
@@ -72,7 +73,7 @@ export default function LabelEditorPage() {
           <div className="flex items-center gap-2">
             <TemplateSelector
               templates={templates}
-              value={currentTemplate.id}
+              value={templateId}
               onChange={loadTemplate}
               loading={loading}
               hideLabel
