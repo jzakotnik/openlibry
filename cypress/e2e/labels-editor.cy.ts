@@ -59,6 +59,62 @@ describe("Label Template Editor", () => {
     cy.get("[data-cy=template-name-input]").should("have.value", "Standard Buchetikett");
   });
 
+  it("loads a saved template even when a new draft has the same name", () => {
+    const alpha = {
+      id: "alpha",
+      name: "Alpha",
+      sheetConfigId: "synthetic",
+      spineWidthPercent: 32,
+      padding: 0,
+      fields: {
+        spine: { content: "barcode", fontSizeMax: 0, align: "center" },
+        horizontal1: {
+          content: "school",
+          fontSizeMax: 13,
+          align: "right",
+          maxLength: 15,
+        },
+        horizontal2: { content: "subtitle", fontSizeMax: 12, align: "center" },
+        horizontal3: { content: "none", fontSizeMax: 10, align: "left" },
+      },
+    };
+    const beta = {
+      ...alpha,
+      id: "beta",
+      name: "Beta",
+      fields: {
+        ...alpha.fields,
+        horizontal1: { content: "author", fontSizeMax: 8, align: "left" },
+      },
+    };
+    cy.intercept("GET", "/api/labels/templates", { body: [alpha, beta] }).as(
+      "templates",
+    );
+    cy.intercept("POST", "/api/labels/generate", { statusCode: 204 });
+    cy.reload();
+    cy.wait("@templates");
+
+    cy.get("[data-cy=template-name-input]").type("Alpha");
+    const selector = "[data-cy=template-selector]";
+    cy.get(selector).should("not.contain", "Alpha");
+    selectByTrigger(selector, "Alpha");
+    cy.get("[data-cy=field-content-spine]").should("contain", "Barcode");
+    cy.get("[data-cy=field-content-horizontal1]").should("contain", "Schulname");
+    cy.get("[data-cy=field-fontsize-horizontal1]").should("have.value", "13");
+    cy.get("[data-cy=field-maxlength-horizontal1]").should("have.value", "15");
+    cy.get("[data-cy=field-content-horizontal2]").should("contain", "Untertitel");
+    cy.get("[data-cy=field-content-horizontal3]").should("contain", "Leer");
+
+    cy.get("[data-cy=template-name-input]").clear().type("Beta");
+    cy.get(selector).should("contain", "Alpha");
+    selectByTrigger(selector, "Beta");
+    cy.get("[data-cy=field-content-horizontal1]").should("contain", "Autor");
+    cy.get("[data-cy=field-maxlength-horizontal1]").should("have.value", "");
+    cy.get("[data-cy=new-template-button]").click();
+    cy.get("[data-cy=field-content-spine]").should("contain", "Buchnummer");
+    cy.get("[data-cy=field-content-horizontal1]").should("contain", "Titel");
+  });
+
   it("should load a template via deep link query param", () => {
     cy.visit("/reports/labels/editor?template=default");
     cy.get("[data-cy=template-name-input]", { timeout: 5000 }).should(
