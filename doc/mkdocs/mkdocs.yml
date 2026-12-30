@@ -95,6 +95,7 @@ nav:
       - Docker: installation/container.md
       - Bare Metal: installation/ohne-container.md
       - SSL und Proxy Konfiguration: installation/nginx-ssl.md
+      - Datenordner: installation/data-folder.md
       - Updates: installation/upgrading.md
   - Benutzerhandbuch:
       - user-guide/index.md

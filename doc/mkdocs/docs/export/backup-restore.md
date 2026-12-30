@@ -2,20 +2,20 @@
 
 So sicherst du deine Daten und stellst sie im Notfall wieder her.
 
-## Die Datenbank
+## Was gesichert werden muss
 
-OpenLibry speichert alle Daten in einer einzigen SQLite-Datei:
+Alles liegt im Ordner `data/` (siehe [Datenordner](../installation/data-folder.md)), dazu kommt die `.env`:
 
 ```
-database/dev.db
+data/openlibry.db     Datenbank
+data/covers/          Buchcover
+data/userimages/      Benutzerfotos
+data/custom/, data/labels/   eigene Vorlagen
 ```
 
-Das macht Backups super einfach: **Eine Datei kopieren – fertig!**
-
-!!! info "Cover und Benutzerfotos"
-    Die Datenbank enthält keine Bilder. Buchcover und Benutzerfotos liegen im Ordner
-    `COVERIMAGE_FILESTORAGE_PATH` (im Docker-Setup `images/`, Benutzerfotos in `images/userimages/`).
-    Sichere diesen Ordner zusätzlich, z.B. mit `cp -r images images_backup`.
+!!! info "Ältere Installationen"
+    Ohne Umzug liegt die Datenbank unter `database/dev.db` und die Bilder unter `images/`
+    (oder im Ordner aus `COVERIMAGE_FILESTORAGE_PATH`). Ersetze die Pfade unten entsprechend.
 
 ## Backup erstellen
 
@@ -23,10 +23,10 @@ Das macht Backups super einfach: **Eine Datei kopieren – fertig!**
 
 ```bash
 # Einfaches Backup
-cp database/dev.db database/dev.db.backup
+cp data/openlibry.db data/openlibry.db.backup
 
 # Backup mit Datum
-cp database/dev.db "database/backup_$(date +%Y%m%d_%H%M%S).db"
+cp data/openlibry.db "data/backup_$(date +%Y%m%d_%H%M%S).db"
 ```
 
 ### Automatisch (Cronjob)
@@ -40,13 +40,13 @@ BACKUP_DIR="/pfad/zu/backups"
 DATE=$(date +%Y%m%d)
 
 # Backup erstellen
-cp $OPENLIBRY_DIR/database/dev.db $BACKUP_DIR/openlibry_$DATE.db
+cp $OPENLIBRY_DIR/data/openlibry.db $BACKUP_DIR/openlibry_$DATE.db
 
 # Alte Backups löschen (älter als 30 Tage)
 find $BACKUP_DIR -name "openlibry_*.db" -mtime +30 -delete
 
-# Cover und Benutzerfotos sichern (optional)
-tar -czf $BACKUP_DIR/openlibry_images_$DATE.tar.gz -C $OPENLIBRY_DIR images
+# Alles sichern: Cover, Fotos, Vorlagen (optional)
+tar -czf $BACKUP_DIR/openlibry_data_$DATE.tar.gz -C $OPENLIBRY_DIR data
 
 echo "Backup erstellt: openlibry_$DATE.db"
 ```
@@ -69,7 +69,7 @@ crontab -e
 pm2 stop openlibry  # oder docker stop openlibry
 
 # Backup zurückspielen
-cp database/dev.db.backup database/dev.db
+cp data/openlibry.db.backup data/openlibry.db
 
 # OpenLibry starten
 pm2 start openlibry  # oder docker start openlibry
@@ -110,7 +110,7 @@ Falls du nur einen Excel-Export hast:
 sudo mount /dev/sdb1 /mnt/usb
 
 # Backup kopieren
-cp database/dev.db /mnt/usb/openlibry_backup.db
+cp data/openlibry.db /mnt/usb/openlibry_backup.db
 
 # USB-Stick sicher entfernen
 sudo umount /mnt/usb
@@ -123,7 +123,7 @@ sudo umount /mnt/usb
 rclone config
 
 # Backup hochladen
-rclone copy database/dev.db remote:openlibry-backups/
+rclone copy data/openlibry.db remote:openlibry-backups/
 ```
 
 ### Netzlaufwerk
@@ -133,7 +133,7 @@ rclone copy database/dev.db remote:openlibry-backups/
 sudo mount -t cifs //server/share /mnt/backup -o username=user
 
 # Backup kopieren
-cp database/dev.db /mnt/backup/openlibry_$(date +%Y%m%d).db
+cp data/openlibry.db /mnt/backup/openlibry_$(date +%Y%m%d).db
 ```
 
 ## Docker-spezifisch
@@ -142,10 +142,10 @@ Bei Docker liegt die Datenbank im gemounteten Volume:
 
 ```bash
 # Aus dem Host-System
-cp ./database/dev.db ./database/dev.db.backup
+cp data/openlibry.db data/openlibry.db.backup
 
 # Oder aus dem Container
-docker cp openlibry:/app/database/dev.db ./backup.db
+docker cp openlibry:/data/openlibry.db ./backup.db
 ```
 
 ## Prüfen, ob Backup funktioniert

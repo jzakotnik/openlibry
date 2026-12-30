@@ -7,7 +7,6 @@ import {
   USER_IMAGE_HEIGHT,
   USER_IMAGE_WIDTH,
   deleteUserImage,
-  getUserImageDir,
   readUserImage,
   writeUserImage,
 } from "@/lib/utils/userImage";
@@ -66,16 +65,6 @@ export default async function handler(
     return res.status(400).json({ data: null, error: "Invalid user id" });
   }
   const userId = rawId;
-
-  if (!getUserImageDir()) {
-    errorLogger.error(
-      { event: LogEvents.API_ERROR, endpoint: "/api/user/[id]/image", userId },
-      "COVERIMAGE_FILESTORAGE_PATH not configured",
-    );
-    return res
-      .status(500)
-      .json({ data: null, error: "Image storage not configured" });
-  }
 
   try {
     switch (req.method) {

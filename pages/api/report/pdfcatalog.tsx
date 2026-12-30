@@ -1,3 +1,4 @@
+import { coversDir, customDir } from "@/lib/dataLayout.mjs";
 import { getAllBooks } from "@/entities/book";
 import { prisma } from "@/entities/db";
 import { LogEvents } from "@/lib/logEvents";
@@ -60,18 +61,21 @@ async function compressToThumb(input: Buffer): Promise<Buffer> {
 /**
  * Resolves a cover image for the given book ID from local storage only.
  * Mirrors the lookup logic in pages/api/images/[id].ts:
- *   - Path: COVERIMAGE_FILESTORAGE_PATH/{bookId}.jpg
- *   - Falls back to default.jpg in the same directory if present
+ *   - Path: <cover folder>/{bookId}.jpg
+ *   - Falls back to the own default-cover.jpg, then default.jpg
  *   - Returns undefined (blank placeholder) if neither file exists
  *
  * No network requests are made to avoid rate-limiting by external providers.
  */
 async function resolveCoverSrc(bookId: number): Promise<string | undefined> {
-  const basePath = process.env.COVERIMAGE_FILESTORAGE_PATH;
-  if (!basePath || !fs.existsSync(basePath)) return undefined;
+  const basePath = coversDir();
+  if (!fs.existsSync(basePath)) return undefined;
 
   const filePath = path.join(basePath, `${bookId}.jpg`);
-  const defaultPath = path.join(basePath, "default.jpg");
+  const ownDefault = path.join(customDir(), "default-cover.jpg");
+  const defaultPath = fs.existsSync(ownDefault)
+    ? ownDefault
+    : path.join(basePath, "default.jpg");
 
   const targetPath = fs.existsSync(filePath)
     ? filePath

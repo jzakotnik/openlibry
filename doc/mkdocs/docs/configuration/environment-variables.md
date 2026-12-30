@@ -4,14 +4,12 @@ Vollständige Referenz aller Einstellungen in der `.env`-Datei.
 
 ## Datenbank
 
-| Variable                      | Beschreibung              | Standard                 |
-| ----------------------------- | ------------------------- | ------------------------ |
-| `DATABASE_URL`                | Pfad zur SQLite-Datenbank | `file:./database/dev.db` |
-| `COVERIMAGE_FILESTORAGE_PATH` | Pfad zu Cover Images (Benutzerfotos liegen im Unterordner `userimages`) | `/app/images`            |
+| Variable             | Beschreibung | Standard |
+| -------------------- | ------------ | -------- |
+| `OPENLIBRY_DATA_DIR` | [Datenordner](../installation/data-folder.md) für Datenbank, Cover, Fotos und eigene Dateien | `./data` (Docker: `/data`) |
 
-```env
-DATABASE_URL=file:./database/dev.db
-```
+Ältere Installationen können weiterhin `DATABASE_URL`, `COVERIMAGE_FILESTORAGE_PATH` und
+`LABEL_CONFIG_DIR` setzen. Diese Variablen haben Vorrang. Neue Installationen brauchen sie nicht.
 
 ## Authentifizierung und Sicherheit
 
@@ -81,7 +79,6 @@ Mehr Details: [Mahnschreiben konfigurieren](reminders.md)
 | `OPENLIBRY_LOCALE`, `NEXT_PUBLIC_OPENLIBRY_LOCALE`     | Sprache der Applikation                                         | `de`      |
 | `PORT`                 | Server-Port                                                     | `3000`      |
 | `LOG_LEVEL`            | Detailgrad der Logs (`debug`, `info`, `warn`, `error`)          | `info`      |
-| `LABEL_CONFIG_DIR`     | Ordner mit den Etiketten-Bögen und -Vorlagen                    | `./database/custom/labels` |
 | `RENTAL_SORT_BOOKS`    | Sortierung in Leihe                                             | `title_asc` |
 | `GOOGLE_BOOKS_API_KEY` | Google Books API key für die Google Schnittstelle für Buchinfos | ` `         |
 | `ANTHROPIC_API_KEY`    | Optional: Schlagwörter im Buchformular mit KI vorschlagen. Buchdaten und vorhandene Schlagwörter gehen an Anthropic | ` `         |

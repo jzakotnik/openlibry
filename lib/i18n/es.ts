@@ -487,7 +487,7 @@ export const es: Dictionary = {
             label: "Ruta de base de datos",
             description:
               "Ruta al archivo de base de datos SQLite. Relativa al directorio de la aplicación.",
-            hint: "Ejemplo: file:./database/dev.db — la carpeta debe existir y tener permisos de escritura.",
+            hint: "Ejemplo: file:./data/openlibry.db — la carpeta debe existir y tener permisos de escritura.",
           },
           NEXTAUTH_URL: {
             label: "URL de la aplicación",
@@ -614,7 +614,7 @@ export const es: Dictionary = {
             label: "Directorio de configuración de etiquetas",
             description:
               "Directorio para hojas de etiquetas (sheets/) y plantillas (templates/). Las hojas y plantillas se guardan como archivos JSON en subcarpetas.",
-            hint: "Predeterminado: ./database/custom/labels — en Docker, database/custom/ se monta como volumen para conservar las configuraciones personalizadas en las actualizaciones.",
+            hint: "Predeterminado: ./data/labels. Solo para usar otra carpeta.",
           },
         },
       },
@@ -626,7 +626,7 @@ export const es: Dictionary = {
             label: "Plantilla de aviso",
             description:
               "Nombre de archivo de la plantilla Word (.docx) para cartas de aviso.",
-            hint: "El archivo debe estar en database/custom/ (Docker) o en el directorio de la aplicación.",
+            hint: "Archivo en data/custom/.",
           },
           REMINDER_RESPONSIBLE_NAME: {
             label: "Responsable",
@@ -652,7 +652,7 @@ export const es: Dictionary = {
           USERID_LABEL_IMAGE: {
             label: "Imagen de fondo",
             description:
-              "Nombre de archivo de la imagen de fondo para los carnets de usuario. En database/custom/ (Docker) o public/ (Bare Metal).",
+              "Nombre de archivo de la imagen de fondo para los carnets de usuario, en data/custom/.",
           },
         },
       },
@@ -1028,7 +1028,7 @@ export const es: Dictionary = {
     errDryRunFailed: "La prueba de ejecución falló: {error}",
     errTemplateNotFound: 'Plantilla de aviso "{file}" no encontrada.',
     errTemplateNotFoundWithHint:
-      'Plantilla de aviso "{file}" no encontrada. Por favor, coloca el archivo en database/custom/ o public/.',
+      'Plantilla de aviso "{file}" no encontrada. Por favor, coloca el archivo en data/custom/.',
     errTemplateValidationFailed: "La validación de la plantilla falló.",
     errBooksNotFound: "No se encontraron libros con los IDs indicados.",
     errGenerationFailed: "Error al generar los avisos.",

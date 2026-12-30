@@ -74,7 +74,7 @@ function backgroundImage(): string | null {
   } catch {
     console.warn(
       `Warning: Could not load user card image "${file}" ` +
-        `from database/custom/ or public/.`,
+        `from the custom folder or public/.`,
     );
     return null;
   }

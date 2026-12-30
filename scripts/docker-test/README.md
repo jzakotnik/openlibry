@@ -34,7 +34,7 @@ It also runs on a 64-bit Raspberry Pi with Raspberry Pi OS.
 | -------------- | --------------------------------------------------------------------- |
 | `compose-only` | The repository's `docker-compose.yml` alone: permission warning, styles |
 | `guide`        | The container guide step by step; data survives removing the container |
-| `custom-files` | Own files in `database/custom` are used                               |
+| `custom-files` | Own files in `data/` are used                               |
 | `https`        | Behind the nginx config of the SSL guide, with a 9 MB upload          |
 | `update`       | Data survives the step from `:release` to the image under test        |
 | `wrong-url`    | `NEXTAUTH_URL` left at `localhost`, opened by IP                      |

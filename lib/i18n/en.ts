@@ -479,7 +479,7 @@ export const en: Dictionary = {
             label: "Database path",
             description:
               "Path to the SQLite database file. Relative to the application directory.",
-            hint: "Example: file:./database/dev.db — the folder must exist and be writable.",
+            hint: "Example: file:./data/openlibry.db — the folder must exist and be writable.",
           },
           NEXTAUTH_URL: {
             label: "Application URL",
@@ -601,7 +601,7 @@ export const en: Dictionary = {
             label: "Label configuration directory",
             description:
               "Directory for label sheets (sheets/) and templates (templates/). Sheets and templates are stored as JSON files in subfolders.",
-            hint: "Default: ./database/custom/labels — in Docker, database/custom/ is mounted as a volume so custom configurations survive updates.",
+            hint: "Default: ./data/labels. Only needed for a different folder.",
           },
         },
       },
@@ -613,7 +613,7 @@ export const en: Dictionary = {
             label: "Reminder template",
             description:
               "Filename of the Word template (.docx) used for reminder letters.",
-            hint: "File must be in database/custom/ (Docker) or in the application directory.",
+            hint: "File in data/custom/.",
           },
           REMINDER_RESPONSIBLE_NAME: {
             label: "Responsible party",
@@ -639,7 +639,7 @@ export const en: Dictionary = {
           USERID_LABEL_IMAGE: {
             label: "Background image",
             description:
-              "Filename of the background image for user cards. In database/custom/ (Docker) or public/ (bare metal).",
+              "Filename of the background image for user cards, in data/custom/.",
           },
         },
       },
@@ -1007,7 +1007,7 @@ export const en: Dictionary = {
     errDryRunFailed: "Dry-run failed: {error}",
     errTemplateNotFound: 'Reminder template "{file}" not found.',
     errTemplateNotFoundWithHint:
-      'Reminder template "{file}" not found. Please place the file in database/custom/ or public/.',
+      'Reminder template "{file}" not found. Please place the file in data/custom/.',
     errTemplateValidationFailed: "Template validation failed.",
     errBooksNotFound: "No books found with the given IDs.",
     errGenerationFailed: "Error generating reminder letters.",

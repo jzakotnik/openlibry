@@ -33,8 +33,8 @@ Im Template kannst du Platzhalter verwenden, die automatisch ersetzt werden:
 1. Öffne die Beispiel-Datei `mahnung-template.docx`
 2. Passe Text und Layout an
 3. Füge Platzhalter in geschweiften Klammern ein
-4. Speichere als neue Datei im `public/`-Ordner
-5. Setze den Dateinamen in der `.env`:
+4. Speichere die Datei als `data/custom/mahnung-template.docx`
+5. Nur bei einem anderen Namen: setze ihn in der `.env`:
 
 ```env
 REMINDER_TEMPLATE_DOC=meine-mahnung.docx

@@ -1,3 +1,10 @@
+import {
+  coversDir,
+  customDir,
+  databaseFile,
+  databaseUrl,
+  labelsDir,
+} from "@/lib/dataLayout.mjs";
 import { daysOverdue } from "@/lib/utils/dateutils";
 import { prisma } from "@/entities/db";
 import { getCustomPathInfo } from "@/lib/utils/customPath";
@@ -91,22 +98,6 @@ function checkPath(
   }
 }
 
-// Extract database path from DATABASE_URL
-function getDatabasePath(): string {
-  const dbUrl = process.env.DATABASE_URL || "file:./database/dev.db";
-  // Handle both "file:./path" and "file:/path" formats
-  const match = dbUrl.match(/^file:(\.\/)?(.+)$/);
-  if (match) {
-    const relativePath = match[2];
-    // If it starts with /, it's absolute in Docker context
-    if (relativePath.startsWith("/")) {
-      return relativePath;
-    }
-    return path.join(process.cwd(), relativePath);
-  }
-  return path.join(process.cwd(), "database", "dev.db");
-}
-
 // Format bytes to human readable
 function formatBytes(bytes: number): string {
   const units = ["B", "KB", "MB", "GB"];
@@ -173,7 +164,7 @@ export default async function handle(
   }
 
   // 1. Check database connectivity
-  const dbPath = getDatabasePath();
+  const dbPath = databaseFile();
   const dbCheck = checkPath(dbPath, "file");
 
   if (!dbCheck.exists) {
@@ -182,7 +173,7 @@ export default async function handle(
       message: "Datenbankdatei nicht gefunden",
       details: {
         path: dbPath,
-        databaseUrl: process.env.DATABASE_URL,
+        databaseUrl: databaseUrl(),
       },
     };
     response.status = "error";
@@ -332,30 +323,23 @@ export default async function handle(
   ];
 
   // Add cover images folder if configured
-  const coverImagePath = process.env.COVERIMAGE_FILESTORAGE_PATH;
-  if (coverImagePath) {
-    requiredFolders.push({
-      name: "covers",
-      path: coverImagePath,
-      mustBeWritable: true,
-    });
-  }
+  requiredFolders.push({
+    name: "covers",
+    path: coversDir(),
+    mustBeWritable: true,
+  });
 
-  // Add database/custom folder check
-  const customDir = path.join(process.cwd(), "database", "custom");
+  // The school's own files
   requiredFolders.push({
     name: "custom",
-    path: customDir,
+    path: customDir(),
     mustBeWritable: false, // Not required to exist, just informational
   });
 
-  // Add label config directory check
-  const labelConfigDir =
-    process.env.LABEL_CONFIG_DIR ||
-    path.join(process.cwd(), "database", "custom", "labels");
+  // Own label definitions
   requiredFolders.push({
     name: "labels",
-    path: labelConfigDir,
+    path: labelsDir(),
     mustBeWritable: true, // Templates are saved here via the editor
   });
 
@@ -427,14 +411,6 @@ export default async function handle(
     }
   }
 
-  // Add info about missing cover path (not an error, just informational)
-  if (!coverImagePath) {
-    folderResults["covers"] = {
-      exists: false,
-      writable: false,
-    };
-  }
-
   // Separate critical issues from warnings
   const criticalFolderIssues = folderIssues.filter(
     (issue) => !issue.startsWith("covers:"),
@@ -450,12 +426,10 @@ export default async function handle(
       details: folderResults,
     };
     response.status = "error";
-  } else if (coverIssues.length > 0 || !coverImagePath) {
+  } else if (coverIssues.length > 0) {
     response.checks.folders = {
       status: "warning",
-      message: !coverImagePath
-        ? "COVERIMAGE_FILESTORAGE_PATH nicht konfiguriert - Cover-Bilder werden nicht funktionieren"
-        : `Cover-Verzeichnis: ${coverIssues.join(", ")}`,
+      message: `Cover-Verzeichnis: ${coverIssues.join(", ")}`,
       details: folderResults,
     };
     if (response.status === "ok") {
@@ -469,7 +443,7 @@ export default async function handle(
     };
   }
 
-  // 4. Check optional files using customPath resolution (database/custom/ → public/)
+  // 4. Check optional files using customPath resolution (custom folder → public/)
   const optionalFiles = [
     {
       name: "Mahnungs-Template (REMINDER_TEMPLATE_DOC)",
@@ -479,7 +453,7 @@ export default async function handle(
     {
       name: "Benutzerausweis-Hintergrund (USERID_LABEL_IMAGE)",
       envVar: "USERID_LABEL_IMAGE",
-      defaultValue: "ausweis_hintergrund.png",
+      defaultValue: "userlabeltemplate.jpg",
     },
     {
       name: "Antolin-Daten",
@@ -508,7 +482,7 @@ export default async function handle(
       filename = envValue || file.defaultValue || "";
     }
 
-    // Use customPath resolution to check both database/custom/ and public/
+    // Use customPath resolution to check both the custom folder and public/
     const pathInfo = getCustomPathInfo(filename);
     fileResults[file.name] = {
       configured: isConfigured,

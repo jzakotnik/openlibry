@@ -1,4 +1,5 @@
 // pages/api/book/cover/[id].ts
+import { coversDir } from "@/lib/dataLayout.mjs";
 import { LogEvents } from "@/lib/logEvents";
 import { businessLogger, errorLogger } from "@/lib/logger";
 import { fileTypeFromBuffer } from "file-type";
@@ -50,23 +51,7 @@ const handler = async (
   }
   const bookId = bookIdStr; // safe: [0-9]+ only, no path separators possible
 
-  const storageDir = process.env.COVERIMAGE_FILESTORAGE_PATH;
-  if (!storageDir) {
-    errorLogger.error(
-      {
-        event: LogEvents.API_ERROR,
-        endpoint: "/api/book/cover/[id]",
-        bookId,
-        reason: "COVERIMAGE_FILESTORAGE_PATH not configured",
-      },
-      "Cover storage path environment variable missing",
-    );
-    return res.status(500).json({
-      data: null,
-      error: "Cover storage not configured",
-    });
-  }
-
+  const storageDir = coversDir();
   const destPath = path.join(storageDir, `${bookId}.jpg`);
 
   try {

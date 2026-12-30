@@ -1,23 +1,18 @@
 import { existsSync } from "fs";
 import { join } from "path";
+import { customDir } from "@/lib/dataLayout.mjs";
 
 // =============================================================================
 // Custom file path resolution
 // =============================================================================
-// School-specific files (logo, reminder template, user-card background, Antolin
-// data) can be placed in the persistent `database/custom/` directory.  This
-// directory is part of the database volume mount in Docker, so files placed
-// there survive container updates.
+// School-specific files (reminder template, user-card background, pictures,
+// Antolin data) are placed in the custom folder, see lib/dataLayout.mjs.
 //
 // Resolution order:
-//   1. database/custom/<filename>   – user override (persistent volume)
+//   1. <custom folder>/<filename>   – the school's own file
 //   2. public/<filename>            – default shipped with the image / repo
-//
-// The `public/` fallback keeps things working out of the box for fresh
-// installations and bare-metal setups that haven't migrated yet.
 // =============================================================================
 
-const CUSTOM_DIR = join(process.cwd(), "database", "custom");
 const PUBLIC_DIR = join(process.cwd(), "public");
 
 /**
@@ -28,7 +23,7 @@ const PUBLIC_DIR = join(process.cwd(), "public");
  * @returns Absolute path to the file (custom override if it exists, otherwise public default)
  */
 export function resolveCustomPath(filename: string): string {
-  const customPath = join(CUSTOM_DIR, filename);
+  const customPath = join(customDir(), filename);
   if (existsSync(customPath)) {
     return customPath;
   }
@@ -42,7 +37,7 @@ export function resolveCustomPath(filename: string): string {
  * @returns true if the file exists in database/custom/
  */
 export function hasCustomOverride(filename: string): boolean {
-  return existsSync(join(CUSTOM_DIR, filename));
+  return existsSync(join(customDir(), filename));
 }
 
 /**
@@ -56,7 +51,7 @@ export function getCustomPathInfo(filename: string): {
   publicPath: string;
   activeSource: "custom" | "public" | "missing";
 } {
-  const customPath = join(CUSTOM_DIR, filename);
+  const customPath = join(customDir(), filename);
   const publicPath = join(PUBLIC_DIR, filename);
 
   if (existsSync(customPath)) {

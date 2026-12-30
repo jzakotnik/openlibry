@@ -6,10 +6,26 @@ Diese Anleitung zeigt, wie du OpenLibry auf eine neue Version aktualisierst.
 
 1. **Backup erstellen!** Sichere die Datenbank:
    ```bash
-   cp database/dev.db database/dev.db.backup-$(date +%Y%m%d)
+   cp data/openlibry.db data/openlibry.db.backup-$(date +%Y%m%d)
    ```
+   Ältere Installationen haben die Datei unter `database/dev.db`. Sie nutzen ihre Ordner auch nach dem Update weiter, siehe [Datenordner](data-folder.md#installationen-aus-alteren-versionen). Die Befehle auf dieser Seite gehen von diesen Installationen aus.
 
 2. [Release Notes](https://github.com/jzakotnik/openlibry/releases) lesen – gibt es Breaking Changes?
+
+## Einmalig beim Update auf den Datenordner (ohne Docker)
+
+Bricht `git pull` mit `Your local changes ... would be overwritten` ab und nennt Dateien unter
+`database/custom/labels/`, hast du eine mitgelieferte Etikettendatei geändert (z.B. im Editor
+gespeichert). Es ist dabei noch nichts verändert. Sichere deine Fassung und lege sie nach dem
+Update zurück:
+
+```bash
+cp -r database/custom/labels ../labels-sicherung
+git checkout -- database/custom/labels
+git pull
+mkdir -p database/custom/labels
+cp -r ../labels-sicherung/. database/custom/labels/
+```
 
 ## Container-Installation
 

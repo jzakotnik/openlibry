@@ -11,10 +11,10 @@ Bücherlabels werden als PDF generiert und auf A4-Etikettenpapier gedruckt. Die 
 - **Visueller Editor** — Vorlagen direkt im Browser bearbeiten mit Live-Vorschau
 - **API** — PDF-Erzeugung auch ohne UI, z.B. per Skript
 
-Alle Konfigurationsdateien liegen in `database/custom/labels/` und werden beim Docker-Setup automatisch als Volume gemountet.
+Die mitgelieferten Dateien bringt OpenLibry selbst mit. Eigene Dateien gehören nach `data/labels/` (siehe [Datenordner](../installation/data-folder.md)). Bei gleichem Dateinamen gewinnt deine Datei.
 
 ```
-database/custom/labels/
+data/labels/
 ├── sheets/          # Etikettenbögen (Papierformate)
 │   ├── zweckform-3474.json
 │   ├── avery-l7160.json
@@ -54,7 +54,7 @@ Diese Bögen werden mit OpenLibry ausgeliefert:
 
 ## Eigenen Etikettenbogen hinzufügen
 
-Erstelle eine neue JSON-Datei in `database/custom/labels/sheets/`. Alle Maße sind in Millimetern.
+Erstelle eine neue JSON-Datei in `data/labels/sheets/`. Alle Maße sind in Millimetern.
 
 ```json
 {
@@ -125,7 +125,7 @@ Die Vorschau wird direkt vom Server als PDF erzeugt — was du siehst, ist exakt
 
 ### Als JSON-Datei
 
-Vorlagen liegen in `database/custom/labels/templates/`:
+Vorlagen liegen in `data/labels/templates/`:
 
 ```json
 {
@@ -243,13 +243,7 @@ curl -X POST http://localhost:3000/api/labels/generate \
 
 ## Konfigurationsverzeichnis
 
-Standardmäßig: `./database/custom/labels/`. Kann über die `.env`-Datei geändert werden:
-
-```env
-LABEL_CONFIG_DIR=./database/custom/labels
-```
-
-In Docker wird `database/custom/` als Volume gemountet — eigene Bögen und Vorlagen bleiben bei Updates erhalten.
+Standardmäßig: `data/labels/`. In Docker ist das Teil des Volumes `./data`, eigene Bögen und Vorlagen bleiben bei Updates erhalten.
 
 ## Ausrichten und Troubleshooting
 

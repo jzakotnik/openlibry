@@ -7,8 +7,9 @@ Du bist neu bei OpenLibry? Perfekt, hier bist du richtig! Diese Sektion führt d
 Wenn du OpenLibry einfach mal sehen willst, ohne viel zu installieren:
 
 ```bash
+mkdir -p data
 docker run -d -p 3000:3000 \
-  -v $(pwd)/database:/app/database \
+  -v $(pwd)/data:/data \
   -e NEXTAUTH_SECRET=changeme \
   jzakotnik/openlibry:release
 ```

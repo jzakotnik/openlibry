@@ -44,10 +44,23 @@ function prepareAsGuide(inst, env) {
   inst.write("docker-compose.yml",
     adaptCompose(codeBlock(GUIDE, "yaml", "services:")));
   inst.write(".env", envFile({ NEXTAUTH_SECRET: "docker-test-secret", ...env }));
-  fs.mkdirSync(inst.file("database"));
-  fs.mkdirSync(inst.file("images"));
-  inst.asRoot("chown -R 1000:1000 database images");
+  fs.mkdirSync(inst.file("data"));
+  inst.asRoot("chown -R 1000:1000 data");
 }
+
+/** The compose file of the container guide up to version 1.13. */
+const OLD_COMPOSE = `services:
+  openlibry:
+    image: jzakotnik/openlibry:release
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./database:/app/database
+      - ./images:/app/images
+    env_file:
+      - .env
+    restart: unless-stopped
+`;
 
 async function started(context) {
   await waitFor("OpenLibry to answer",
@@ -136,7 +149,7 @@ export async function composeOnly(inst, ok) {
       () => inst.logs().includes("is not writable for user"));
     ok("unwritable folders are reported in the log");
     // what the guide tells the admin to do
-    inst.asRoot("chown -R 1000:1000 database images");
+    inst.asRoot("chown -R 1000:1000 data");
     inst.compose("up", "-d", "--force-recreate");
   }
 
@@ -173,10 +186,10 @@ export async function guide(inst, ok) {
   ok("login works via the network address");
 
   const data = await addData(context);
-  assert.ok(fs.existsSync(inst.file("images", `${data.bookId}.jpg`)),
-    "the cover is not in the images folder on the host");
-  assert.ok(fs.existsSync(inst.file("database", "dev.db")),
-    "the database is not in the database folder on the host");
+  assert.ok(fs.existsSync(inst.file("data", "covers", `${data.bookId}.jpg`)),
+    "the cover is not in data/covers on the host");
+  assert.ok(fs.existsSync(inst.file("data", "openlibry.db")),
+    "the database is not in the data folder on the host");
   inst.compose("down");
   inst.compose("up", "-d");
   await started(context);
@@ -184,20 +197,19 @@ export async function guide(inst, ok) {
   ok("data, cover and photo survive removing the container");
 }
 
-/** School-specific files in database/custom are picked up. */
+/** School-specific files in the data folder are picked up. */
 export async function customFiles(inst, ok) {
   prepareAsGuide(inst, { NEXTAUTH_URL: address(), AUTH_ENABLED: "false" });
   const context = await newContext(address());
   inst.compose("up", "-d");
   await started(context);
-  const template = JSON.parse(read("database/custom/labels/templates/default.json"));
+  const template = JSON.parse(read("defaults/labels/templates/default.json"));
   inst.write("own.json", JSON.stringify({ ...template, id: "docker-own", name: "Own" }));
-  inst.asRoot("cp own.json database/custom/labels/templates/");
-  inst.compose("restart");
-  await started(context);
+  inst.asRoot("cp own.json data/labels/templates/");
   const templates = await json(await context.request.get("/api/labels/templates"));
   assert.ok(templates.some((t) => t.id === "docker-own"), "own label template not found");
-  ok("own label template is used");
+  assert.ok(templates.some((t) => t.id === template.id), "shipped template not found");
+  ok("own label template is used next to the shipped ones");
 }
 
 /** Behind the nginx configuration of the SSL guide. */
@@ -250,7 +262,13 @@ export async function https(inst, ok) {
 /** From the last release to the image under test. */
 export async function update(inst, ok) {
   const previous = process.env.PREVIOUS_IMAGE ?? "jzakotnik/openlibry:release";
-  prepareAsGuide(inst, { NEXTAUTH_URL: address(), AUTH_ENABLED: "false" });
+  inst.write("docker-compose.yml", adaptCompose(OLD_COMPOSE));
+  inst.write(".env", envFile({
+    NEXTAUTH_SECRET: "docker-test-secret", NEXTAUTH_URL: address(), AUTH_ENABLED: "false",
+  }) + "\nDATABASE_URL=file:./database/dev.db\nCOVERIMAGE_FILESTORAGE_PATH=/app/images\n");
+  fs.mkdirSync(inst.file("database"));
+  fs.mkdirSync(inst.file("images"));
+  inst.asRoot("chown -R 1000:1000 database images");
   const composeFile = inst.file("docker-compose.yml");
   const setImage = (image) => inst.write("docker-compose.yml",
     fs.readFileSync(composeFile, "utf8").replace(/image: .*/, `image: ${image}`));
@@ -264,6 +282,14 @@ export async function update(inst, ok) {
   await started(context);
   await assertData(context, data);
   ok(`data from ${previous} is still there`);
+
+  // without any path variable the mounted folders are recognised
+  inst.write(".env", fs.readFileSync(inst.file(".env"), "utf8")
+    .replace(/^(DATABASE_URL|COVERIMAGE_FILESTORAGE_PATH)=.*\n/gm, ""));
+  inst.compose("up", "-d");
+  await started(context);
+  await assertData(context, data);
+  ok("and without the old path variables");
 }
 
 /** NEXTAUTH_URL left at localhost, as in .env_example, but opened by IP. */

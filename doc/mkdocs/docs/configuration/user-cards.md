@@ -22,8 +22,8 @@ Die Auswahl wird nicht gespeichert, beim nächsten Mal beginnst du wieder mit Na
 Das Bild wird auf die ganze Karte gelegt und bei abweichendem Seitenverhältnis beschnitten.
 Am besten passt ein Bild im Format der gewählten Größe (z. B. 1011 × 638 px bei 10 pro Blatt).
 
-1. Lege das Bild (PNG oder JPG) in `database/custom/` ab, ohne Docker geht auch `public/`
-2. Setze `USERID_LABEL_IMAGE=dein_bild.png` in der `.env` und starte OpenLibry neu
+1. Lege das Bild als `userlabeltemplate.jpg` in `data/custom/` ab
+2. Für einen anderen Namen oder PNG: setze `USERID_LABEL_IMAGE=dein_bild.png` in der `.env` und starte OpenLibry neu
 3. Setze beim Erstellen den Haken bei **Hintergrundbild**
 
 ## Barcode und Scanner
@@ -40,11 +40,11 @@ USERLABEL_BARCODE_SUFFIX=""
 ## Foto
 
 Im Bearbeiten-Bildschirm eines Nutzers kann ein Foto hochgeladen werden. Es wird unter
-`userimages/<Ausweisnummer>.jpg` im Ordner `COVERIMAGE_FILESTORAGE_PATH` gespeichert, auf 300 × 400 px
+`userimages/<Ausweisnummer>.jpg` im [Datenordner](../installation/data-folder.md) gespeichert, auf 300 × 400 px
 zugeschnitten und beim Löschen des Nutzers mitgelöscht.
 
 Nutzer ohne Foto erhalten die lesende Maus. Ein eigenes Ersatzbild (JPG, Hochformat 3:4, z. B. 300 × 400 px)
-legst du als `database/custom/userimage-default.jpg` ab.
+legst du als `data/custom/userimage-default.jpg` ab.
 
 ## Umstieg von älteren Versionen
 
