@@ -1,6 +1,7 @@
 # ---- Base image versions ----
 FROM node:24-alpine AS base
-RUN apk add --no-cache libc6-compat openssl
+# apk upgrade picks up Alpine security fixes that are newer than the base image
+RUN apk upgrade --no-cache && apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
 # ---- Dependencies (cacheable, prod only) ----
@@ -29,12 +30,18 @@ COPY . .
 RUN npx prisma generate
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
+# The runner gets node_modules from this stage: drop test and build tools
+RUN npm prune --omit=dev --ignore-scripts
 
 # ---- Runner (slim) ----
 FROM base AS runner
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
+
+# The app runs with plain node. npm ships with the base image and brings its own
+# vulnerable dependencies, so remove it from the runtime image.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Your DB is bind-mounted here from the host
 ENV DATABASE_URL="file:/app/database/dev.db"
@@ -59,9 +66,7 @@ RUN mkdir -p /app/database && chown -R node:node /app
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Make Prisma CLI available at runtime via node_modules from builder (lightweight)
-# We copy only what's needed for npx to find prisma: package.json, lockfile and node_modules/prisma*
-# If your devDeps are heavy, you can replace this with: RUN npm i -g prisma@6.13.0
+# Production dependencies only, including the Prisma CLI used by the entrypoint
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 
