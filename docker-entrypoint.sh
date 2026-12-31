@@ -58,7 +58,8 @@ if [ ! -f "$DB_PATH" ]; then
 else
   echo "Database exists. Syncing schema. Running: prisma db push"
 fi
-npx prisma db push
+# Call the CLI directly: the image has no npm/npx
+node_modules/.bin/prisma db push
 
 # ---------------------------------------------------------------------------
 # Ensure the custom templates directory exists.
